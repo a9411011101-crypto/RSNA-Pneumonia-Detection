@@ -1,0 +1,24 @@
+{
+  "experiment": "E4",
+  "status": "Planned",
+  "baseline": null,
+  "dataset_version": null,
+  "split_version": null,
+  "seed": null,
+  "preprocessing": null,
+  "model": {
+    "family": null,
+    "variant": null
+  },
+  "training": {
+    "image_size": null,
+    "epochs": null,
+    "batch_size": null,
+    "optimizer": null,
+    "learning_rate": null
+  },
+  "evaluation": {
+    "yolo": null,
+    "rsna_official": null
+  }
+}
