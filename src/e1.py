@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import json
+import platform
 import shutil
+import warnings
 from pathlib import Path
 
 from .analysis import (FIGURES, METRICS, TABLES, baseline_data, build_tables, draw_reports,
@@ -15,7 +17,7 @@ from .progress import event, run_log, stage
 REPO = Path(__file__).resolve().parents[1]
 RUN_ID = "e1_yolov8n_30ep_v1"
 EPOCHS = 30
-SMOKE_ID = "e1_smoke_yolov8n_1ep_v1"
+SMOKE_ID = "e1_smoke_yolov8n_1ep_v2"
 SMOKE_COUNTS = (12, 6)
 TRAIN_FILES = (*ARTIFACTS, "args.yaml", "run_config.json", "training_complete.json")
 EVAL_FILES = ("evaluation_settings.json", "metrics.json", "yolo_metrics.csv",
@@ -55,18 +57,90 @@ def prepare_ssd(project, work, split, prepared):
     return stage_cache(archive, sidecar, split, work / "dataset")
 
 
+def ensure_ap_numpy(np):
+    """Use the same process-local compatibility alias as the verified E0 notebook."""
+    if callable(getattr(np, "trapz", None)):
+        return "numpy.trapz (native)" if np.trapz is not getattr(np, "trapezoid", None) else "numpy.trapezoid alias"
+    replacement = getattr(np, "trapezoid", None)
+    if not callable(replacement):
+        raise RuntimeError("Ultralytics AP requires numpy.trapz or numpy.trapezoid; install requirements.txt")
+    np.trapz = replacement
+    return "numpy.trapezoid alias"
+
+
+def verify_augmentations(wrapper, caught):
+    transform = wrapper.transform
+    if transform is None:
+        raise RuntimeError("Ultralytics disabled Albumentations; the E0 active transforms are required")
+    if wrapper.p != 1 or transform.p != 1 or wrapper.contains_spatial:
+        raise RuntimeError("Unexpected Albumentations wrapper settings")
+    transforms = transform.transforms
+    active = {type(op).__name__: op for op in transforms if op.p}
+    probabilities = {name: op.p for name, op in active.items()}
+    if (tuple(active) != ("Blur", "MedianBlur", "ToGray", "CLAHE")
+            or len(active) != sum(bool(op.p) for op in transforms) or probabilities != {
+        "Blur": .01, "MedianBlur": .01, "ToGray": .01, "CLAHE": .01,
+    }):
+        raise RuntimeError(f"Unexpected active Albumentations transforms: {probabilities}")
+    actual = (tuple(active["Blur"].blur_limit), tuple(active["MedianBlur"].blur_limit),
+              active["ToGray"].num_output_channels, active["ToGray"].method,
+              tuple(active["CLAHE"].clip_limit), tuple(active["CLAHE"].tile_grid_size))
+    if actual != ((3, 7), (3, 7), 3, "weighted_average", (1.0, 4.0), (8, 8)):
+        raise RuntimeError(f"Active Albumentations parameters differ from E0: {actual}")
+    compression = [op for op in transforms if type(op).__name__ == "ImageCompression"]
+    if len(compression) != 1 or compression[0].p != 0:
+        raise RuntimeError("ImageCompression must be present and inactive (p=0)")
+    for warning in caught:
+        message = str(warning.message)
+        if ("quality_lower" in message and "ImageCompression" in message
+                and Path(warning.filename).name == "augment.py"):
+            event("[Environment] Expected ImageCompression quality_lower warning; verified p=0")
+        else:
+            event(f"[Environment] Albumentations warning: {message}")
+    return probabilities
+
+
+def verify_evaluation_runtime():
+    import numpy as np
+    import torch
+    import ultralytics
+    import albumentations
+    import torchvision
+    from torchvision.ops import nms
+    from ultralytics.data.augment import Albumentations
+    from ultralytics.utils.metrics import compute_ap
+
+    event(f"[Environment] Python {platform.python_version()} | NumPy {np.__version__} | "
+          f"PyTorch {torch.__version__} CUDA={torch.version.cuda} | torchvision {torchvision.__version__} | "
+          f"Ultralytics {ultralytics.__version__} | Albumentations {albumentations.__version__}")
+    if ultralytics.__version__ != "8.3.40" or np.__version__ != "2.4.6" or albumentations.__version__ != "2.0.8":
+        raise RuntimeError("Install this branch's pinned requirements.txt and restart the Colab runtime")
+    mode = ensure_ap_numpy(np)
+    ap, _, _ = compute_ap(np.array([1.0]), np.array([1.0]))
+    if not np.isclose(ap, 0.995):
+        raise RuntimeError(f"Ultralytics AP compatibility probe returned {ap!r}")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        wrapper = Albumentations()
+    active = verify_augmentations(wrapper, caught)
+    event(f"[Environment] AP probe passed using {mode} | active augmentations={active}")
+    # Probe the same NumPy bridge and CUDA NMS kernel used later by evaluation.
+    boxes = torch.from_numpy(np.array([[0, 0, 1, 1]], dtype=np.float32)).to("cuda:0")
+    if nms(boxes, torch.ones(1, device=boxes.device), 0.7).tolist() != [0]:
+        raise RuntimeError("PyTorch/torchvision CUDA NMS validation probe failed")
+
+
 def preflight(work, require_gpu):
     event(f"[Environment] SSD free: {shutil.disk_usage(work).free / 2**30:.2f} GiB")
     if shutil.disk_usage(work).free < 2**30:
         raise OSError("Need at least 1 GiB of additional SSD space for outputs")
     if require_gpu:
         import torch
-        import ultralytics
 
         if not torch.cuda.is_available():
             raise RuntimeError("Enable GPU in Colab")
-        if ultralytics.__version__ != "8.3.40":
-            raise RuntimeError("Install Ultralytics 8.3.40 for comparison with E0")
+        with stage("Runtime Compatibility", "NumPy AP, Albumentations, PyTorch/torchvision CUDA NMS"):
+            verify_evaluation_runtime()
         free, total = torch.cuda.mem_get_info(0)
         event(f"[Environment] {torch.cuda.get_device_name(0)} | GPU free {free/2**30:.2f} / {total/2**30:.2f} GiB")
         if free < 8 * 2**30:

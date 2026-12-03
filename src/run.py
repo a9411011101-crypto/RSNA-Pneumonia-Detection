@@ -120,7 +120,7 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
                   "gpu": torch.cuda.get_device_name(params.get("device", 0)),
               }}
     config_path = drive_run / "run_config.json"
-    for package in ("pandas", "pydicom", "Pillow", "albumentations"):
+    for package in ("pandas", "pydicom", "Pillow", "albumentations", "torchvision"):
         try:
             config["environment"][package] = version(package)
         except PackageNotFoundError:

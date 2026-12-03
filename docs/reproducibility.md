@@ -50,7 +50,7 @@ python -u -m src.e1 verify --project "/content/drive/MyDrive/RSNA_Project"
 - `stage_2/` 的兩份 Stage 2 CSV，或指定 `--raw`。訓練後以原始標註與固定清單保存 GT 及分組，離線重畫再也不必讀原始 CSV。
 - 可選 `--e0-zip` 指向私有 E0 SSD 匯出 ZIP，供 E0 逐 epoch 曲線與耗時比較。缺少這份檔案時，圖表會標註 Not Available，也能在日後補上後只跑 offline。E0 正式指標與分組統計從既有結果頁讀取。
 
-端對端 Smoke 在 `/content/rsna_e1/smoke` 執行。首次會串流讀取 ZIP 核對 SHA-256，SSD 只解壓 18 張影像和標註。Smoke 的資料清單和產物分別保存在 `E1/smoke/splits/e1_smoke_yolov8n_1ep_v1/` 與 `E1/smoke/runs/e1_smoke_yolov8n_1ep_v1/`。診斷與 26 張圖走正式分析流程，圖表標示 **SMOKE / NOT FOR RESEARCH**。與正式 E0 的比較標為 Not Available。流程保留診斷成果，結束後由使用者另行啟動正式訓練。
+端對端 Smoke 在 `/content/rsna_e1/smoke` 執行。首次會串流讀取 ZIP 核對 SHA-256，SSD 只解壓 18 張影像和標註。Smoke 的資料清單和產物分別保存在 `E1/smoke/splits/e1_smoke_yolov8n_1ep_v2/` 與 `E1/smoke/runs/e1_smoke_yolov8n_1ep_v2/`。診斷與 26 張圖走正式分析流程，圖表標示 **SMOKE / NOT FOR RESEARCH**。與正式 E0 的比較標為 Not Available。流程保留診斷成果，結束後由使用者另行啟動正式訓練。
 
 SSD 工作目錄為 `/content/rsna_e1`，Drive 產物目錄為 `E1/runs/e1_yolov8n_30ep_v1/`。同一 Run ID 請一次只開一個 Colab 階段。完整訓練在複製前檢查 ZIP 與解壓資料能同時容納於 SSD。每 epoch 只備份 best.pt、last.pt、results.csv、args.yaml 與雜湊收據。原始資料和圖片不參與每 epoch 同步。中斷後使用相同設定、程式版本、工作路徑和 Run ID，在新的 Colab 階段重跑相同命令。若本機 run 目錄仍存在，流程會保護其內容。收尾或繪圖失敗不會重訓已驗證的 30 epochs。
 
@@ -65,8 +65,16 @@ SSD 工作目錄為 `/content/rsna_e1`，Drive 產物目錄為 `E1/runs/e1_yolov
 
 26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。官方 RSNA Score 尚無已驗證的本地評分器。
 
-Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影像數及報告圖數。Ultralytics 的 Epoch／Batch、GPU 記憶體、loss 及每輪驗證仍直接輸出到儲存格。日誌按每次呼叫分檔，正式模式寫入 `E1/run_logs/e1_yolov8n_30ep_v1/`，Smoke 寫入 `E1/smoke/run_logs/e1_smoke_yolov8n_1ep_v1/`。這些是帶 UTC 時間的階段事件與每 epoch 摘要。批次進度只顯示在儲存格，Drive 日誌不逐 batch 寫入。Colab 若被強制回收，最後一筆記錄可能是中斷階段的 START。
+Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影像數及報告圖數。Ultralytics 的 Epoch／Batch、GPU 記憶體、loss 及每輪驗證仍直接輸出到儲存格。日誌按每次呼叫分檔，正式模式寫入 `E1/run_logs/e1_yolov8n_30ep_v1/`，Smoke 寫入 `E1/smoke/run_logs/e1_smoke_yolov8n_1ep_v2/`。這些是帶 UTC 時間的階段事件與每 epoch 摘要。批次進度只顯示在儲存格，Drive 日誌不逐 batch 寫入。Colab 若被強制回收，最後一筆記錄可能是中斷階段的 START。
 
 已有未完成的 run 應沿用建立它時的程式版本。續跑會核對原始程式摘要，包含本次進度顯示更新前後的版本差異。
 
 本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。真實 Colab GPU Smoke、完整 Cache 實際執行與正式 E1 指標皆待驗證。
+
+## Python 3.13 與評估相容性
+
+維持已驗證 E0 的 NumPy 2.4.6 與 Ultralytics 8.3.40。NumPy 2.4 已移除 trapz，E1 沿用 E0 Notebook 的程序內別名，讓 Ultralytics 原本的 AP 程式呼叫同一個梯形積分 API。Preflight 先跑 CPU AP 探針、核對增強啟用情況，再驗證 Colab CUDA 的 torchvision NMS。Torch、torchvision 及 CUDA 由 Colab 提供，啟動時記錄實際版本，避免在安裝任務依賴時更換 CUDA 配對。
+
+Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray、CLAHE 及 E0 日誌記錄的機率與參數。原 E0 的 Albumentations 確切版本未知。舊 ImageCompression 的 quality_lower 警告出現在 E0 日誌，該操作在相容性檢查中必須維持 p=0。這項核對可攔截可見增強設定差異，各版本或硬體的逐像素輸出仍可能不同。
+
+更新分支與安裝依賴後重新啟動 Colab，再掛載 Drive。新版 GPU Smoke 使用 v2，保留 v1 的訓練暫存、權重或日誌。正式訓練前先讓 preflight、smoke-e2e 和 verify-smoke 通過。

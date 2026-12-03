@@ -2,13 +2,16 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from src.analysis import (FIGURES, METRICS, SERIES, analyze_evidence, baseline_data, prediction_evidence,
                           save_rows, verified_receipt)
 from src.dataset import sha256, write_json
-from src.e1 import EPOCHS, REPO, RUN_ID, SMOKE_ID, main, run_analysis, smoke_split
+from src.e1 import (EPOCHS, REPO, RUN_ID, SMOKE_ID, ensure_ap_numpy, main, run_analysis, smoke_split,
+                    verify_augmentations)
 from src.progress import stage
 from src.run import ARTIFACTS
 
@@ -55,6 +58,60 @@ class E1ReportTests(unittest.TestCase):
             self.assertIn("[Run] FAILED after", journal)
         self.assertNotIn(SMOKE_ID, formal.read_text(encoding="utf-8"))
         self.assertNotIn(RUN_ID, smoke.read_text(encoding="utf-8"))
+
+    def test_numpy_shim_is_idempotent_and_keeps_native_api(self):
+        import numpy as np
+
+        missing_trapz = SimpleNamespace(trapezoid=np.trapezoid)
+        self.assertEqual(ensure_ap_numpy(missing_trapz), "numpy.trapezoid alias")
+        self.assertEqual(missing_trapz.trapz([0, 2, 0], [0, 1, 2]), 2.0)
+        self.assertEqual(ensure_ap_numpy(missing_trapz), "numpy.trapezoid alias")
+        native = SimpleNamespace(trapz=lambda y: 123, trapezoid=np.trapezoid)
+        self.assertEqual(ensure_ap_numpy(native), "numpy.trapz (native)")
+        self.assertEqual(native.trapz([]), 123)
+        with self.assertRaisesRegex(RuntimeError, "numpy.trapz or numpy.trapezoid"):
+            ensure_ap_numpy(SimpleNamespace())
+
+    def test_augmentation_probe_detects_drift_and_disables_no_transforms(self):
+        def op(name, **attributes):
+            return type(name, (), attributes)()
+
+        compression = op("ImageCompression", p=0)
+        transforms = [op("Blur", p=.01, blur_limit=(3, 7)),
+                      op("MedianBlur", p=.01, blur_limit=(3, 7)),
+                      op("ToGray", p=.01, num_output_channels=3, method="weighted_average"),
+                      op("CLAHE", p=.01, clip_limit=(1, 4), tile_grid_size=(8, 8)), compression]
+        wrapper = SimpleNamespace(p=1, contains_spatial=False,
+                                  transform=SimpleNamespace(p=1, transforms=transforms))
+        self.assertEqual(verify_augmentations(wrapper, ())["ToGray"], .01)
+        with self.assertRaisesRegex(RuntimeError, "disabled Albumentations"):
+            verify_augmentations(SimpleNamespace(transform=None), ())
+        transforms[2].method = "average"
+        with self.assertRaisesRegex(RuntimeError, "parameters differ"):
+            verify_augmentations(wrapper, ())
+        transforms[2].method = "weighted_average"
+        compression.p = .01
+        with self.assertRaisesRegex(RuntimeError, "Unexpected active"):
+            verify_augmentations(wrapper, ())
+
+    @unittest.skipUnless(all(importlib.util.find_spec(p) for p in ("ultralytics", "albumentations")),
+                         "Install pinned Ultralytics and Albumentations for the real CPU probe")
+    def test_pinned_ultralytics_ap_and_augmentations_on_cpu(self):
+        import albumentations
+        import numpy as np
+        import ultralytics
+        from ultralytics.data.augment import Albumentations
+        from ultralytics.utils.metrics import compute_ap
+
+        self.assertEqual((np.__version__, ultralytics.__version__, albumentations.__version__),
+                         ("2.4.6", "8.3.40", "2.0.8"))
+        self.assertEqual(ensure_ap_numpy(np), "numpy.trapezoid alias")
+        ap, _, _ = compute_ap(np.array([1.0]), np.array([1.0]))
+        self.assertAlmostEqual(ap, .995)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            wrapper = Albumentations()
+        self.assertEqual(len(verify_augmentations(wrapper, caught)), 4)
 
     def test_pairing_sweep_and_negative_images(self):
         matches, images, sweep, groups = analyze_evidence(self.evidence, .1, .5, .001)
