@@ -1,0 +1,52 @@
+{
+  "experiment": "E1",
+  "status": "Planned",
+  "baseline": null,
+  "dataset_version": null,
+  "split_version": "stage2_seed42_v1",
+  "seed": null,
+  "preprocessing": null,
+  "model": {
+    "family": "YOLO",
+    "variant": "YOLOv8n"
+  },
+  "training": {
+    "image_size": null,
+    "epochs": 30,
+    "batch_size": null,
+    "optimizer": "AdamW",
+    "learning_rate": 0.002
+  },
+  "evaluation": {
+    "yolo": null,
+    "rsna_official": null
+  },
+  "training_overrides": {
+    "optimizer": "AdamW",
+    "lr0": 0.002,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "nbs": 64,
+    "cos_lr": false,
+    "lrf": 0.01,
+    "warmup_epochs": 3.0,
+    "warmup_momentum": 0.8,
+    "warmup_bias_lr": 0.0,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "degrees": 0.0,
+    "translate": 0.1,
+    "scale": 0.5,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "flipud": 0.0,
+    "fliplr": 0.5,
+    "bgr": 0.0,
+    "mixup": 0.0,
+    "copy_paste": 0.0,
+    "epochs": 30,
+    "mosaic": 0.0,
+    "close_mosaic": 0
+  }
+}

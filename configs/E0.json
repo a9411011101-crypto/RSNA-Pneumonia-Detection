@@ -1,0 +1,120 @@
+{
+  "experiment": "E0",
+  "historical": {
+    "status": "Completed",
+    "model": "yolov8n.pt",
+    "epochs": 10,
+    "split_equivalence_to_rerun": "unverified"
+  },
+  "rerun": {
+    "run_id": "e0_rerun_ssd_v1",
+    "status": "Completed in Notebook; export pending",
+    "source_notebook_sha256": "f44f9216528407eeb0f99c1bd99f9f8d3ff47a2e465a4be6b4ddc1bd8566f29b",
+    "execution_commit": null,
+    "model": "yolov8n.pt",
+    "training": {
+      "imgsz": 512,
+      "epochs": 10,
+      "batch": 32,
+      "seed": 42,
+      "deterministic": true,
+      "workers": 0,
+      "optimizer": "auto",
+      "close_mosaic": 10,
+      "amp": true,
+      "save": true,
+      "device": 0,
+      "exist_ok": false
+    },
+    "runtime": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "ultralytics": "8.3.40",
+      "numpy": "2.4.6",
+      "pillow": "11.3.0",
+      "pydicom": "3.0.1",
+      "gpu": "Tesla T4"
+    },
+    "split_version": "stage2_seed42_v1",
+    "split_manifest_sha256": "eb7ad3bd98ed935c32d6860ba7e5c9aae936ca99165e6976a8e4706e2fa05934",
+    "split_status": "重建切分，尚未與原 E0 核對",
+    "split_hashes": {
+      "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+      "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+    },
+    "source_csv_hashes": {
+      "stage_2_train_labels.csv": "bb40b7e956e9922a6b275ed4a158197568cf9ab618017d53db6159b1b624bb65",
+      "stage_2_detailed_class_info.csv": "c004c12dea2042cc23e3b848f65e8cb2e725799afaa90f13ee81f854bcc9614d"
+    },
+    "split_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1"
+    },
+    "validation": {
+      "batch": 16,
+      "split": "val"
+    },
+    "diagnosis": {
+      "confidence": 0.1,
+      "nms_iou": 0.7,
+      "match_iou": 0.5
+    },
+    "effective_training": {
+      "source": "Archived Rerun Notebook, cell 9 trainer and optimizer logs; scheduler resolved against Ultralytics 8.3.40",
+      "optimizer": "AdamW",
+      "lr0": 0.002,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "nbs": 64,
+      "cos_lr": false,
+      "lrf": 0.01,
+      "warmup_epochs": 3.0,
+      "warmup_momentum": 0.8,
+      "warmup_bias_lr": 0.0,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "degrees": 0.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.5,
+      "bgr": 0.0,
+      "mosaic_configured": 1.0,
+      "mosaic_effective": 0.0,
+      "mixup": 0.0,
+      "copy_paste": 0.0,
+      "albumentations_version": null
+    }
+  },
+  "earlier_attempt": {
+    "run_id": "e0_rerun_v1",
+    "status": "Incomplete evidence",
+    "training": {
+      "imgsz": 512,
+      "epochs": 10,
+      "batch": 32,
+      "seed": 42,
+      "deterministic": true,
+      "workers": 2,
+      "optimizer": "auto",
+      "close_mosaic": 10,
+      "amp": true,
+      "save": true,
+      "device": 0,
+      "exist_ok": true
+    },
+    "environment": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "ultralytics": "8.3.40",
+      "numpy": "2.4.6",
+      "pillow": "11.3.0",
+      "pydicom": "3.0.1"
+    },
+    "placement": "Drive"
+  }
+}

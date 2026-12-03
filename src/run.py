@@ -1,0 +1,269 @@
+"""Drive snapshots for one local Ultralytics training run."""
+import csv
+import json
+import platform
+import shutil
+from pathlib import Path
+
+from .dataset import SPLIT_FILES, atomic_output, sha256, verify_dataset, write_json
+
+ARTIFACTS = ("weights/last.pt", "weights/best.pt", "results.csv")
+
+
+def epochs_in(path):
+    with Path(path).open(newline="", encoding="utf-8-sig") as stream:
+        rows = csv.DictReader(stream, skipinitialspace=True)
+        return [int(row["epoch"]) for row in rows]
+
+
+def copy_atomic(source, target):
+    with atomic_output(target) as pending:
+        shutil.copyfile(source, pending)
+
+
+def valid_snapshot(run, fingerprint, total):
+    for marker in sorted((Path(run) / "resume").glob("epoch-*/saved.json"), reverse=True):
+        try:
+            record = json.loads(marker.read_text(encoding="utf-8"))
+            epoch = record["epoch"]
+            if not (1 <= epoch <= total) or marker.parent.name != f"epoch-{epoch:03d}":
+                continue
+            if record["config_sha256"] != fingerprint:
+                continue
+            if all(sha256(marker.parent / name) == record["files"][name] for name in ARTIFACTS):
+                if epochs_in(marker.parent / "results.csv") == list(range(1, epoch + 1)):
+                    return epoch, marker.parent
+        except (OSError, KeyError, ValueError, TypeError):
+            continue
+    return None
+
+
+def verified_complete(run, total):
+    run = Path(run)
+    record = json.loads((run / "training_complete.json").read_text(encoding="utf-8"))
+    if record["epochs"] != total or epochs_in(run / "results.csv") != list(range(1, total + 1)):
+        raise ValueError("Incomplete epoch history")
+    for name in (*ARTIFACTS, "run_config.json"):
+        if sha256(run / name) != record["files"][name]:
+            raise ValueError(f"Completed run digest mismatch: {name}")
+    return run / "weights/best.pt"
+
+
+def dataset_provenance(local_yaml):
+    if local_yaml.resolve() != local_yaml.parent.resolve() / "data.yaml":
+        raise ValueError("Use the verified dataset data.yaml")
+    return {
+        name: sha256(local_yaml.parent / name)
+        for name in ("cache_manifest.json", "prepared_manifest.json", "data.yaml")
+        if (local_yaml.parent / name).is_file()
+    }
+
+
+def verify_run_data(run, local_yaml, groups):
+    local_yaml = Path(local_yaml)
+    verify_dataset(local_yaml.parent, groups)
+    config = json.loads((Path(run) / "run_config.json").read_text(encoding="utf-8"))
+    if config["dataset_provenance"] != dataset_provenance(local_yaml):
+        raise ValueError("Evaluation dataset differs from training dataset")
+
+
+def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, revision, model="yolov8n.pt"):
+    local_yaml, drive_run, local_project = map(Path, (local_yaml, drive_run, local_project))
+    drive_mount = Path("/content/drive")
+    if any(path.resolve().is_relative_to(drive_mount) for path in (local_yaml, local_project)):
+        raise ValueError("Place the YOLO dataset and training project on Colab SSD")
+    verify_dataset(local_yaml.parent, groups)
+    cache_marker = local_yaml.parent / "cache_manifest.json"
+    prepared_marker = local_yaml.parent / "prepared_manifest.json"
+    if cache_marker.is_file():
+        marker = json.loads(cache_marker.read_text(encoding="utf-8"))
+        actual = {name: marker.get(f"{Path(name).stem}_sha256") for name in SPLIT_FILES}
+    elif prepared_marker.is_file():
+        marker = json.loads(prepared_marker.read_text(encoding="utf-8"))
+        actual = marker.get("splits")
+        if marker.get("inputs") != manifest["inputs"]:
+            raise ValueError("Prepared dataset source does not match the training manifest")
+    else:
+        raise ValueError("SSD dataset has no verified provenance marker")
+    if actual != manifest["splits"]:
+        raise ValueError("SSD split does not match the training manifest")
+    if marker.get("image_size") != params.get("imgsz"):
+        raise ValueError("SSD dataset resolution does not match training settings")
+    provenance = dataset_provenance(local_yaml)
+    if not revision:
+        raise ValueError("Record the source revision or source digest")
+    import numpy as np
+    import torch
+    import ultralytics
+    from ultralytics import YOLO
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("Select a Colab GPU runtime")
+    total = params["epochs"]
+    local_run = local_project / drive_run.name
+    config = {"run_id": drive_run.name, "revision": revision, "model": model, "training": params,
+              "splits": manifest["splits"], "inputs": manifest["inputs"], "local_yaml": str(local_yaml),
+              "dataset_provenance": provenance,
+              "local_project": str(local_project), "environment": {
+                  "python": platform.python_version(), "torch": str(torch.__version__),
+                  "ultralytics": ultralytics.__version__, "numpy": np.__version__,
+                  "gpu": torch.cuda.get_device_name(params.get("device", 0)),
+              }}
+    config_path = drive_run / "run_config.json"
+    if config_path.is_file():
+        if json.loads(config_path.read_text(encoding="utf-8")) != config:
+            raise ValueError("Run settings changed; use the original settings or a new run ID")
+    else:
+        drive_run.mkdir(parents=True, exist_ok=False)
+        write_json(config_path, config)
+    if (drive_run / "training_complete.json").is_file():
+        return verified_complete(drive_run, total)
+
+    fingerprint = sha256(config_path)
+    prior = valid_snapshot(drive_run, fingerprint, total)
+    if prior is None and any((drive_run / "resume").glob("epoch-*")):
+        raise ValueError("No verified checkpoint; preserve the existing run and inspect its backups")
+    if prior and prior[0] == total:
+        final_source = prior[1]
+    else:
+        if local_run.exists():
+            raise FileExistsError(f"Preserve the existing local run before restoring: {local_run}")
+        if prior:
+            for name in ARTIFACTS:
+                copy_atomic(prior[1] / name, local_run / name)
+
+        def backup(trainer):
+            epoch = trainer.epoch + 1
+            snapshot = drive_run / "resume" / f"epoch-{epoch:03d}"
+            sources = (Path(trainer.last), Path(trainer.best), Path(trainer.csv))
+            for source, name in zip(sources, ARTIFACTS, strict=True):
+                copy_atomic(source, snapshot / name)
+            write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
+                       "files": {name: sha256(snapshot / name) for name in ARTIFACTS}})
+            print(f"Epoch {epoch}/{total} checkpoint saved")
+
+        detector = YOLO(str(local_run / "weights/last.pt") if prior else model)
+        detector.add_callback("on_model_save", backup)
+        if prior:
+            detector.train(resume=True)
+        else:
+            detector.train(data=str(local_yaml), project=str(local_project), name=drive_run.name, **params)
+        final_source = local_run
+    if epochs_in(final_source / "results.csv") != list(range(1, total + 1)):
+        raise ValueError("Training did not reach the planned epoch count")
+    for name in ARTIFACTS:
+        copy_atomic(final_source / name, drive_run / name)
+    if (local_run / "args.yaml").is_file():
+        copy_atomic(local_run / "args.yaml", drive_run / "args.yaml")
+    write_json(drive_run / "training_complete.json", {"epochs": total, "split_hashes": manifest["splits"],
+               "files": {name: sha256(drive_run / name) for name in (*ARTIFACTS, "run_config.json")}})
+    return verified_complete(drive_run, total)
+
+
+def validate(run, total, local_yaml, groups, image_size=512):
+    import pandas as pd
+    from ultralytics import YOLO
+
+    weight = verified_complete(run, total)
+    verify_run_data(run, local_yaml, groups)
+    report = Path(run) / "evaluation"
+    provenance = {"best_sha256": sha256(weight), "dataset_yaml_sha256": sha256(local_yaml),
+                  "image_size": image_size, "batch": 16, "split": "val"}
+    output, marker = report / "E0_metrics.csv", report / "validation_manifest.json"
+    if output.exists():
+        if not marker.is_file() or json.loads(marker.read_text()) != provenance:
+            raise FileExistsError("Existing validation has different provenance")
+        return pd.read_csv(output)
+    metrics = YOLO(str(weight)).val(data=str(local_yaml), split="val", imgsz=image_size,
+                                    batch=16, plots=True, project=str(report), name="yolo_val", exist_ok=False)
+    result = pd.DataFrame([{"precision": metrics.box.mp, "recall": metrics.box.mr,
+                            "mAP50": metrics.box.map50, "mAP50_95": metrics.box.map}])
+    write_json(marker, provenance)
+    with atomic_output(output) as pending:
+        result.to_csv(pending, index=False)
+    return result
+
+def diagnose(run, total, local_yaml, split_dir, source_labels, image_size=512,
+             confidence=0.10, nms_iou=0.70, match_iou=0.50):
+    """Save the Notebook's score-ordered one-to-one box diagnosis by image class."""
+    import pandas as pd
+    from tqdm.auto import tqdm
+    from ultralytics import YOLO
+
+    from .dataset import LABEL_FILES, SPLIT_FILES, read_split
+
+    groups, manifest = read_split(split_dir, source_labels)
+    root = Path(local_yaml).parent
+    weight = verified_complete(run, total)
+    verify_run_data(run, local_yaml, groups)
+    labels = pd.read_csv(Path(source_labels) / LABEL_FILES[0])
+    truth = {
+        pid: group[["x", "y", "width", "height"]].itertuples(index=False, name=None)
+        for pid, group in labels.loc[labels.Target.eq(1)].groupby("patientId")
+    }
+    detail_path = Path(run) / "evaluation" / "E0_per_image_errors.csv"
+    summary_path = detail_path.with_name("E0_class_errors.csv")
+    marker = detail_path.with_name("diagnosis_manifest.json")
+    provenance = {"checkpoint": sha256(weight), "splits": manifest["splits"],
+                  "size": image_size, "confidence": confidence, "nms_iou": nms_iou, "match_iou": match_iou}
+    if marker.exists():
+        if json.loads(marker.read_text()) != provenance:
+            raise ValueError("Diagnosis settings changed")
+    else:
+        if detail_path.exists() or summary_path.exists():
+            raise FileExistsError("Existing diagnosis has no verified provenance")
+        write_json(marker, provenance)
+    fields = ["patientId", "class", "tp", "fp", "fn", "n_pred", "n_gt"]
+    detail = pd.read_csv(detail_path) if detail_path.exists() else pd.DataFrame(columns=fields)
+    if not detail.patientId.is_unique or not set(detail.patientId) <= groups["val"]:
+        raise ValueError("Invalid diagnosis progress")
+    val = pd.read_csv(Path(split_dir) / SPLIT_FILES[1])
+    remaining = val.loc[~val.patientId.isin(detail.patientId), ["patientId", "class"]]
+    if not remaining.empty:
+        detector = YOLO(str(weight))
+        for offset in tqdm(range(0, len(remaining), 16), desc="Validation diagnosis", unit="batch"):
+            items = list(remaining.iloc[offset:offset + 16].itertuples(index=False, name=None))
+            paths = [str(root / "images/val" / f"{pid}.png") for pid, _ in items]
+            predictions = detector.predict(paths, imgsz=image_size, conf=confidence, iou=nms_iou, verbose=False)
+            rows = []
+            for (pid, image_class), result in zip(items, predictions, strict=True):
+                if Path(result.path).stem != pid:
+                    raise ValueError("Prediction ID does not match input")
+                scale = 1024 / image_size
+                boxes = [(score, (x1*scale, y1*scale, (x2-x1)*scale, (y2-y1)*scale))
+                         for (x1, y1, x2, y2), score in
+                         zip(result.boxes.xyxy.cpu().tolist(), result.boxes.conf.cpu().tolist(), strict=True)]
+                targets = list(truth.get(pid, ()))
+                tp, fp, fn = match_boxes(boxes, targets, match_iou)
+                rows.append((pid, image_class, tp, fp, fn, len(boxes), len(targets)))
+            detail = pd.concat([detail, pd.DataFrame(rows, columns=fields)], ignore_index=True)
+            with atomic_output(detail_path) as pending:
+                detail.to_csv(pending, index=False)
+    summary = detail.groupby("class").agg(images=("patientId", "size"), tp=("tp", "sum"),
+                                          fp=("fp", "sum"), fn=("fn", "sum"),
+                                          images_with_fp=("fp", lambda values: values.gt(0).sum()))
+    summary["fp_per_image"] = summary.fp / summary.images
+    with atomic_output(summary_path) as pending:
+        summary.to_csv(pending)
+    return summary
+
+
+def match_boxes(predictions, targets, threshold):
+    def iou(a, b):
+        ax, ay, aw, ah = a
+        bx, by, bw, bh = b
+        width = max(0, min(ax+aw, bx+bw) - max(ax, bx))
+        height = max(0, min(ay+ah, by+bh) - max(ay, by))
+        intersection = width * height
+        union = aw*ah + bw*bh - intersection
+        return intersection / union if union > 0 else 0
+
+    matched = set()
+    for _, prediction in sorted(predictions, key=lambda item: item[0], reverse=True):
+        candidates = ((iou(prediction, target), index) for index, target in enumerate(targets)
+                      if index not in matched)
+        score, index = max(candidates, default=(-1, -1))
+        if score >= threshold:
+            matched.add(index)
+    tp = len(matched)
+    return tp, len(predictions) - tp, len(targets) - tp

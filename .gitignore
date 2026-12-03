@@ -1,0 +1,40 @@
+# Local data, run outputs, and model artifacts
+/data/
+/datasets/
+/weights/
+/runs/
+/outputs/
+/submissions/
+*.dcm
+*.dicom
+*.nii
+*.nii.gz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+submission*.csv
+
+# Credentials and local overrides
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+credentials.json
+token.json
+service-account*.json
+*.local.json
+
+# Python and Notebook caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Private experiment intake and raw Notebook outputs
+/_inbox/
+/notebooks/archive/RSNA_E0_Colab_Rerun*.ipynb
