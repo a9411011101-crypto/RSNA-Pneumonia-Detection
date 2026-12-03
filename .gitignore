@@ -34,3 +34,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Private experiment intake and raw Notebook outputs
+/_inbox/
+/notebooks/archive/RSNA_E0_Colab_Rerun*.ipynb

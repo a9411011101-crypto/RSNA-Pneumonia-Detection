@@ -3,16 +3,16 @@
   "status": "Planned",
   "baseline": null,
   "dataset_version": null,
-  "split_version": null,
+  "split_version": "stage2_seed42_v1",
   "seed": null,
   "preprocessing": null,
   "model": {
-    "family": null,
-    "variant": null
+    "family": "YOLO",
+    "variant": "YOLOv8s"
   },
   "training": {
     "image_size": null,
-    "epochs": null,
+    "epochs": 30,
     "batch_size": null,
     "optimizer": null,
     "learning_rate": null

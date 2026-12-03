@@ -2,13 +2,14 @@
 
 | 實驗 | 狀態 | 比較基準或變因 | YOLO 驗證 | Kaggle Late Private | Kaggle Late Public | 執行 commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| [E0](../experiments/E0.md) | Completed | 既有 YOLO 基準 | 待匯入 | 0.11762 | 0.05952 | 待查證 |
-| [E1](../experiments/E1.md) | Planned | 待定義 | — | — | — | — |
-| [E2](../experiments/E2.md) | Planned | 待定義 | — | — | — | — |
-| [E3](../experiments/E3.md) | Planned | 待定義 | — | — | — | — |
-| [E4](../experiments/E4.md) | Planned | 待定義 | — | — | — | — |
-| [E5](../experiments/E5.md) | Planned | 待定義 | — | — | — | — |
-| [E6](../experiments/E6.md) | Planned | 待定義 | — | — | — | — |
+| [E0](../experiments/E0.md) | Completed | Historical YOLO 基準 | mAP50 0.367336，mAP50–95 0.144456 | 0.11762 | 0.05952 | 待查證 |
+| [E0 Rerun](../experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | YOLOv8n／10 epochs，固定切分 | mAP50 0.348584，mAP50–95 0.138118 | — | — | 待查證 |
+| [E1](../experiments/E1.md) | Planned | YOLOv8n，30 epochs | — | — | — | — |
+| [E2](../experiments/E2.md) | Planned | YOLOv8s，30 epochs | — | — | — | — |
+| [E3](../experiments/E3.md) | Planned | Threshold／NMS／Post-processing | — | — | — | — |
+| [E4](../experiments/E4.md) | Planned | Hard Negative Mining | — | — | — | — |
+| [E5](../experiments/E5.md) | Planned | ResNet18＋YOLOv8 分類融合 | — | — | — | — |
+| [E6](../experiments/E6.md) | Planned | 有效策略整合＋Ablation Study | — | — | — | — |
 
 [ResNet18 分類實驗](../results/resnet18/README.md)的 Validation AUC 為 0.8852。此 AUC 與 E0 Kaggle 分數均來自專案作者提供的摘要。
 
