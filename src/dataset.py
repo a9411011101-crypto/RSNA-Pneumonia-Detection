@@ -167,55 +167,92 @@ def prepare_dataset(data, destination, split_dir, image_size=512):
     return destination / "data.yaml"
 
 
-def stage_cache(archive, metadata, split_dir, destination, counts=(21347, 5337), image_size=512):
-    """Copy an existing Drive cache to SSD, validate it and publish local data together."""
-    from tqdm.auto import tqdm
-
-    if image_size != 512:
-        raise ValueError("This cache is the source Notebook's 512px dataset")
-    archive, split_dir, destination = map(Path, (archive, split_dir, destination))
+def inspect_cache(archive, metadata, split_dir, counts=(21347, 5337)):
+    """Validate metadata and archive members without copying the Drive archive."""
+    archive, metadata, split_dir = map(Path, (archive, metadata, split_dir))
     groups, manifest = read_split(split_dir, counts=counts)
-    info = json.loads(Path(metadata).read_text(encoding="utf-8"))
+    info = json.loads(metadata.read_text(encoding="utf-8"))
     checks = {"split_manifest_sha256": sha256(split_dir / "manifest.json"),
               "train_split_sha256": manifest["splits"][SPLIT_FILES[0]],
               "val_split_sha256": manifest["splits"][SPLIT_FILES[1]],
               "zip_filename": archive.name, "zip_size_bytes": archive.stat().st_size}
     if any(info.get(key) != value for key, value in checks.items()):
         raise ValueError("Cache does not match fixed split or archive")
-    provenance = {**checks, "zip_sha256": info["zip_sha256"], "image_size": image_size}
+    if not isinstance(info.get("zip_sha256"), str) or len(info["zip_sha256"]) != 64:
+        raise ValueError("Cache sidecar has no SHA-256")
+    with ZipFile(archive) as bundle:
+        members = archive_members(bundle, groups)
+    return groups, {**checks, "zip_sha256": info["zip_sha256"], "image_size": 512}, members
+
+
+def archive_members(bundle, groups):
+    members = [item for item in bundle.infolist() if not item.is_dir()]
+    names = {item.filename: item.file_size for item in members}
+    if len(names) != len(members) or set(names) != dataset_members(groups):
+        raise ValueError("Unexpected, missing or duplicate ZIP members")
+    return names
+
+
+def require_ssd(path, required):
+    free = shutil.disk_usage(path).free
+    if free < required:
+        raise OSError(f"Insufficient SSD space before transfer: need {required:,} bytes; have {free:,}")
+
+
+def stage_cache(archive, metadata, split_dir, destination, counts=(21347, 5337), image_size=512,
+                *, subset_dir=None, subset_counts=None, reserve=2**30):
+    """Stage the full archive or extract only a verified subset for a smoke run."""
+    from tqdm.auto import tqdm
+
+    if image_size != 512:
+        raise ValueError("This cache is the source Notebook's 512px dataset")
+    archive, destination = map(Path, (archive, destination))
+    source_groups, provenance, members = inspect_cache(archive, metadata, split_dir, counts)
+    groups = source_groups
+    if subset_dir is not None:
+        groups, subset = read_split(subset_dir, counts=subset_counts)
+        if any(not ids <= source_groups[group] for group, ids in groups.items()):
+            raise ValueError("Smoke subset does not belong to the verified full split")
+        provenance.update(source_manifest_sha256=provenance["split_manifest_sha256"],
+                          split_manifest_sha256=sha256(Path(subset_dir) / "manifest.json"),
+                          train_split_sha256=subset["splits"][SPLIT_FILES[0]],
+                          val_split_sha256=subset["splits"][SPLIT_FILES[1]])
     if destination.exists():
         marker = destination / "cache_manifest.json"
         if not marker.is_file() or json.loads(marker.read_text()) != provenance:
             raise FileExistsError(f"Existing SSD dataset has different provenance: {destination}")
         verify_dataset(destination, groups)
         return destination / "data.yaml"
+
+    selected = sorted(dataset_members(groups))
     destination.parent.mkdir(parents=True, exist_ok=True)
+    extraction_size = sum(members[name] for name in selected) + 4096 * len(selected)
+    copy_size = archive.stat().st_size if subset_dir is None else 0
+    require_ssd(destination.parent, extraction_size + copy_size + reserve)
     with TemporaryDirectory(dir=destination.parent) as temp:
         temp = Path(temp)
-        local_zip = temp / "dataset.zip"
-        if shutil.disk_usage(temp).free < archive.stat().st_size:
-            raise OSError("Insufficient SSD space for the dataset ZIP")
-        copy_progress(archive, local_zip, "Drive → SSD")
-        if sha256(local_zip) != info["zip_sha256"]:
+        staged = archive
+        if subset_dir is None:
+            staged = temp / "dataset.zip"
+            copy_progress(archive, staged, "Drive ZIP to SSD")
+        print("[Data] Verify ZIP SHA-256" + (" (read only; no full copy)" if subset_dir else ""), flush=True)
+        if sha256(staged) != provenance["zip_sha256"]:
             raise ValueError("Dataset ZIP digest mismatch")
         prepared = temp / "dataset"
-        with ZipFile(local_zip) as bundle:
-            members = [item for item in bundle.infolist() if not item.is_dir()]
-            names = {item.filename for item in members}
-            if len(names) != len(members) or names != dataset_members(groups):
-                raise ValueError("Unexpected, missing or duplicate ZIP members")
-            if shutil.disk_usage(temp).free < sum(item.file_size for item in members):
-                raise OSError("Insufficient SSD space for extraction")
-            for item in tqdm(members, desc="Extract dataset", unit="file"):
-                target = prepared.joinpath(*PurePosixPath(item.filename).parts)
+        with ZipFile(staged) as bundle:
+            if archive_members(bundle, source_groups) != members:
+                raise ValueError("ZIP member sizes changed during staging")
+            for name in tqdm(selected, desc="Extract dataset", unit="file"):
+                target = prepared.joinpath(*PurePosixPath(name).parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
-                with bundle.open(item) as reader, target.open("wb") as writer:
+                with bundle.open(name) as reader, target.open("wb") as writer:
                     shutil.copyfileobj(reader, writer)
         write_yolo_yaml(prepared, destination)
         write_json(prepared / "cache_manifest.json", provenance)
         prepared.rename(destination)
     verify_dataset(destination, groups)
     return destination / "data.yaml"
+
 
 def build_cache(prepared, split_dir, archive, metadata, local_work, counts=(21347, 5337)):
     """Publish the Notebook-compatible ZIP and sidecar from a verified 512px dataset."""
@@ -232,6 +269,8 @@ def build_cache(prepared, split_dir, archive, metadata, local_work, counts=(2134
         raise FileExistsError("Preserve the existing cache; choose a new cache filename")
     members = sorted(dataset_members(groups))
     local_work.mkdir(parents=True, exist_ok=True)
+    require_ssd(local_work, sum((prepared / name).stat().st_size for name in members)
+                + 4096 * len(members) + 2**30)
     with TemporaryDirectory(dir=local_work) as temporary:
         local_zip = Path(temporary) / archive.name
         with ZipFile(local_zip, "w", compression=ZIP_STORED, allowZip64=True) as bundle:

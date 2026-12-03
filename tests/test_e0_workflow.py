@@ -60,6 +60,14 @@ class WorkflowTests(unittest.TestCase):
             })
 
         generate()
+        with patch("src.dataset.shutil.disk_usage", return_value=SimpleNamespace(free=1)), \
+             patch("src.dataset.copy_progress", side_effect=AssertionError("copied before capacity check")):
+            with self.assertRaisesRegex(OSError, "before transfer"):
+                stage_cache(archive, metadata, self.split, self.root / "insufficient", counts=(1, 1))
+        with patch("src.dataset.copy_progress", side_effect=AssertionError("smoke copied full ZIP")):
+            subset_yaml = stage_cache(archive, metadata, self.split, self.root / "subset", counts=(1, 1),
+                                      subset_dir=self.split, subset_counts=(1, 1))
+        self.assertTrue(subset_yaml.is_file())
         root = self.root / "ssd"
         yaml = stage_cache(archive, metadata, self.split, root, counts=(1, 1))
         self.assertEqual(stage_cache(archive, metadata, self.split, root, counts=(1, 1)), yaml)
@@ -202,6 +210,8 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(valid_snapshot(drive, fingerprint, 2)[0], 1)
             # Simulate a fresh Colab session while preserving the interrupted local directory.
             (project / "E1").rename(project / "previous-session-E1")
+            with self.assertRaisesRegex(ValueError, "Run settings changed"):
+                train_ssd(yaml, groups, manifest, drive, project, {**params, "epochs": 3}, "revision")
             best = train_ssd(yaml, groups, manifest, drive, project, params, "revision")
         self.assertEqual(calls, [False, True])
         self.assertEqual(best.read_text(), "E1-best-2")

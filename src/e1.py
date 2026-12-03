@@ -1,0 +1,331 @@
+"""Explicit Colab entry point for the planned E1 duration experiment."""
+import argparse
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+from .analysis import (FIGURES, METRICS, TABLES, baseline_data, build_tables, draw_reports,
+                       prediction_evidence, publish_receipt, read_csv, read_json, save_rows, verified_receipt)
+from .dataset import (LABEL_FILES, build_cache, inspect_cache, read_split, require_ssd, sha256,
+                      stage_cache, verify_dataset, write_json)
+from .run import ARTIFACTS, train_ssd, validate, verified_complete, verify_run_data
+
+REPO = Path(__file__).resolve().parents[1]
+RUN_ID = "e1_yolov8n_30ep_v1"
+EPOCHS = 30
+SMOKE_ID = "e1_smoke_yolov8n_1ep_v1"
+SMOKE_COUNTS = (12, 6)
+TRAIN_FILES = (*ARTIFACTS, "args.yaml", "run_config.json", "training_complete.json")
+EVAL_FILES = ("evaluation_settings.json", "metrics.json", "yolo_metrics.csv",
+              "validation_manifest.json", "predictions.jsonl", "predictions_manifest.json")
+PLOT_FILES = tuple(f"plots/{name}.png" for name in FIGURES)
+
+
+def layout(project):
+    return project / "E1/runs" / RUN_ID, project / "E0_rerun/splits/stage2_seed42_v1"
+
+
+def verified_split(folder, baseline, raw=None):
+    groups, manifest = read_split(folder, raw)
+    if (manifest["splits"] != baseline["split_hashes"]
+            or manifest["inputs"] != baseline["source_csv_hashes"]
+            or sha256(folder / "manifest.json") != baseline["split_manifest_sha256"]):
+        raise ValueError("Fixed split does not match the verified E0 SSD baseline")
+    return groups, manifest
+
+
+def cache_paths(project):
+    archive = project / "dataset_cache/stage2_yolo512_seed42_v1.zip"
+    return archive, archive.with_suffix(".json")
+
+
+def prepare_ssd(project, work, split, prepared):
+    archive, sidecar = cache_paths(project)
+    if not archive.exists() and not sidecar.exists():
+        if prepared is None:
+            base = project / "E0_rerun/prepared"
+            candidates = list(base.glob("stage2_v1_*_bilinear512_pillow11.3.0/data.yaml"))
+            if len(candidates) != 1:
+                raise FileNotFoundError("Supply --prepared with the verified E0 prepared dataset path")
+            prepared = candidates[0].parent
+        build_cache(prepared, split, archive, sidecar, work)
+    print("[Data] Verify and stage Dataset ZIP on SSD", flush=True)
+    return stage_cache(archive, sidecar, split, work / "dataset")
+
+
+def preflight(work, require_gpu):
+    print(f"[Environment] SSD free: {shutil.disk_usage(work).free / 2**30:.2f} GiB", flush=True)
+    if shutil.disk_usage(work).free < 2**30:
+        raise OSError("Need at least 1 GiB of additional SSD space for outputs")
+    if require_gpu:
+        import torch
+        import ultralytics
+
+        if not torch.cuda.is_available():
+            raise RuntimeError("Enable GPU in Colab")
+        if ultralytics.__version__ != "8.3.40":
+            raise RuntimeError("Install Ultralytics 8.3.40 for comparison with E0")
+        free, total = torch.cuda.mem_get_info(0)
+        print(f"[Environment] {torch.cuda.get_device_name(0)} | GPU free {free/2**30:.2f} / {total/2**30:.2f} GiB", flush=True)
+        if free < 8 * 2**30:
+            raise RuntimeError("GPU free memory is below the preflight floor; keep batch=32 and select a suitable GPU")
+
+
+def implementation_digest(repo):
+    keys = ("src/dataset.py", "src/run.py", "src/analysis.py", "src/e1.py", "configs/E1.json", "requirements.txt")
+    return hashlib.sha256("".join(sha256(repo / key) for key in keys).encode()).hexdigest()
+
+
+def predictor(weight, yaml, split_file, source_csv, settings):
+    from tqdm.auto import tqdm
+
+    truth = {}
+    for row in read_csv(source_csv):
+        if row["Target"] == "1":
+            truth.setdefault(row["patientId"], []).append([float(row[k]) for k in ("x", "y", "width", "height")])
+    groups = {row["patientId"]: row["class"] for row in read_csv(split_file)}
+    detector = None
+    progress = None
+
+    def predict(ids):
+        nonlocal detector, progress
+        if detector is None:
+            from ultralytics import YOLO
+
+            detector = YOLO(str(weight))
+            progress = tqdm(total=len(groups), desc="New diagnostic predictions", unit="image")
+        paths = [str(yaml.parent / "images/val" / f"{pid}.png") for pid in ids]
+        outputs = detector.predict(paths, imgsz=512, conf=settings["floor"], iou=settings["nms_iou"],
+                                   max_det=settings["max_det"], device=0, verbose=False)
+        rows = []
+        for pid, result in zip(ids, outputs, strict=True):
+            if Path(result.path).stem != pid:
+                raise ValueError("Model returned a different validation image")
+            boxes = []
+            for (x1, y1, x2, y2), score, label in zip(result.boxes.xyxy.cpu().tolist(),
+                    result.boxes.conf.cpu().tolist(), result.boxes.cls.cpu().tolist(), strict=True):
+                boxes.append([score, int(label), x1 * 2, y1 * 2, (x2 - x1) * 2, (y2 - y1) * 2])
+            rows.append({"patientId": pid, "group": groups[pid], "gt": truth.get(pid, []), "predictions": boxes})
+        progress.update(len(rows))
+        return rows
+
+    return predict
+
+
+def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *, epochs=EPOCHS):
+    weight = verified_complete(run, epochs)
+    for name in TRAIN_FILES:
+        if not (run / name).is_file():
+            raise FileNotFoundError(f"Missing training artifact: {name}")
+    root = run / "evaluation"
+    root.mkdir(parents=True, exist_ok=True)
+    settings_file = root / "evaluation_settings.json"
+    if settings_file.exists() and read_json(settings_file) != settings:
+        raise ValueError("Evaluation settings changed; preserve the verified evaluation")
+    if not settings_file.exists():
+        write_json(settings_file, settings)
+
+    training_hash = sha256(run / "training_complete.json")
+    final_settings = {"training": training_hash, "evaluation": settings,
+                      "baseline": baseline["source"], "analysis_revision": implementation_digest(REPO)}
+    final_files = [*TRAIN_FILES, "evaluation_manifest.json", "plot_manifest.json",
+                   *(f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES, *PLOT_FILES))]
+    if verified_receipt(run, "result_manifest.json", final_settings, final_files):
+        print("BACKUP_COMPLETE: verified existing results")
+        return
+
+    print("TRAIN_COMPLETE")
+    native_csv, native_receipt = root / "yolo_metrics.csv", root / "validation_manifest.json"
+    if yaml is not None:
+        verify_run_data(run, yaml, groups)
+    native_is_valid = (native_csv.is_file() and native_receipt.is_file()
+                       and read_json(native_receipt).get("sha256") == sha256(native_csv))
+    if not native_is_valid:
+        if yaml is None:
+            raise ValueError("Native Validation is missing or damaged; restore from Drive or rerun Validation")
+        if native_csv.is_file() and native_receipt.is_file():
+            raise ValueError("Damaged native Validation artifact; restore the verified copy before retrying")
+        print("[Validation] Native YOLO metrics", flush=True)
+        validate(run, epochs, yaml, groups, output_name=native_csv.name,
+                 validation_options=settings["native"])
+    native = read_json(native_receipt)
+    recorded = native["settings"]
+    if (recorded["best_sha256"] != sha256(weight) or recorded["options"] != settings["native"]
+            or recorded["image_size"] != 512 or recorded["batch"] != 16 or recorded["split"] != "val"):
+        raise ValueError("Native validation settings do not match")
+    row, = read_csv(native_csv)
+    metrics = {key: float(row[key]) for key in METRICS}
+    if not all(0 <= value <= 1 for value in metrics.values()):
+        raise ValueError("Invalid native validation metrics")
+    metrics_file = root / "metrics.json"
+    if not metrics_file.exists() or read_json(metrics_file) != metrics:
+        write_json(metrics_file, metrics)
+
+    val_rows = read_csv(split / "val_split.csv")
+    ids = [entry["patientId"] for entry in val_rows]
+    prediction_settings = {**settings, "best_sha256": sha256(weight)}
+    predict = None
+    if not verified_receipt(root, "predictions_manifest.json", prediction_settings, ["predictions.jsonl"]):
+        if yaml is not None:
+            predict = predictor(weight, yaml, split / "val_split.csv", raw / LABEL_FILES[0], settings)
+    rows = prediction_evidence(root, ids, prediction_settings, predict)
+    if any(row["group"] != entry["class"] for row, entry in zip(rows, val_rows, strict=True)):
+        raise ValueError("Prediction groups differ from the validation split")
+    table_settings = {**final_settings, "predictions": sha256(root / "predictions.jsonl"),
+                      "native_metrics": sha256(native_csv)}
+    eval_names = [f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES)]
+    if not verified_receipt(run, "evaluation_manifest.json", table_settings, eval_names):
+        record = read_json(run / "training_complete.json")
+        build_tables(root, run, baseline, {**settings, "single_process": record.get("single_process"),
+                     "best_epoch": record.get("best_epoch"),
+                     "checkpointed_elapsed_seconds": record.get("checkpointed_elapsed_seconds"),
+                     "gpu_peak_allocated_bytes": record.get("gpu_peak_allocated_bytes")}, rows, metrics, epochs)
+        publish_receipt(run, "evaluation_manifest.json", [run / name for name in eval_names], table_settings)
+    print("EVAL_COMPLETE")
+    plot_names = [f"evaluation/{name}" for name in PLOT_FILES]
+    plot_settings = {"input": sha256(root / "plot_data.json"), "analysis_revision": final_settings["analysis_revision"]}
+    if not verified_receipt(run, "plot_manifest.json", plot_settings, plot_names):
+        figures = draw_reports(root, read_json(root / "plot_data.json"))
+        publish_receipt(run, "plot_manifest.json", figures, plot_settings)
+    print("PLOTS_COMPLETE")
+    publish_receipt(run, "result_manifest.json", [run / name for name in final_files], final_settings)
+    if not verified_receipt(run, "result_manifest.json", final_settings, final_files):
+        raise ValueError("Drive result manifest verification failed")
+    print("BACKUP_COMPLETE:", run / "result_manifest.json", flush=True)
+
+
+def smoke_split(source, manifest, destination):
+    """Select deterministic examples within each already-verified partition."""
+    from .analysis import GROUPS
+
+    destination.mkdir(parents=True, exist_ok=True)
+    files = ("train_split.csv", "val_split.csv")
+    selected = {}
+    for name, per_group in zip(files, (4, 2), strict=True):
+        rows = read_csv(source / name)
+        sample = []
+        for group in GROUPS:
+            group_rows = sorted((row for row in rows if row["class"] == group),
+                                key=lambda row: row["patientId"])
+            if len(group_rows) < per_group:
+                raise ValueError(f"Not enough examples in {group} for smoke test")
+            sample.extend(group_rows[:per_group])
+        selected[name] = sample
+    marker = destination / "manifest.json"
+    if marker.is_file():
+        groups, prior = read_split(destination, counts=SMOKE_COUNTS)
+        if (prior.get("source_splits") != manifest["splits"] or prior["inputs"] != manifest["inputs"]
+                or any(read_csv(destination / name) != selected[name] for name in files)):
+            raise ValueError("Existing smoke split differs from the selected E0 subset")
+        return groups, prior
+    for name in files:
+        save_rows(destination / name, ("patientId", "class", "Target"), selected[name])
+    write_json(marker, {"inputs": manifest["inputs"], "source_splits": manifest["splits"],
+                        "splits": {name: sha256(destination / name) for name in files},
+                        "purpose": "smoke; excluded from formal research"})
+    return read_split(destination, counts=SMOKE_COUNTS)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("preflight", "smoke", "smoke-e2e", "verify-smoke",
+                                         "train", "offline", "verify"))
+    parser.add_argument("--project", type=Path, required=True, help="Private Drive RSNA_Project directory")
+    parser.add_argument("--work", type=Path, default=Path("/content/rsna_e1"))
+    parser.add_argument("--raw", type=Path, help="Stage 2 CSV directory, defaults to PROJECT/stage_2")
+    parser.add_argument("--prepared", type=Path, help="Existing E0 prepared dataset if cache is missing")
+    parser.add_argument("--e0-zip", type=Path, help="Private verified SSD export for baseline curves and timing")
+    args = parser.parse_args(argv)
+    project = args.project.resolve()
+    if project.is_relative_to(REPO):
+        raise ValueError("Keep private data and output outside the Git repository")
+    run, split = layout(project)
+    smoke = args.mode in ("smoke-e2e", "verify-smoke")
+    epochs = 1 if smoke else EPOCHS
+    if smoke:
+        run = project / "E1/smoke" / "runs" / SMOKE_ID
+    if args.mode in ("verify", "verify-smoke"):
+        required = [*TRAIN_FILES, "evaluation_manifest.json", "plot_manifest.json",
+                    *(f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES, *PLOT_FILES))]
+        verified_complete(run, epochs)
+        if not verified_receipt(run, "result_manifest.json", required=required):
+            raise ValueError("Missing or invalid result manifest")
+        print("BACKUP_COMPLETE:", run)
+        return
+    e0 = read_json(REPO / "configs/E0.json")["rerun"]
+    e1 = read_json(REPO / "configs/E1.json")
+    if e1["split_version"] != e0["split_version"]:
+        raise ValueError("E1 must use the E0 SSD fixed split")
+    raw = args.raw or project / "stage_2"
+    groups, manifest = verified_split(split, e0)
+    work = args.work.resolve()
+    if args.mode in ("preflight", "smoke", "smoke-e2e", "train"):
+        if not work.is_relative_to(Path("/content")) or work.is_relative_to(Path("/content/drive")):
+            raise ValueError("Use the Colab local SSD under /content")
+        work.mkdir(parents=True, exist_ok=True)
+    if args.mode in ("preflight", "smoke"):
+        verified_split(split, e0, raw)
+        preflight(work, require_gpu=True)
+        cache, sidecar = cache_paths(project)
+        _, _, members = inspect_cache(cache, sidecar, split)
+        if not (work / "dataset").exists():
+            require_ssd(work, cache.stat().st_size + sum(members.values()) + 4096*len(members) + 2**30)
+        print("Preflight passed: source hashes, fixed split, sidecar, ZIP listing, SSD capacity and GPU.")
+        print("Archive SHA-256 will be verified at staging. No dataset copy, extraction or training.")
+        return
+    original_split = split
+    if smoke:
+        work = work / "smoke"
+        work.mkdir(parents=True, exist_ok=True)
+        split = project / "E1/smoke/splits" / SMOKE_ID
+        groups, manifest = smoke_split(original_split, manifest, split)
+    baseline = baseline_data(REPO, None if smoke else args.e0_zip)
+    settings = {**e0["diagnosis"], "floor": 0.001, "max_det": 300,
+                "native": {"conf": 0.001, "iou": 0.70, "max_det": 300, "device": 0},
+                "splits": manifest["splits"], "coordinate_space": "1024px XYWH",
+                "prediction_kind": "post-NMS; fixed IoU and maximum detections",
+                "matching": "score-descending greedy, one-to-one, same as E0",
+                "validation_images": len(groups["val"])}
+    if smoke:
+        settings["smoke"] = True
+    if args.mode in ("smoke-e2e", "train"):
+        complete = (run / "training_complete.json").exists()
+        if complete:
+            verified_complete(run, epochs)
+        if complete:
+            try:
+                run_analysis(run, split, groups, settings, baseline, epochs=epochs)
+                return
+            except ValueError as error:
+                if "inference is required" not in str(error) and "Native Validation is missing" not in str(error):
+                    raise
+        verified_split(original_split, e0, raw)
+        preflight(work, require_gpu=True)
+        if smoke:
+            cache, sidecar = cache_paths(project)
+            yaml = stage_cache(cache, sidecar, original_split, work / "dataset",
+                               subset_dir=split, subset_counts=SMOKE_COUNTS)
+        else:
+            yaml = prepare_ssd(project, work, split, args.prepared)
+        verify_dataset(yaml.parent, groups)
+        if not complete:
+            params = {**e0["training"], **e1["training_overrides"], "pretrained": True}
+            if params["epochs"] != EPOCHS or params["optimizer"] != "AdamW" or params["mosaic"] != 0:
+                raise ValueError("Unexpected E1 training settings")
+            if not (run / "run_config.json").exists():
+                print("TRAIN_PENDING")
+            print("TRAIN_RUNNING")
+            if smoke:
+                params.update(epochs=1, batch=4)
+            print(f"[Training] {'SMOKE' if smoke else 'E1'} YOLOv8n, {epochs} epoch(s), local SSD; Drive backed up by epoch",
+                  flush=True)
+            train_ssd(yaml, groups, manifest, run, work / "runs", params, implementation_digest(REPO),
+                      model=e0["model"])
+        run_analysis(run, split, groups, settings, baseline, yaml, raw, epochs=epochs)
+    else:
+        run_analysis(run, split, groups, settings, baseline)
+
+
+if __name__ == "__main__":
+    main()

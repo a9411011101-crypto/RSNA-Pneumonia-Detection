@@ -10,3 +10,9 @@
 
 - 核對固定切分和兩個 Rerun 身分。已匯出的 Drive run 缺完成證據，SSD run 的指標來自封存 Notebook。
 - 共用程式集中在資料與執行模組。原始 Notebook 隔離於 Git 忽略規則；現有歷史結果及 E1～E6 規劃保留。
+
+## E1 執行與報告流程
+
+- 接續 E0 SSD 基準，新增固定切分的一次訓練與可離線分析入口。E1 維持 Planned，真實 Colab 驗證待完成。
+
+- 增加真實模型的一個 epoch Smoke 入口與獨立 Drive 路徑，並在正式 ZIP 複製前檢查完整解壓空間。Smoke 不是研究結果。
