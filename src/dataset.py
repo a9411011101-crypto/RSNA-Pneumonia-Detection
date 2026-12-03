@@ -8,13 +8,26 @@ from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZipFile
 
+from .progress import event, stage
+
 SPLIT_FILES = ("train_split.csv", "val_split.csv")
 LABEL_FILES = ("stage_2_train_labels.csv", "stage_2_detailed_class_info.csv")
 
 
-def sha256(path):
-    with Path(path).open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def sha256(path, *, show_progress=False):
+    path = Path(path)
+    with path.open("rb") as stream:
+        if not show_progress:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+        from tqdm import tqdm
+
+        digest = hashlib.sha256()
+        with tqdm(total=path.stat().st_size, unit="B", unit_scale=True, mininterval=1,
+                  desc="ZIP Hash Verification", disable=False) as bar:
+            while block := stream.read(8 * 1024 * 1024):
+                digest.update(block)
+                bar.update(len(block))
+        return digest.hexdigest()
 
 
 @contextmanager
@@ -75,10 +88,11 @@ def dataset_members(groups):
 
 
 def copy_progress(source, target, description):
-    from tqdm.auto import tqdm
+    from tqdm import tqdm
 
     with Path(source).open("rb") as reader, Path(target).open("wb") as writer:
-        with tqdm(total=Path(source).stat().st_size, unit="B", unit_scale=True, desc=description) as bar:
+        with tqdm(total=Path(source).stat().st_size, unit="B", unit_scale=True, mininterval=1,
+                  desc=description, disable=False) as bar:
             while block := reader.read(8 * 1024 * 1024):
                 writer.write(block)
                 bar.update(len(block))
@@ -202,12 +216,13 @@ def require_ssd(path, required):
 def stage_cache(archive, metadata, split_dir, destination, counts=(21347, 5337), image_size=512,
                 *, subset_dir=None, subset_counts=None, reserve=2**30):
     """Stage the full archive or extract only a verified subset for a smoke run."""
-    from tqdm.auto import tqdm
+    from tqdm import tqdm
 
     if image_size != 512:
         raise ValueError("This cache is the source Notebook's 512px dataset")
     archive, destination = map(Path, (archive, destination))
-    source_groups, provenance, members = inspect_cache(archive, metadata, split_dir, counts)
+    with stage("Dataset Check", "cache sidecar, manifest and ZIP index"):
+        source_groups, provenance, members = inspect_cache(archive, metadata, split_dir, counts)
     groups = source_groups
     if subset_dir is not None:
         groups, subset = read_split(subset_dir, counts=subset_counts)
@@ -221,36 +236,44 @@ def stage_cache(archive, metadata, split_dir, destination, counts=(21347, 5337),
         marker = destination / "cache_manifest.json"
         if not marker.is_file() or json.loads(marker.read_text()) != provenance:
             raise FileExistsError(f"Existing SSD dataset has different provenance: {destination}")
-        verify_dataset(destination, groups)
+        with stage("Dataset Check", f"reuse SSD cache {destination}"):
+            verify_dataset(destination, groups)
+        event("[ZIP Copy] SKIP | SSD cache already verified")
         return destination / "data.yaml"
 
     selected = sorted(dataset_members(groups))
     destination.parent.mkdir(parents=True, exist_ok=True)
     extraction_size = sum(members[name] for name in selected) + 4096 * len(selected)
     copy_size = archive.stat().st_size if subset_dir is None else 0
-    require_ssd(destination.parent, extraction_size + copy_size + reserve)
+    with stage("Preflight", f"SSD space required: {extraction_size + copy_size + reserve:,} bytes"):
+        require_ssd(destination.parent, extraction_size + copy_size + reserve)
     with TemporaryDirectory(dir=destination.parent) as temp:
         temp = Path(temp)
         staged = archive
         if subset_dir is None:
             staged = temp / "dataset.zip"
-            copy_progress(archive, staged, "Drive ZIP to SSD")
-        print("[Data] Verify ZIP SHA-256" + (" (read only; no full copy)" if subset_dir else ""), flush=True)
-        if sha256(staged) != provenance["zip_sha256"]:
-            raise ValueError("Dataset ZIP digest mismatch")
+            with stage("ZIP Copy", f"{copy_size:,} bytes, Drive to SSD"):
+                copy_progress(archive, staged, "ZIP Copy")
+        else:
+            event("[ZIP Copy] SKIP | Smoke reads the archive without a full copy")
+        with stage("ZIP Hash Verification", f"{staged.stat().st_size:,} bytes"):
+            if sha256(staged, show_progress=True) != provenance["zip_sha256"]:
+                raise ValueError("Dataset ZIP digest mismatch")
         prepared = temp / "dataset"
-        with ZipFile(staged) as bundle:
-            if archive_members(bundle, source_groups) != members:
-                raise ValueError("ZIP member sizes changed during staging")
-            for name in tqdm(selected, desc="Extract dataset", unit="file"):
-                target = prepared.joinpath(*PurePosixPath(name).parts)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with bundle.open(name) as reader, target.open("wb") as writer:
-                    shutil.copyfileobj(reader, writer)
+        with stage("SSD Extraction", f"{len(selected):,} ZIP members"):
+            with ZipFile(staged) as bundle:
+                if archive_members(bundle, source_groups) != members:
+                    raise ValueError("ZIP member sizes changed during staging")
+                for name in tqdm(selected, desc="SSD Extraction", unit="file", mininterval=1, disable=False):
+                    target = prepared.joinpath(*PurePosixPath(name).parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with bundle.open(name) as reader, target.open("wb") as writer:
+                        shutil.copyfileobj(reader, writer)
         write_yolo_yaml(prepared, destination)
         write_json(prepared / "cache_manifest.json", provenance)
         prepared.rename(destination)
-    verify_dataset(destination, groups)
+    with stage("Dataset Check", f"SSD images, labels and YAML: {destination}"):
+        verify_dataset(destination, groups)
     return destination / "data.yaml"
 
 

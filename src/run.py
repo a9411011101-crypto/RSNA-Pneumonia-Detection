@@ -8,6 +8,7 @@ from pathlib import Path
 from time import monotonic
 
 from .dataset import SPLIT_FILES, atomic_output, sha256, verify_dataset, write_json
+from .progress import event, stage
 
 ARTIFACTS = ("weights/last.pt", "weights/best.pt", "results.csv")
 
@@ -159,35 +160,50 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
             if getattr(trainer, "fitness", None) == getattr(trainer, "best_fitness", None):
                 best_epoch = epoch
             snapshot = drive_run / "resume" / f"epoch-{epoch:03d}"
-            sources = (Path(trainer.last), Path(trainer.best), Path(trainer.csv))
-            for source, name in zip(sources, ARTIFACTS, strict=True):
-                copy_atomic(source, snapshot / name)
-            saved_names = list(ARTIFACTS)
-            args = Path(trainer.csv).parent / "args.yaml"
-            if args.is_file():
-                copy_atomic(args, snapshot / args.name)
-                saved_names.append(args.name)
-            peak = max(recorded_peak, peak_memory(params.get("device", 0))) if peak_memory else None
-            write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
-                       "best_epoch": best_epoch, "resumed": prior is not None,
-                       "elapsed_seconds": prior_seconds + monotonic() - started,
-                       "gpu_peak_allocated_bytes": peak,
-                       "files": {name: sha256(snapshot / name) for name in saved_names}})
-            print(f"Epoch {epoch}/{total} checkpoint saved")
+            with stage("Checkpoint Backup", f"epoch {epoch}/{total} | {snapshot}"):
+                sources = (Path(trainer.last), Path(trainer.best), Path(trainer.csv))
+                for source, name in zip(sources, ARTIFACTS, strict=True):
+                    copy_atomic(source, snapshot / name)
+                saved_names = list(ARTIFACTS)
+                args = Path(trainer.csv).parent / "args.yaml"
+                if args.is_file():
+                    copy_atomic(args, snapshot / args.name)
+                    saved_names.append(args.name)
+                peak = max(recorded_peak, peak_memory(params.get("device", 0))) if peak_memory else None
+                write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
+                           "best_epoch": best_epoch, "resumed": prior is not None,
+                           "elapsed_seconds": prior_seconds + monotonic() - started,
+                           "gpu_peak_allocated_bytes": peak,
+                           "files": {name: sha256(snapshot / name) for name in saved_names}})
+            try:
+                with Path(trainer.csv).open(newline="", encoding="utf-8-sig") as stream:
+                    latest = {}
+                    for latest in csv.DictReader(stream, skipinitialspace=True):
+                        pass
+            except (OSError, UnicodeError, csv.Error):
+                latest = {}
+            keys = ("train/box_loss", "train/cls_loss", "train/dfl_loss", "metrics/precision(B)",
+                    "metrics/recall(B)", "metrics/mAP50(B)", "metrics/mAP50-95(B)")
+            summary = " | ".join(f"{key}={latest[key]}" for key in keys if key in latest)
+            memory = f" | GPU peak allocated={peak/2**30:.2f} GiB" if peak is not None else ""
+            event(f"[Training] epoch {epoch}/{total} summary | {summary or 'results.csv saved'}{memory}")
 
         detector = YOLO(str(local_run / "weights/last.pt") if prior else model)
         detector.add_callback("on_model_save", backup)
-        if prior:
-            detector.train(resume=True)
-        else:
-            detector.train(data=str(local_yaml), project=str(local_project), name=drive_run.name, **params)
+        detail = f"{drive_run.name} | {'resume from epoch ' + str(prior[0]) if prior else 'new run'}"
+        with stage("Training", detail):
+            if prior:
+                detector.train(resume=True)
+            else:
+                detector.train(data=str(local_yaml), project=str(local_project), name=drive_run.name, **params)
         final_source = local_run
     if epochs_in(final_source / "results.csv") != list(range(1, total + 1)):
         raise ValueError("Training did not reach the planned epoch count")
-    for name in ARTIFACTS:
-        copy_atomic(final_source / name, drive_run / name)
-    if (final_source / "args.yaml").is_file():
-        copy_atomic(final_source / "args.yaml", drive_run / "args.yaml")
+    with stage("Checkpoint Backup", f"final weights and training files | {drive_run}"):
+        for name in ARTIFACTS:
+            copy_atomic(final_source / name, drive_run / name)
+        if (final_source / "args.yaml").is_file():
+            copy_atomic(final_source / "args.yaml", drive_run / "args.yaml")
     last_snapshot = valid_snapshot(drive_run, fingerprint, total)
     record = json.loads((last_snapshot[1] / "saved.json").read_text()) if last_snapshot else {}
     final_names = [*ARTIFACTS, "run_config.json"]

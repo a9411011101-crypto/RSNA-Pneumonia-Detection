@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from .dataset import atomic_output, sha256, write_json
 from .run import box_assignments
+from .progress import event
 
 GROUPS = ("Lung Opacity", "No Lung Opacity / Not Normal", "Normal")
 METRICS = ("precision", "recall", "mAP50", "mAP50_95")
@@ -100,23 +101,30 @@ def prediction_evidence(root, ids, settings, predict_batches=None):
     output = root / "predictions.jsonl"
     if verified_receipt(root, "predictions_manifest.json", settings, ["predictions.jsonl"]):
         return read_predictions(output, ids)
+    from tqdm import tqdm
+
     shards = root / "prediction_batches"
     shards.mkdir(parents=True, exist_ok=True)
     records = []
-    for offset in range(0, len(ids), 16):
-        expected = ids[offset:offset + 16]
-        name = f"{offset:05d}.jsonl"
-        marker = f"{offset:05d}.json"
-        if not verified_receipt(shards, marker, settings, [name]):
-            if predict_batches is None:
-                raise ValueError("Verified prediction evidence is incomplete; inference is required")
-            with atomic_output(shards / name) as pending:
-                rows = predict_batches(expected)
-                pending.write_text("".join(json.dumps(row, allow_nan=False) + "\n" for row in rows),
-                                   encoding="utf-8")
-                read_predictions(pending, expected)
-            publish_receipt(shards, marker, [shards / name], settings)
-        records.extend(read_predictions(shards / name, expected))
+    inferred = 0
+    with tqdm(total=len(ids), desc="Diagnostic Predictions", unit="image", mininterval=1, disable=False) as bar:
+        for offset in range(0, len(ids), 16):
+            expected = ids[offset:offset + 16]
+            name = f"{offset:05d}.jsonl"
+            marker = f"{offset:05d}.json"
+            if not verified_receipt(shards, marker, settings, [name]):
+                if predict_batches is None:
+                    raise ValueError("Verified prediction evidence is incomplete; inference is required")
+                with atomic_output(shards / name) as pending:
+                    rows = predict_batches(expected)
+                    pending.write_text("".join(json.dumps(row, allow_nan=False) + "\n" for row in rows),
+                                       encoding="utf-8")
+                    read_predictions(pending, expected)
+                publish_receipt(shards, marker, [shards / name], settings)
+                inferred += len(expected)
+            records.extend(read_predictions(shards / name, expected))
+            bar.update(len(expected))
+    event(f"[Diagnostic Predictions] {len(ids):,} images verified | inferred={inferred:,} | reused={len(ids)-inferred:,}")
     with atomic_output(output) as pending:
         pending.write_text("".join(json.dumps(row, allow_nan=False) + "\n" for row in records), encoding="utf-8")
     publish_receipt(root, "predictions_manifest.json", [output], settings)
@@ -124,10 +132,12 @@ def prediction_evidence(root, ids, settings, predict_batches=None):
 
 
 def analyze_evidence(rows, confidence, iou, floor):
+    from tqdm import tqdm
+
     matches, per_image = [], []
     total_gt = sum(len(row["gt"]) for row in rows)
     scored = []
-    for row in rows:
+    for row in tqdm(rows, desc="Error Analysis", unit="image", mininterval=1, disable=False):
         common = {"patientId": row["patientId"], "group": row["group"]}
         predictions = [(box[0], box[2:]) for box in row["predictions"]]
         assigned = box_assignments(predictions, row["gt"], iou)
@@ -346,7 +356,10 @@ def draw_reports(root, payload):
         ax.set(xticks=list(positions), xticklabels=labels, ylabel=ylabel)
         ax.legend()
 
-    for name in FIGURES:
+    from tqdm import tqdm
+
+    generated = 0
+    for name in tqdm(FIGURES, desc="Plot Generation", unit="figure", mininterval=1, disable=False):
         png = plots / f"{name}.png"
         marker = f".{name}.json"
         if verified_receipt(plots, marker, fingerprints, [png.name]):
@@ -430,6 +443,9 @@ def draw_reports(root, payload):
             with atomic_output(png) as pending:
                 fig.savefig(pending, format="png", dpi=220)
             publish_receipt(plots, marker, [png], fingerprints)
+            generated += 1
+            print(f"[Plot] {name}.png saved", flush=True)
         finally:
             plt.close(fig)
+    event(f"[Plot Generation] {len(FIGURES)} figures verified | generated={generated} | reused={len(FIGURES)-generated}")
     return [plots / f"{name}.png" for name in FIGURES]

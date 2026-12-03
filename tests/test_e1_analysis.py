@@ -8,7 +8,8 @@ from unittest.mock import patch
 from src.analysis import (FIGURES, METRICS, SERIES, analyze_evidence, baseline_data, prediction_evidence,
                           save_rows, verified_receipt)
 from src.dataset import sha256, write_json
-from src.e1 import EPOCHS, REPO, run_analysis, smoke_split
+from src.e1 import EPOCHS, REPO, RUN_ID, SMOKE_ID, main, run_analysis, smoke_split
+from src.progress import stage
 from src.run import ARTIFACTS
 
 
@@ -33,6 +34,27 @@ class E1ReportTests(unittest.TestCase):
         self.baseline = baseline_data(REPO)
         self.settings = {"confidence": .1, "nms_iou": .7, "match_iou": .5, "floor": .001,
                          "splits": self.baseline["splits"], "native": {"device": 0}}
+
+    def test_console_run_journals_are_isolated_and_record_failures(self):
+        project = self.run.parent / "project"
+        with patch("src.e1.execute") as execute:
+            def report(*args):
+                with stage("Checkpoint Backup", "test epoch"):
+                    raise OSError("test backup failure")
+
+            execute.side_effect = report
+            for mode in ("train", "smoke-e2e"):
+                with self.assertRaisesRegex(OSError, "test backup failure"):
+                    main([mode, "--project", str(project)])
+        formal, = (project / "E1/run_logs" / RUN_ID).glob("*.log")
+        smoke, = (project / "E1/smoke/run_logs" / SMOKE_ID).glob("*.log")
+        for path in (formal, smoke):
+            journal = path.read_text(encoding="utf-8")
+            self.assertIn("[Checkpoint Backup] START", journal)
+            self.assertIn("[Checkpoint Backup] FAILED after", journal)
+            self.assertIn("[Run] FAILED after", journal)
+        self.assertNotIn(SMOKE_ID, formal.read_text(encoding="utf-8"))
+        self.assertNotIn(RUN_ID, smoke.read_text(encoding="utf-8"))
 
     def test_pairing_sweep_and_negative_images(self):
         matches, images, sweep, groups = analyze_evidence(self.evidence, .1, .5, .001)

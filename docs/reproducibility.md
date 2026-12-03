@@ -31,16 +31,16 @@ drive.mount("/content/drive")
 
 ```bash
 # 查驗路徑、ZIP 目錄、容量與 GPU。這一步不複製完整 ZIP。
-python -m src.e1 preflight --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 preflight --project "/content/drive/MyDrive/RSNA_Project"
 # 從原分組擷取 Train 12 張、Validation 6 張，跑真實 YOLOv8n 一個 epoch。
-python -m src.e1 smoke-e2e --project "/content/drive/MyDrive/RSNA_Project"
-python -m src.e1 verify-smoke --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 smoke-e2e --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 verify-smoke --project "/content/drive/MyDrive/RSNA_Project"
 # 確認後才啟動 30 epochs 和自動分析。
-python -m src.e1 train --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 train --project "/content/drive/MyDrive/RSNA_Project"
 # 用已保存的預測、GT、指標和 epoch CSV 在 CPU 補分析圖。
-python -m src.e1 offline --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 offline --project "/content/drive/MyDrive/RSNA_Project"
 # 獨立核對完整交付。
-python -m src.e1 verify --project "/content/drive/MyDrive/RSNA_Project"
+python -u -m src.e1 verify --project "/content/drive/MyDrive/RSNA_Project"
 ```
 
 在 Colab 的程式格，逐次在上述終端指令前加 `!`。準備以下私有 Drive 資料：
@@ -64,5 +64,9 @@ SSD 工作目錄為 `/content/rsna_e1`，Drive 產物目錄為 `E1/runs/e1_yolov
 | evaluation/prediction_batches/ | 中斷恢復用私有批次預測與雜湊 |
 
 26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。官方 RSNA Score 尚無已驗證的本地評分器。
+
+Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影像數及報告圖數。Ultralytics 的 Epoch／Batch、GPU 記憶體、loss 及每輪驗證仍直接輸出到儲存格。日誌按每次呼叫分檔，正式模式寫入 `E1/run_logs/e1_yolov8n_30ep_v1/`，Smoke 寫入 `E1/smoke/run_logs/e1_smoke_yolov8n_1ep_v1/`。這些是帶 UTC 時間的階段事件與每 epoch 摘要。批次進度只顯示在儲存格，Drive 日誌不逐 batch 寫入。Colab 若被強制回收，最後一筆記錄可能是中斷階段的 START。
+
+已有未完成的 run 應沿用建立它時的程式版本。續跑會核對原始程式摘要，包含本次進度顯示更新前後的版本差異。
 
 本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。真實 Colab GPU Smoke、完整 Cache 實際執行與正式 E1 指標皆待驗證。
