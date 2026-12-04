@@ -1,0 +1,95 @@
+# 組員報告指南
+
+從 [研究總覽](#研究總覽) 建立故事線，查 [各實驗索引](#各實驗索引) 取用正式證據，再依 [圖表閱讀指引](#圖表閱讀指引) 和 [簡報建議架構](#簡報建議架構) 排版。報告新增實驗時，依 [持續更新規範](reporting-workflow.md) 更新本頁。精確數字請直接引用各組結果頁。
+
+## 研究總覽
+
+**背景與問題。** RSNA 2018 Pneumonia Detection Challenge 使用胸部 X 光，要求定位與可能肺炎相關的肺部陰影。這個專題的模型輸出是陰影候選框和信心分數。物件偵測能評估框是否找對位置、是否漏框，以及每張影像多畫了幾個框。這些證據用於課堂研究，未驗證臨床診斷用途。 [RSNA 競賽說明](https://www.rsna.org/artificial-intelligence/ai-image-challenge/rsna-pneumonia-detection-challenge-2018)
+
+**資料與公平比較。** 使用 Kaggle Stage 2 的胸部 X 光及 bounding box 標註。專案將 DICOM 影像轉為 512×512 PNG，標註轉為 YOLO 格式。E0 SSD 的固定清單共有 Train 21,347 張、Validation 5,337 張，以 `patientId` 隔離，版本為 `stage2_seed42_v1`。三種影像分組用來解讀錯誤：Lung Opacity、No Lung Opacity / Not Normal、Normal。偵測模型只預測 `opacity` 框。原 Historical E0 的切分一致性仍待核對。 [Kaggle 資料說明](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data) · [專案資料與切分](reproducibility.md)
+
+**基準與實驗假設。** YOLOv8n 提供預訓練權重及單一模型的框預測，適合作為 Colab 上可重現的較小基準。研究順序是先建立固定切分基準，再測試訓練長度、模型容量、後處理、難負例、分類融合，最後用 ablation 檢查各策略的貢獻。報告可把 RSNA 2018 公開競賽解法當作方法啟發，採用哪個策略及其效果以本專案的實驗為準。 [YOLOv8 架構與模型](https://docs.ultralytics.com/models/yolov8/) · [RSNA 競賽獲獎公告](https://www.rsna.org/media/press/i/2059) · [實驗總表](experiment-matrix.md)
+
+| 指標 | 報告時怎麼說 |
+| --- | --- |
+| Precision、Recall | Precision 描述預測框中有多少配對正確。Recall 描述標註框中有多少被找出。兩者須連同評估條件閱讀。 |
+| mAP50、mAP50–95 | 分別在 IoU 0.50 和 IoU 0.50～0.95 多個門檻下彙總 AP。mAP50–95 是 E1 的主要比較指標。 |
+| TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
+| RSNA 官方評分、Kaggle Competition Score | 官方評分指競賽的評分規則。Kaggle Score 指伺服器對某次提交的記分，應標註 Public 或 Private 與回執狀態。兩者與 YOLO Validation mAP 分欄記錄。 |
+
+**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
+
+## 各實驗索引
+
+各組依「研究目的 → 實驗設計 → 控制變因 → 實際結果 → 圖表 → 研究解釋 → 限制 → 下一步」閱讀。Planned 組先列目的、計畫和預期比較。最佳 epoch、環境版本與耗時缺少證據時填待核對，切勿從設定草稿推定實際值。
+
+### E0：Historical 與 Reproduced SSD
+
+| 欄位 | 報告素材 |
+| --- | --- |
+| 研究目的 | 建立 YOLOv8n 物件偵測基準，供後續實驗比較。 |
+| 實驗設計 | Historical 是最初的 Notebook 實驗。SSD 正式基準為 `e0_rerun_ssd_v1`，預訓練 YOLOv8n、512、10 epochs、batch 32、seed 42、workers 0，實際 optimizer 為 AdamW，初始 LR 0.002。執行環境記錄 Tesla T4、Python 3.13.16、PyTorch 2.14.1+cu130、Ultralytics 8.3.40。 [設定](../configs/E0.json) |
+| 控制變因 | 後續比較使用 SSD 的 `stage2_seed42_v1` 與相同驗證條件。分組診斷使用 confidence 0.10、NMS IoU 0.70、配對 IoU 0.50。 |
+| 實際結果 | Historical 的 YOLO 驗證與 Kaggle Late Submission 另列。SSD 的原生驗證四項指標及分組 TP／FP／FN 已核對。SSD 訓練日誌耗時見 E1 比較摘要。 [E0 結果](../results/E0/README.md) · [E1 比較摘要](../results/E1/E1_analysis_summary.md) |
+| 圖表 | E0 SSD 訓練曲線、各組平均 FP，詳見下方核心圖。 |
+| 研究解釋 | SSD 曲線的 Recall 會波動，兩個 mAP 指標在 10 個 epoch 中整體上升。陰影陽性組的平均 FP 最高，無陰影但非正常組也有明顯誤判。 |
+| 限制 | Historical 的原始切分與 Kaggle 回執待查，跨版本的差異不能歸因於單一因素。 |
+| 下一步 | 用 SSD 固定切分比較 E1 的訓練長度。Historical 原件與 SSD 匯出留在私有 Drive／ZIP。 [E0 實驗紀錄](../experiments/E0.md) · [私有來源與雜湊](../results/E0/README.md#正式輸出圖與來源) |
+
+### E1：延長 YOLOv8n 訓練
+
+| 欄位 | 報告素材 |
+| --- | --- |
+| 研究目的 | 觀察同模型從 10 延長到 30 epochs 是否改善 mAP50–95。 |
+| 實驗設計 | `e1_yolov8n_30ep_v1`。計畫採預訓練 YOLOv8n、512、30 epochs、batch 32、seed 42、workers 0、AdamW、初始 LR 0.002、無 Mosaic。正式 Run 記錄 Tesla T4、Python 3.13.16、PyTorch 2.14.1+cu130、Ultralytics 8.3.40。已核對環境與耗時。 [設定](../configs/E1.json) |
+| 控制變因 | 以 E0 SSD 的 `stage2_seed42_v1`、驗證集、模型與評估條件為基準。已用匯出檔核對設定、環境及切分雜湊。衰減週期隨 epoch 數延長。 |
+| 實際結果 | 四項指標與差值已用正式匯出覆核。best epoch 為 30，訓練日誌記錄 12,220 秒。 [比較摘要](../results/E1/E1_analysis_summary.md) |
+| 圖表 | 正式結果頁匯入 8 張 E1 圖。課堂優先使用指標比較、訓練總覽及分組 FP/image。 |
+| 研究解釋 | 正式結果支持維持 30 epochs 作為 E2 基準。Recall 上升伴隨 Precision 小幅下降，固定門檻的 FN 下降、FP 增加。 |
+| 限制 | Run 產物已核對。Dataset Cache Sidecar 與 Stage 2 來源已於原始訓練流程完成來源驗證，但尚未由目前工作區獨立核對原始檔案。E0 的 Albumentations 版本未確認。 |
+| 下一步 | E2 用同切分、同評估條件與 30 epochs 比較 YOLOv8s，重點追蹤 mAP50–95 與異常無陰影組 FP/image。原件位置為私有 Drive 的 `RSNA_Project/E1/runs/e1_yolov8n_30ep_v1/`。 [E1 實驗紀錄](../experiments/E1.md) |
+
+### E2～E6：Planned
+
+| 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
+| --- | --- | --- | --- |
+| E2 · YOLOv8s | 測試模型容量的影響。 | YOLOv8s、30 epochs，以 E1 為基準；沿用固定切分、前處理與評估條件。 | 比較四項指標、FP／FN 與同口徑耗時。 [實驗紀錄](../experiments/E2.md) · [設定](../configs/E2.json) |
+| E3 · Threshold／NMS／Post-processing | 找出信心取捨及後處理影響。 | 固定所用模型、切分及配對規則；比較門檻和 NMS。 | 比較掃描曲線、FP/image 與 Recall；交代候選框地板及 NMS 是否固定。 [實驗紀錄](../experiments/E3.md) · [設定](../configs/E3.json) |
+| E4 · Hard Negative Mining | 觀察難負例能否減少誤判。 | 依訓練資料定義難負例，固定驗證集及評估設定。 | 比較異常但無陰影組的 FP/image，並檢查漏框變化。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
+| E5 · ResNet18＋YOLOv8 | 評估分類訊號能否改善偵測。 | 比較固定偵測器融合前後結果，沿用固定驗證切分。 | 分開呈現分類 AUC 與融合後的偵測指標；已有分類摘要不能當融合成果。 [實驗紀錄](../experiments/E5.md) · [設定](../configs/E5.json) · [分類摘要](../results/resnet18/README.md) |
+| E6 · 策略整合與 Ablation Study | 確認各策略對最終結果的貢獻。 | 整合有證據支持的策略，每次移除一項，維持切分及評估條件。 | 比較整合版與各 ablation 的指標、錯誤、成本。 [實驗紀錄](../experiments/E6.md) · [設定](../configs/E6.json) |
+
+## 圖表閱讀指引
+
+### 核心素材
+
+| 素材與路徑 | Run | 顯示什麼、為什麼使用 | 口頭說法與限制 |
+| --- | --- | --- | --- |
+| [E0 SSD 訓練曲線](../results/E0/rerun-training-curves.png) | `e0_rerun_ssd_v1` | 逐 epoch 訓練及驗證 box loss、Precision、Recall 和兩個 mAP。交代短版基準的學習歷程。 | 「驗證 box loss 整體下降，mAP 大致上升，Precision 和 Recall 有波動。」曲線是逐輪紀錄，最終獨立 Validation 和最佳權重選取另有依據。 |
+| [E0 SSD 各組平均誤判框](../results/E0/rerun-fp-per-image.png) | `e0_rerun_ssd_v1` | 比較三個影像分組的 FP/image。異常無陰影組明顯高於正常組，值得追查。 | 「在同一門檻下，異常但無陰影影像平均多出較多誤判框。」縱向分組來自原始類別，條長是平均框數，不是有誤判的影像百分比。 |
+| [E0／E1 指標比較圖](../results/E1/plots/e0_vs_e1_metrics.png) | `e0_rerun_ssd_v1`／`e1_yolov8n_30ep_v1` | 正式獨立 YOLO Validation 的四項指標。 | 「Recall 與 mAP 提高，Precision 略降。」差值請用百分點。本圖不提供分組錯誤或 Kaggle 分數。 |
+| [E1 訓練總覽](../results/E1/plots/training_summary.png) | `e1_yolov8n_30ep_v1` | 30 輪 Train／Validation box loss 與兩項 mAP。 | 「後段 mAP 增幅變小，最高點仍在第 30 輪。」逐輪數值與 best.pt 獨立評估分開。 |
+| [E0／E1 分組 FP/image](../results/E1/plots/e0_vs_e1_fp_per_image.png) | `e0_rerun_ssd_v1`／`e1_yolov8n_30ep_v1` | 比較相同診斷條件下各組平均誤判框。 | 「異常無陰影組的平均 FP 上升，是下一階段要追蹤的代價。」FP/image 不等於有誤判的影像比例。 |
+
+### 輔助分析與私有素材
+
+E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 與 FP Confidence 分布，見 [E1 報告圖表索引](../results/E1/E1_analysis_summary.md#報告圖表索引)。該頁保留各圖的主要觀察、評估條件和限制。其餘 18 張圖及逐筆資料由 Run 持有者保存在私有 Drive `RSNA_Project/E1/runs/e1_yolov8n_30ep_v1/evaluation/`。
+
+**完整資料留在私有 Drive。** 權重、原始影像、固定切分清單、逐筆預測和 GT、未選用的 E1 分析圖及原始 Manifest 由 Run 持有者管理。GitHub 優先放核對過、能支撐一個報告問題的少量彙總圖。 [公開檢查規範](reporting-workflow.md#公開與版本檢查)
+
+## 簡報建議架構
+
+| 頁面 | 建議重點及圖表 | 口頭說明 | 避免的誤讀 |
+| --- | --- | --- | --- |
+| 1. 研究背景 | 說明 RSNA 胸部 X 光任務。用一張自行畫的無病患資料示意圖。 [研究總覽](#研究總覽) | 「我們用偵測框標出影像上的陰影候選位置。」 | 把模型輸出稱為臨床確診。 |
+| 2. 問題與目標 | 用「影像 → 模型 → 框＋信心」示意流程。 [研究總覽](#研究總覽) | 「除了有沒有偵測到，也要檢查位置和多畫的框。」 | 只用整張影像準確率解釋定位。 |
+| 3. 相關研究 | 引用 RSNA 競賽與 YOLOv8，用策略對照表說明靈感。 [研究總覽](#研究總覽) | 「公開方法提供策略方向，這個專題再逐項驗證。」 | 把競賽名次或他人模型效果當自己的成果。 |
+| 4. Dataset 與前處理 | 放切分及 DICOM → PNG／YOLO 標註流程示意。 [資料流程](reproducibility.md) | 「後續比較共用同一份 patientId 切分。」 | 混用 Kaggle Test、專案 Validation 和 Historical 切分。 |
+| 5. Baseline 與設定 | 放 E0 SSD 設定表和核心訓練曲線。 [E0 索引](#e0historical-與-reproduced-ssd) | 「先用 10 epochs 設基準，再看可比較的變更。」 | 把逐輪最高點直接當作獨立驗證。 |
+| 6. 實驗設計 | 用實驗總表呈現每組主要變因和控制條件。 [實驗總表](experiment-matrix.md) | 「先固定切分與指標，每組只回答一個主要問題。」 | 忽略 epochs 改變也會改變排程。 |
+| 7. E0～E6 結果 | 已完成組放可核對結果，其餘先留 Planned 列。 [各實驗索引](#各實驗索引) | 「目前先報告 E0 與 E1 的證據，後面逐組補入。」 | 把 Planned、Smoke 或待覆核值當正式結果。 |
+| 8. 指標比較 | 使用 E0／E1 正式比較圖，精確差值查正式表。 [E1 結果](../results/E1/E1_analysis_summary.md) | 「主指標 mAP50–95 的變動要跟 Recall 和 Precision 一起看。」 | 混淆百分比與百分點，或把 YOLO mAP 當 Kaggle Score。 |
+| 9. 錯誤分析 | 用 E0／E1 分組 FP/image 和 E1 的 TP／FP／FN。 [圖表閱讀指引](#圖表閱讀指引) | 「先看哪些分組多畫框，再檢查漏框或定位偏差。」 | 把 FP/image 當 FP 影像率，或把無 GT 組當 FN。 |
+| 10. Ablation Study | E6 完成後加一張逐項移除的對照表。 [E6 紀錄](../experiments/E6.md) | 「每次拿掉一項，觀察模型表現及成本變化。」 | 一次移除多項後把差異全歸給單一策略。 |
+| 11. 研究限制 | 列出切分來源、單次訓練、環境與原始資料核對範圍。 [E1 限制](../results/E1/E1_analysis_summary.md) | 「結果限於目前的資料切分、環境與評估條件。」 | 由單次驗證結果推論外部泛化或臨床效用。 |
+| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「目前支持保留 30 epochs 作基準，下一組比較模型容量。」 | 提前承諾 E2～E6 會帶來提升。 |

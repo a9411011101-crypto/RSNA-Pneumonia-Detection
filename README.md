@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [E0](experiments/E0.md) | Completed | Historical E0。Kaggle Late Submission Private **0.11762**、Public **0.05952**。 |
 | [E0 Rerun](experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | SSD run 的 YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
-| [E1](experiments/E1.md) | Planned | YOLOv8n，30 epochs |
+| [E1](experiments/E1.md) | 已完成（Run Manifest 47／47 項已核對） | YOLOv8n，30 epochs。mAP50 **0.378120**，mAP50–95 **0.155125** |
 | [E2](experiments/E2.md) | Planned | YOLOv8s，30 epochs |
 | [E3](experiments/E3.md) | Planned | Threshold／NMS／Post-processing |
 | [E4](experiments/E4.md) | Planned | Hard Negative Mining |
@@ -17,7 +17,12 @@
 
 [ResNet18 分類器](results/resnet18/README.md)已完成，Validation AUC 為 **0.8852**。其實驗編號與原始產物待確認。
 
-固定切分已登錄。E1 可沿用這份切分和共用 SSD 流程。SSD run 的獨立產物仍待從 Drive 匯出。
+E1 已核對正式指標和精選圖表。E0 SSD／E1 比較、錯誤分析與來源見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E2 維持 Planned。
+
+## 組員報告入口
+
+- [組員報告指南](docs/report-guide.md) 提供研究總覽、E0～E6 的方法與結果索引、圖表讀法及簡報架構。
+- [報告持續更新規範](docs/reporting-workflow.md) 說明每組成果的資料來源、同步清單與公開檢查。
 
 ## 正式 Notebook 入口
 

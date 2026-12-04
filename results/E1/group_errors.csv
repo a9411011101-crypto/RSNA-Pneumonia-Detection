@@ -1,0 +1,4 @@
+group,images,tp,fp,fn,n_gt,n_pred,images_with_fp,fp_per_image
+Lung Opacity,1203,996,1199,902,1898,2195,634,0.9966749792186201
+No Lung Opacity / Not Normal,2364,0,921,0,0,921,524,0.3895939086294416
+Normal,1770,0,5,0,0,5,4,0.002824858757062147
