@@ -15,7 +15,7 @@
 | Precision、Recall | Precision 描述預測框中有多少配對正確。Recall 描述標註框中有多少被找出。兩者須連同評估條件閱讀。 |
 | mAP50、mAP50–95 | 分別在 IoU 0.50 和 IoU 0.50～0.95 多個門檻下彙總 AP。mAP50–95 是 E1 的主要比較指標。 |
 | TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
-| RSNA 官方評分、Kaggle Competition Score | 官方評分指競賽的評分規則。Kaggle Score 指伺服器對某次提交的記分，應標註 Public 或 Private 與回執狀態。兩者與 YOLO Validation mAP 分欄記錄。 |
+| RSNA 官方評分、Kaggle Competition Score | 本機可按公佈規則算逐影像 AP，Kaggle Score 另指伺服器對提交的記分。兩者與 YOLO Validation mAP 分欄記錄。 [E1／E2 本機分數與候選限制](rsna-ap.md) |
 
 **可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
 
@@ -65,7 +65,7 @@
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E4 · Hard Negative Mining | 觀察難負例能否減少誤判。 | 依訓練資料定義難負例，固定驗證集及評估設定。 | 比較異常但無陰影組的 FP/image，並檢查漏框變化。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
+| E4 · Hard Negative Mining | 檢驗難負例相對隨機負例的效果。 | 訓練分割內採樣，共用 E1 起點與追加訓練預算。Phase 0 已凍結評估。 | 主要比較固定 0.10／0.70 的本機 RSNA 式 AP，另報背景 FP/image 與 Recall 下限。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
 | E5 · ResNet18＋YOLOv8 | 評估分類訊號能否改善偵測。 | 比較固定偵測器融合前後結果，沿用固定驗證切分。 | 分開呈現分類 AUC 與融合後的偵測指標；已有分類摘要不能當融合成果。 [實驗紀錄](../experiments/E5.md) · [設定](../configs/E5.json) · [分類摘要](../results/resnet18/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認各策略對最終結果的貢獻。 | 整合有證據支持的策略，每次移除一項，維持切分及評估條件。 | 比較整合版與各 ablation 的指標、錯誤、成本。 [實驗紀錄](../experiments/E6.md) · [設定](../configs/E6.json) |
 

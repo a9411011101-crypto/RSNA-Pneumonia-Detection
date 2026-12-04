@@ -1,0 +1,139 @@
+{
+  "metric": "local RSNA competition-style mean image AP",
+  "evaluation_sources": [
+    "https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/evaluation",
+    "https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64341"
+  ],
+  "iou_thresholds_strictly_above": [
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+  ],
+  "matching": "descending confidence; highest available IoU; ties use input prediction order and last GT index",
+  "split": "internal Stage 2 Validation",
+  "post_nms_iou": 0.7,
+  "saved_confidence_floor": 0.001,
+  "max_det": 300,
+  "implementation_sha256": {
+    "src/rsna_ap.py": "bdc0be98fe18e18fe3af45caa9b12951d5b667e9ccc3ef972c0cb17fb324e668",
+    "src/run.py": "fb1bc380d00d2c3031f4e59ee65b074cc184c127916e30d2fa45c3728f1e6895",
+    "src/e3.py": "0b40a3a3b0ba25333b66df7bf53b41181cdbbfc95ef6e5313a54ca0a72cc6ab4"
+  },
+  "results": {
+    "E1": {
+      "source": {
+        "run_id": "e1_yolov8n_30ep_v1",
+        "evaluation_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+        "predictions_sha256": "154ea7fef1ed2162f479221013d34a366296e5f8ca509eba50b81ace2e9a44b5",
+        "best_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+        "splits": {
+          "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+          "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+        }
+      },
+      "images_at_saved_max_det": 0,
+      "saved_candidates": {
+        "confidence_strictly_above": 0.001,
+        "mean_image_ap": 0.013473343196295846,
+        "mean_image_precision_by_iou": {
+          "0.40": 0.015231400142790811,
+          "0.45": 0.015147540272167073,
+          "0.50": 0.014963966693034032,
+          "0.55": 0.014707204069866198,
+          "0.60": 0.01417950433755777,
+          "0.65": 0.013278581685343405,
+          "0.70": 0.011587307427655447,
+          "0.75": 0.008691240941952028
+        },
+        "total_images": 5337,
+        "positive_images": 1203,
+        "positive_images_without_predictions": 4,
+        "background_images_with_predictions": 3280,
+        "excluded_double_empty_images": 854,
+        "scored_images": 4483,
+        "submitted_boxes": 96036
+      },
+      "fixed_e3_operating_point": {
+        "confidence_strictly_above": 0.1,
+        "mean_image_ap": 0.18439967263624107,
+        "mean_image_precision_by_iou": {
+          "0.40": 0.2537756870512503,
+          "0.45": 0.2388806360210173,
+          "0.50": 0.22225798464966573,
+          "0.55": 0.20244835080190365,
+          "0.60": 0.18388558774174024,
+          "0.65": 0.15923427140931473,
+          "0.70": 0.12875505488157135,
+          "0.75": 0.08595980853346538
+        },
+        "total_images": 5337,
+        "positive_images": 1203,
+        "positive_images_without_predictions": 355,
+        "background_images_with_predictions": 528,
+        "excluded_double_empty_images": 3606,
+        "scored_images": 1731,
+        "submitted_boxes": 3121
+      }
+    },
+    "E2": {
+      "source": {
+        "run_id": "e2_yolov8s_30ep_v1",
+        "evaluation_manifest_sha256": "94b9dd81145a72731033584fa5422a88694a1aa8ca8850e8cf1e1c8db03f4440",
+        "predictions_sha256": "263abf7099bf63904d9466c94dc2df99aa7bc3d72c1361ea9f4245e11e93d286",
+        "best_sha256": "28addde7606d518c9318975c2364e2deb4ebede8cdc7cfc57f4060a5e919aa6b",
+        "splits": {
+          "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+          "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+        }
+      },
+      "images_at_saved_max_det": 0,
+      "saved_candidates": {
+        "confidence_strictly_above": 0.001,
+        "mean_image_ap": 0.012572936021753633,
+        "mean_image_precision_by_iou": {
+          "0.40": 0.014459668199898098,
+          "0.45": 0.014363354519429314,
+          "0.50": 0.01415181670166074,
+          "0.55": 0.013702130963814028,
+          "0.60": 0.013237099399440457,
+          "0.65": 0.012132078588511633,
+          "0.70": 0.010664833776908952,
+          "0.75": 0.007872506024365844
+        },
+        "total_images": 5337,
+        "positive_images": 1203,
+        "positive_images_without_predictions": 3,
+        "background_images_with_predictions": 3149,
+        "excluded_double_empty_images": 985,
+        "scored_images": 4352,
+        "submitted_boxes": 101022
+      },
+      "fixed_e3_operating_point": {
+        "confidence_strictly_above": 0.1,
+        "mean_image_ap": 0.18336517698365654,
+        "mean_image_precision_by_iou": {
+          "0.40": 0.2529059756682756,
+          "0.45": 0.23789906003895334,
+          "0.50": 0.22268044147119428,
+          "0.55": 0.20277330849352188,
+          "0.60": 0.18358314280068871,
+          "0.65": 0.15378595421571117,
+          "0.70": 0.12422940130409009,
+          "0.75": 0.08906413187681712
+        },
+        "total_images": 5337,
+        "positive_images": 1203,
+        "positive_images_without_predictions": 394,
+        "background_images_with_predictions": 484,
+        "excluded_double_empty_images": 3650,
+        "scored_images": 1687,
+        "submitted_boxes": 2917
+      }
+    }
+  }
+}
