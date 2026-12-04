@@ -17,7 +17,7 @@
 | TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
 | RSNA 官方評分、Kaggle Competition Score | 官方評分指競賽的評分規則。Kaggle Score 指伺服器對某次提交的記分，應標註 Public 或 Private 與回執狀態。兩者與 YOLO Validation mAP 分欄記錄。 |
 
-**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1 已完成，E4～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
+**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
 
 ## 各實驗索引
 
@@ -55,11 +55,11 @@
 
 同圖配對顯示 E2 的背景誤判影像較少，但陽性完全無 TP 的影像較多，主要來自完全無門檻以上預測。簡報可用共同／獨有事件表及配對區間說明取捨，並將無預測與有預測但未配對分開解讀。 [同圖配對與方法](../results/E2/E2_analysis_summary.md#e1e2-同圖配對)
 
-### E3｜Phase 1 完成
+### E3｜Phase 1／2 結案
 
 用同一個 Recall 下限比較兩模型。左圖是校準集搜尋，右圖只看凍結點與基準。兩模型都選回 0.10，代表在目前候選與 NMS 下，信心門檻調整沒有帶來額外的背景 FP 降低。保留集屬內部評估。 [圖表、結果與限制](../results/E3/README.md)
 
-E3 Phase 2 的 NMS 比較流程已可執行，正式 GPU 數據尚待驗證。現有簡報沿用 Phase 1 圖；Phase 2 可比較四個校準候選及凍結點。 [Colab 指南](e3-colab.md#phase-2nms-重新推論)
+以 Phase 2 的 Recall–背景 FP/image 為主圖，指出低 NMS 的 Recall 未達標、高 NMS 背景 FP 增加。兩模型在保留集選定點皆達標。Phase 1 圖供補充；兩階段分別固定另一參數。 [主圖與圖說](../results/E3/README.md#phase-2固定-confidence-的-nms-sweep)
 
 ### E4～E6｜Planned
 

@@ -1,6 +1,8 @@
-# E3 Phase 1｜Confidence Threshold Sweep
+# E3 正式結案｜Recall 約束下的後處理
 
-**Phase 1 完成。** 兩模型均選回原操作點 `confidence > 0.10`，在核准網格與固定 NMS 下，沒有找到更低背景 FP/image 且仍達 Recall 下限的門檻。E1 為主基準，E2 為容量對照。NMS Phase 2 尚未執行。
+## Phase 1｜Confidence Threshold Sweep
+
+**Phase 1 完成。** 兩模型均選回原操作點 `confidence > 0.10`，在核准網格與固定 NMS 下，沒有找到更低背景 FP/image 且仍達 Recall 下限的門檻。E1 為主基準，E2 為容量對照。Phase 2 結果見下節。
 
 E1 校準原操作點 Recall 為 **489／957 = 51.0972%**。減去 **1 個百分點**後，凍結共同下限為 **50.0972%**。兩組各有 51 個校準候選，11 個達標；從 0.10 提至 0.11 時，E1／E2 校準 Recall 降至 48.17%／48.07%。兩模型選定操作點與原點完全重合，以下每列同時代表基準與選定點。
 
@@ -30,6 +32,28 @@ E1 校準原操作點 Recall 為 **489／957 = 51.0972%**。減去 **1 個百分
 - 來源是 E1／E2 正式 Evaluation ZIP、上層 Manifest 與預測回執。個別切分名單、來源原件及日誌留在私有執行目錄。公開 Manifest 保存輸入、程式與產物雜湊，以及私有切分的摘要。
 - 在 repo 根目錄配置相依套件後執行 `python -m src.e3 phase1 --inbox _inbox --output _inbox/E3/<new_run>`，以同一份正式輸入重現。Colab 可將輸出直接寫到私有 Drive。 [操作指南](../../docs/e3-colab.md)
 
-**Phase 2 值得做有限度的 NMS 比較**，因 Phase 1 未改善原點。固定目前 Recall 下限和切分，只在校準集選擇 NMS，最後評估預先凍結的操作點。本次已查看保留集的基準結果，如需對 Phase 2 作更強的獨立確認，應保留另一批未參與決策的資料。
+## Phase 2｜固定 Confidence 的 NMS Sweep
 
-Phase 2 已接好正式推論與獨立 Verify，GPU Smoke 和各 NMS 結果待 Colab。Phase 1 圖與 Manifest 原樣保留。Phase 2 圖會在私有 Run 產生，待驗證才加到報告。 [執行指南](../../docs/e3-colab.md#phase-2nms-重新推論)
+正式 Run `e3_nms_phase2_v1` 在 Tesla T4 以同一環境重新推論全部需要的 NMS 設定，包含 0.70。Confidence 採嚴格 > 0.10，匹配 IoU ≥ 0.50，封存候選地板 0.001、max_det 300。兩階段共用同一份凍結切分與完整精度 Recall 下限 **0.5009717868338558**。
+
+| NMS IoU | E1 校準 Recall | E1 背景 FP/image | E2 校準 Recall | E2 背景 FP/image | 兩模型達標 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 0.50 | 48.07% | 0.1829 | 47.75% | 0.1655 | 否 |
+| 0.60 | 49.63% | 0.1950 | 49.32% | 0.1761 | 否 |
+| 0.70 | 51.10% | 0.2225 | 50.47% | 0.1964 | 是 |
+| 0.80 | 52.25% | 0.2869 | 51.41% | 0.2477 | 是 |
+
+0.50、0.60 減少了背景 FP，但 Recall 低於下限；0.80 達標，但背景 FP 多於 0.70。僅用校準表重新套用選擇規則，兩模型皆選 **0.70**。保留集只評估 0.70，因凍結點與基準重合。保留集 E1／E2 Recall 分別為 **53.88%／51.54%**，皆達標。所有選定點指標及三類陽性漏檢數與上方 Phase 1 的對應列一致。
+
+![Phase 2 Recall vs Background FP/image](phase2/recall_vs_background_fp.png)
+
+**簡報主圖。** 左面板讀取完整 [校準 NMS 表](phase2/calibration_nms.csv)，虛線左側的候選未達 Recall 下限；右面板來自 [保留評估](phase2/results.json)，只展示凍結的基準點。先說明 0.50／0.60 雖能減少誤判卻會犧牲 Recall，再比較 0.70 與 0.80。圖用同一尺度，保留集未展示未選候選的結果。上方 Phase 1 圖保留作 Confidence 掃描的補充證據。
+
+### 來源、完整性與限制
+
+- 本機從正式 Drive ZIP 匯出副本執行獨立 Verify，核對公開 4 項、私有 30 項、Smoke 24 項，以及 18 組共 1,734 份批次回執。重新串接批次與合併預測一致。校準 2,668 張與保留 2,669 張的 ID、分組及 GT 皆與 Phase 1 相符；128 張 Smoke 全屬校準集。以封存預測重算全部正式統計。
+- 兩組模型的權重與 Run Config 摘要符合已登錄正式來源，E2 權重亦有本機位元組核對。E1 權重、原始 Stage 2 檔及快取 ZIP 在本機結案時採用正式回執佐證。Run 日誌記錄 GPU Smoke 與正式驗證成功；本機另對 ZIP 成員通過 Verify。私有回執及完整預測保留在原始成果包。
+- [凍結選擇](phase2/selection.json) · [校準表](phase2/calibration_nms.csv) · [結果 JSON](phase2/results.json) · [公開 Manifest 與 SHA-256](phase2/manifest.json) · [原始產圖程式](../../src/e3_nms.py)
+- 正式計時合計約 456 秒，涵蓋 26,682 張次的推論與 I/O。計時不含另行 staging 的完整工作流程，亦不代表純 GPU forward。
+- 在固定權重、單一內部切分與兩階段分別調一個參數的網格內，兩階段均未找到較佳操作點。這份結果沒有測試完整 Confidence × NMS 聯合網格，也未涵蓋其他後處理、訓練 seed 或外部資料。
+- E4 的動機更明確：在 E1 主基準、固定操作點與共同 Recall 約束下，檢查從訓練分割挖掘的異常無陰影負例，能否減少背景 FP；同時監看完全無預測與 FN。E4 仍待執行。 [E4～E6 決策](../../docs/E3-E6-research-decision-review.md)
