@@ -3,9 +3,12 @@ import csv
 import json
 import platform
 import shutil
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from time import monotonic
 
 from .dataset import SPLIT_FILES, atomic_output, sha256, verify_dataset, write_json
+from .progress import event, stage
 
 ARTIFACTS = ("weights/last.pt", "weights/best.pt", "results.csv")
 
@@ -17,8 +20,11 @@ def epochs_in(path):
 
 
 def copy_atomic(source, target):
+    checksum = sha256(source)
     with atomic_output(target) as pending:
         shutil.copyfile(source, pending)
+        if sha256(pending) != checksum:
+            raise OSError(f"Backup digest mismatch: {target}")
 
 
 def valid_snapshot(run, fingerprint, total):
@@ -30,7 +36,9 @@ def valid_snapshot(run, fingerprint, total):
                 continue
             if record["config_sha256"] != fingerprint:
                 continue
-            if all(sha256(marker.parent / name) == record["files"][name] for name in ARTIFACTS):
+            files = record["files"]
+            required = (*ARTIFACTS, "args.yaml") if "args.yaml" in files else ARTIFACTS
+            if all(sha256(marker.parent / name) == files[name] for name in required):
                 if epochs_in(marker.parent / "results.csv") == list(range(1, epoch + 1)):
                     return epoch, marker.parent
         except (OSError, KeyError, ValueError, TypeError):
@@ -43,7 +51,9 @@ def verified_complete(run, total):
     record = json.loads((run / "training_complete.json").read_text(encoding="utf-8"))
     if record["epochs"] != total or epochs_in(run / "results.csv") != list(range(1, total + 1)):
         raise ValueError("Incomplete epoch history")
-    for name in (*ARTIFACTS, "run_config.json"):
+    files = record["files"]
+    required = (*ARTIFACTS, "run_config.json", *(("args.yaml",) if "args.yaml" in files else ()))
+    for name in required:
         if sha256(run / name) != record["files"][name]:
             raise ValueError(f"Completed run digest mismatch: {name}")
     return run / "weights/best.pt"
@@ -110,6 +120,11 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
                   "gpu": torch.cuda.get_device_name(params.get("device", 0)),
               }}
     config_path = drive_run / "run_config.json"
+    for package in ("pandas", "pydicom", "Pillow", "albumentations", "torchvision"):
+        try:
+            config["environment"][package] = version(package)
+        except PackageNotFoundError:
+            config["environment"][package] = None
     if config_path.is_file():
         if json.loads(config_path.read_text(encoding="utf-8")) != config:
             raise ValueError("Run settings changed; use the original settings or a new run ID")
@@ -132,55 +147,108 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
             for name in ARTIFACTS:
                 copy_atomic(prior[1] / name, local_run / name)
 
+        previous = json.loads((prior[1] / "saved.json").read_text()) if prior else {}
+        best_epoch = previous.get("best_epoch")
+        started = monotonic()
+        prior_seconds = previous.get("elapsed_seconds", 0)
+        recorded_peak = previous.get("gpu_peak_allocated_bytes") or 0
+        peak_memory = getattr(torch.cuda, "max_memory_allocated", None)
+
         def backup(trainer):
+            nonlocal best_epoch
             epoch = trainer.epoch + 1
+            if getattr(trainer, "fitness", None) == getattr(trainer, "best_fitness", None):
+                best_epoch = epoch
             snapshot = drive_run / "resume" / f"epoch-{epoch:03d}"
-            sources = (Path(trainer.last), Path(trainer.best), Path(trainer.csv))
-            for source, name in zip(sources, ARTIFACTS, strict=True):
-                copy_atomic(source, snapshot / name)
-            write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
-                       "files": {name: sha256(snapshot / name) for name in ARTIFACTS}})
-            print(f"Epoch {epoch}/{total} checkpoint saved")
+            with stage("Checkpoint Backup", f"epoch {epoch}/{total} | {snapshot}"):
+                sources = (Path(trainer.last), Path(trainer.best), Path(trainer.csv))
+                for source, name in zip(sources, ARTIFACTS, strict=True):
+                    copy_atomic(source, snapshot / name)
+                saved_names = list(ARTIFACTS)
+                args = Path(trainer.csv).parent / "args.yaml"
+                if args.is_file():
+                    copy_atomic(args, snapshot / args.name)
+                    saved_names.append(args.name)
+                peak = max(recorded_peak, peak_memory(params.get("device", 0))) if peak_memory else None
+                write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
+                           "best_epoch": best_epoch, "resumed": prior is not None,
+                           "elapsed_seconds": prior_seconds + monotonic() - started,
+                           "gpu_peak_allocated_bytes": peak,
+                           "files": {name: sha256(snapshot / name) for name in saved_names}})
+            try:
+                with Path(trainer.csv).open(newline="", encoding="utf-8-sig") as stream:
+                    latest = {}
+                    for latest in csv.DictReader(stream, skipinitialspace=True):
+                        pass
+            except (OSError, UnicodeError, csv.Error):
+                latest = {}
+            keys = ("train/box_loss", "train/cls_loss", "train/dfl_loss", "metrics/precision(B)",
+                    "metrics/recall(B)", "metrics/mAP50(B)", "metrics/mAP50-95(B)")
+            summary = " | ".join(f"{key}={latest[key]}" for key in keys if key in latest)
+            memory = f" | GPU peak allocated={peak/2**30:.2f} GiB" if peak is not None else ""
+            event(f"[Training] epoch {epoch}/{total} summary | {summary or 'results.csv saved'}{memory}")
 
         detector = YOLO(str(local_run / "weights/last.pt") if prior else model)
         detector.add_callback("on_model_save", backup)
-        if prior:
-            detector.train(resume=True)
-        else:
-            detector.train(data=str(local_yaml), project=str(local_project), name=drive_run.name, **params)
+        detail = f"{drive_run.name} | {'resume from epoch ' + str(prior[0]) if prior else 'new run'}"
+        with stage("Training", detail):
+            if prior:
+                detector.train(resume=True)
+            else:
+                detector.train(data=str(local_yaml), project=str(local_project), name=drive_run.name, **params)
         final_source = local_run
     if epochs_in(final_source / "results.csv") != list(range(1, total + 1)):
         raise ValueError("Training did not reach the planned epoch count")
-    for name in ARTIFACTS:
-        copy_atomic(final_source / name, drive_run / name)
-    if (local_run / "args.yaml").is_file():
-        copy_atomic(local_run / "args.yaml", drive_run / "args.yaml")
+    with stage("Checkpoint Backup", f"final weights and training files | {drive_run}"):
+        for name in ARTIFACTS:
+            copy_atomic(final_source / name, drive_run / name)
+        if (final_source / "args.yaml").is_file():
+            copy_atomic(final_source / "args.yaml", drive_run / "args.yaml")
+    last_snapshot = valid_snapshot(drive_run, fingerprint, total)
+    record = json.loads((last_snapshot[1] / "saved.json").read_text()) if last_snapshot else {}
+    final_names = [*ARTIFACTS, "run_config.json"]
+    if (drive_run / "args.yaml").is_file():
+        final_names.append("args.yaml")
     write_json(drive_run / "training_complete.json", {"epochs": total, "split_hashes": manifest["splits"],
-               "files": {name: sha256(drive_run / name) for name in (*ARTIFACTS, "run_config.json")}})
+               "best_epoch": record.get("best_epoch"),
+               "checkpointed_elapsed_seconds": record.get("elapsed_seconds"),
+               "gpu_peak_allocated_bytes": record.get("gpu_peak_allocated_bytes"),
+               "single_process": not any(json.loads(path.read_text()).get("resumed")
+                                         for path in (drive_run / "resume").glob("epoch-*/saved.json")),
+               "files": {name: sha256(drive_run / name) for name in final_names}})
     return verified_complete(drive_run, total)
 
 
-def validate(run, total, local_yaml, groups, image_size=512):
+def validate(run, total, local_yaml, groups, image_size=512, *, output_name="E0_metrics.csv",
+             validation_options=None):
     import pandas as pd
-    from ultralytics import YOLO
 
+    options = dict(validation_options or {})
     weight = verified_complete(run, total)
     verify_run_data(run, local_yaml, groups)
     report = Path(run) / "evaluation"
     provenance = {"best_sha256": sha256(weight), "dataset_yaml_sha256": sha256(local_yaml),
                   "image_size": image_size, "batch": 16, "split": "val"}
-    output, marker = report / "E0_metrics.csv", report / "validation_manifest.json"
-    if output.exists():
-        if not marker.is_file() or json.loads(marker.read_text()) != provenance:
-            raise FileExistsError("Existing validation has different provenance")
-        return pd.read_csv(output)
+    if options:
+        provenance["options"] = options
+    output, marker = report / output_name, report / "validation_manifest.json"
+    if output.exists() and marker.is_file():
+        record = json.loads(marker.read_text())
+        if record.get("settings") == provenance and record.get("sha256") == sha256(output):
+            return pd.read_csv(output)
+        if not options and record == provenance:
+            return pd.read_csv(output)
+        raise ValueError("Existing validation has different provenance or checksum")
+    from ultralytics import YOLO
+
     metrics = YOLO(str(weight)).val(data=str(local_yaml), split="val", imgsz=image_size,
-                                    batch=16, plots=True, project=str(report), name="yolo_val", exist_ok=False)
+                                    batch=16, plots=True, project=str(report), name="yolo_val",
+                                    exist_ok=False, **options)
     result = pd.DataFrame([{"precision": metrics.box.mp, "recall": metrics.box.mr,
                             "mAP50": metrics.box.map50, "mAP50_95": metrics.box.map}])
-    write_json(marker, provenance)
     with atomic_output(output) as pending:
         result.to_csv(pending, index=False)
+    write_json(marker, {"settings": provenance, "sha256": sha256(output)})
     return result
 
 def diagnose(run, total, local_yaml, split_dir, source_labels, image_size=512,
@@ -248,7 +316,7 @@ def diagnose(run, total, local_yaml, split_dir, source_labels, image_size=512,
     return summary
 
 
-def match_boxes(predictions, targets, threshold):
+def box_assignments(predictions, targets, threshold):
     def iou(a, b):
         ax, ay, aw, ah = a
         bx, by, bw, bh = b
@@ -259,11 +327,20 @@ def match_boxes(predictions, targets, threshold):
         return intersection / union if union > 0 else 0
 
     matched = set()
-    for _, prediction in sorted(predictions, key=lambda item: item[0], reverse=True):
+    assignments = []
+    order = sorted(range(len(predictions)), key=lambda index: predictions[index][0], reverse=True)
+    for prediction_index in order:
+        _, prediction = predictions[prediction_index]
         candidates = ((iou(prediction, target), index) for index, target in enumerate(targets)
                       if index not in matched)
         score, index = max(candidates, default=(-1, -1))
         if score >= threshold:
             matched.add(index)
-    tp = len(matched)
+        assignments.append((prediction_index, index if score >= threshold else None, max(0, score)))
+    return assignments
+
+
+def match_boxes(predictions, targets, threshold):
+    assignments = box_assignments(predictions, targets, threshold)
+    tp = sum(index is not None for _, index, _ in assignments)
     return tp, len(predictions) - tp, len(targets) - tp

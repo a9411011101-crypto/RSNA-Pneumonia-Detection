@@ -1,25 +1,31 @@
 {
   "experiment": "E1",
   "status": "Planned",
-  "baseline": null,
-  "dataset_version": null,
+  "baseline": "e0_rerun_ssd_v1",
+  "dataset_version": "RSNA Stage 2",
   "split_version": "stage2_seed42_v1",
-  "seed": null,
-  "preprocessing": null,
+  "seed": 42,
+  "preprocessing": "DICOM -> 512px bilinear PNG; fixed YOLO cache",
   "model": {
     "family": "YOLO",
     "variant": "YOLOv8n"
   },
   "training": {
-    "image_size": null,
+    "image_size": 512,
     "epochs": 30,
-    "batch_size": null,
+    "batch_size": 32,
     "optimizer": "AdamW",
     "learning_rate": 0.002
   },
   "evaluation": {
-    "yolo": null,
-    "rsna_official": null
+    "yolo": {
+      "split": "val",
+      "images": 5337,
+      "batch": 16,
+      "confidence": 0.001,
+      "nms_iou": 0.7
+    },
+    "rsna_official": "Not Available: no verified local official evaluator"
   },
   "training_overrides": {
     "optimizer": "AdamW",
