@@ -24,10 +24,62 @@ Preflight 讀取和核對正式回執、資料分組及 GT，確認權重是否�
 
 公開產物限 calibration_sweep.csv、selection.json、results.json、recall_vs_background_fp.png 及 manifest.json。private_split.json、private_receipt.json 與日誌留在私有輸出目錄。
 
-## 如核准 NMS 實驗
+## Phase 2｜NMS 重新推論
 
-需要 Drive 上 `E1/runs/e1_yolov8n_30ep_v1/weights/best.pt` 與 `E2/runs/e2_yolov8s_30ep_v1/weights/best.pt`，以及已驗證的 YOLO ZIP Cache、sidecar、固定切分與 Stage 2 標註。用正式回執核對權重，沿用 `src.dataset.stage_cache` 檢查容量並備妥 SSD；運行時以 CUDA NMS 預檢確認版本。資料已在 SSD 時可重用有效快取。
+本機已核對 E2 的權重及 Run Config 雜湊。正式 GPU Preflight、Smoke 及推論需在掛載私有 Drive 的 Colab 執行。缺少原始 E1 權重、Run Config 或已驗證的快取時，從原 Run 的私有備份補齊。
 
-設計沿用 `src.e1.predictor` 與 `src.analysis.prediction_evidence` 按批保存可驗證回執，配合 `src.progress.run_log` 紀錄。每個模型及 NMS 值使用獨立子目錄，在私有 `RSNA_Project/E3/runs/<run_id>/` 記錄模型權重、切分及設定雜湊。只跳過已驗證批次；回執或設定不符應停止。同一分組的正式 E1／E2 成果維持原位。日誌、摘要、圖表與最終文件大小和 SHA-256 一併備份。GPU 路徑仍待接線及真實 Colab 驗證。
+Drive 專案根目錄以下需有：
 
-若四個 NMS 值都各推論一次，兩模型共 42,696 張次；確認 baseline 可直接重用後，新增三個值共 32,022 張次。以參考 E2 T4 forward 約 6.04 ms/image 估量，分別約 4.3／3.2 分鐘純 forward（以兩組均同速度作估算），另有 SSD staging、解碼、NMS、資料轉換、核對和 Drive I/O，不能當作端到端時間。正式前可用 128 張小批量測總時間，再外推。若後續改為儲存可重用的 pre-NMS 候選，先評估私有儲存成本並用原操作點驗證輸出一致。
+- `E1/runs/e1_yolov8n_30ep_v1/` 和 `E2/runs/e2_yolov8s_30ep_v1/` 的正式 `run_config.json` 與 `weights/best.pt`。
+- `dataset_cache/stage2_yolo512_seed42_v1.zip` 及同名 `.json` sidecar。
+- `E0_rerun/splits/stage2_seed42_v1/` 的固定 split CSV 及 Manifest。
+- `stage_2/` 的 `stage_2_train_labels.csv`、`stage_2_detailed_class_info.csv`。
+- Phase 1 實際產生的 `private_split.json`。從本機 `_inbox/E3/e3_confidence_phase1_v1/` 原樣複製到私有 Drive 的 `E3/runs/e3_confidence_phase1_v1/`。保留原始位元，避免換行轉換。
+
+### Colab 逐格執行
+
+先選 CUDA GPU。下列 clone 使用 GitHub 已授權的環境，私有 repo 請使用既有的 GitHub 認證。
+
+```bash
+!git clone --branch experiment/E3-postprocessing --single-branch https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection.git /content/RSNA-E3
+%cd /content/RSNA-E3
+%pip install -r requirements.txt
+```
+
+安裝後如 Colab 提示重啟，重啟再執行以下設定格。
+
+```python
+%cd /content/RSNA-E3
+from google.colab import drive
+import os
+drive.mount("/content/drive")
+os.environ["RSNA_PROJECT"] = "/content/drive/MyDrive/RSNA_Project"
+os.environ["E3_PHASE1_SPLIT"] = os.environ["RSNA_PROJECT"] + "/E3/runs/e3_confidence_phase1_v1/private_split.json"
+os.environ["E3_NMS_RUN"] = "e3_nms_phase2_v1"
+```
+
+```bash
+!python -u -m src.e3_nms preflight --project "$RSNA_PROJECT" --phase1-split "$E3_PHASE1_SPLIT" --run-id "$E3_NMS_RUN"
+```
+
+Preflight 核對權重、正式 Run Config、Stage 2、切分、sidecar、ZIP 索引、SSD 容量及 CUDA NMS。此格只查證，不複製完整 ZIP。實際 staging 會檢查 ZIP 位元組 SHA-256。
+
+```bash
+!python -u -m src.e3_nms smoke --project "$RSNA_PROJECT" --phase1-split "$E3_PHASE1_SPLIT" --run-id "$E3_NMS_RUN"
+```
+
+首次 Smoke 會將完整快取 staging 到本機 SSD。Smoke 使用同一組 128 張校準影像，對兩模型各測四個 NMS 設定，共 1,024 張次，核對 GT、推論輸出及回執。確認顯示 `GPU Smoke verified` 再執行下一格。
+
+```bash
+!python -u -m src.e3_nms run --project "$RSNA_PROJECT" --phase1-split "$E3_PHASE1_SPLIT" --run-id "$E3_NMS_RUN"
+```
+
+正式執行對四組 NMS 重算校準推論，包含 0.70，統一使用同一環境與前處理。凍結選擇後，保留集僅跑基準及各模型選定點。信心分數以原協定 0.001 保存候選，評分統一採嚴格大於 0.10。每 16 張存一份私有回執。中斷後，同一套件、GPU 型號及 Run ID 重跑該格，可跳過有效批次。如環境或設定變更，使用新 Run ID 並先跑 Smoke。避免兩個 Colab 工作階段同時寫入同一 Run。
+
+```bash
+!python -u -m src.e3_nms verify --project "$RSNA_PROJECT" --phase1-split "$E3_PHASE1_SPLIT" --run-id "$E3_NMS_RUN"
+```
+
+驗證可以用 CPU。完整產物存於私有 `E3/runs/e3_nms_phase2_v1/`，含逐批與合併預測、設定、回執、日誌，以及可公開的四份彙總產物與公開 Manifest。回傳成果時只選 `calibration_nms.csv`、`selection.json`、`results.json`、`recall_vs_background_fp.png`、`manifest.json`。公開發布仍需先核對雜湊與內容。
+
+正式校準推論共 21,344 張次，保留評估含兩模型基準及最多兩個不同選擇，總數約 26,682～32,020 張次，另加 Smoke 1,024 張次。以 E2 既有 T4 純 forward 約 6.04 ms/image 作共同尺度估算，正式約 2.7～3.2 分鐘純 forward。解碼、NMS、SSD staging、Drive I/O、校驗另計。實測時以 Smoke 和 Run 日誌的逐組耗時為準。續跑的計時欄位只代表該次 invocation，可包含重用批次。

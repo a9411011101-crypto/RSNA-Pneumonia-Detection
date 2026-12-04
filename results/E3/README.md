@@ -31,3 +31,5 @@ E1 校準原操作點 Recall 為 **489／957 = 51.0972%**。減去 **1 個百分
 - 在 repo 根目錄配置相依套件後執行 `python -m src.e3 phase1 --inbox _inbox --output _inbox/E3/<new_run>`，以同一份正式輸入重現。Colab 可將輸出直接寫到私有 Drive。 [操作指南](../../docs/e3-colab.md)
 
 **Phase 2 值得做有限度的 NMS 比較**，因 Phase 1 未改善原點。固定目前 Recall 下限和切分，只在校準集選擇 NMS，最後評估預先凍結的操作點。本次已查看保留集的基準結果，如需對 Phase 2 作更強的獨立確認，應保留另一批未參與決策的資料。
+
+Phase 2 已接好正式推論與獨立 Verify，GPU Smoke 和各 NMS 結果待 Colab。Phase 1 圖與 Manifest 原樣保留。Phase 2 圖會在私有 Run 產生，待驗證才加到報告。 [執行指南](../../docs/e3-colab.md#phase-2nms-重新推論)
