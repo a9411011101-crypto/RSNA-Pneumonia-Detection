@@ -224,5 +224,99 @@
       "bytes": 58716,
       "generated_at": "2026-12-04T17:06:24+00:00"
     }
+  },
+  "closeout": {
+    "E1_reference": "e1_yolov8n_30ep_v1",
+    "E1_evaluation_manifest": {
+      "sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+      "verified_entries": 13,
+      "private_source": "E1/runs/e1_yolov8n_30ep_v1/evaluation_manifest.json"
+    },
+    "E1_checkpoint_verification": "Recorded SHA-256 matches native and prediction receipts; weight bytes not present for this audit",
+    "derived_comparison": {
+      "script": {
+        "path": "results/E2/plot_comparisons.py",
+        "bytes": 8042,
+        "sha256": "9833338a92975e0e3435bc6093a68a3f59f3aeadf4e6871d7090801cc899d24d"
+      },
+      "paired_summary": {
+        "path": "results/E2/paired_comparison.json",
+        "bytes": 680,
+        "sha256": "3a5711ac748f51c6b5b2f80eff02e8d86c1368d34da97766f945a97a45a40e66"
+      },
+      "reused_convergence_plot": "results/E2/plots/e1_vs_e2_training_curves.png",
+      "convergence_sources": [
+        {
+          "path": "results/E1/results.csv",
+          "bytes": 3682,
+          "sha256": "cfd68919ddf0fb5f0350654f2e4e409f446f94619e0540eb26784618005a4238"
+        },
+        {
+          "path": "results/E2/results.csv",
+          "bytes": 3680,
+          "sha256": "95d94048f888effcfe212c837bc381ea1a34ac904f181dea190de2a80caa7b8f"
+        }
+      ],
+      "plots": {
+        "e0_e1_e2_metrics.png": {
+          "path": "results/E2/plots/e0_e1_e2_metrics.png",
+          "bytes": 84051,
+          "sha256": "cb421e83b00f708e98110f2fdb1716152d20455b765c46822d40b2c25379cb35",
+          "sources": [
+            {
+              "path": "results/E0/README.md",
+              "bytes": 3116,
+              "sha256": "d75bae2d1b385c79545477c15f9499518bbe6ac8db0dd4a7d9f0d88c15c8facd"
+            },
+            {
+              "path": "results/E1/metrics.json",
+              "bytes": 139,
+              "sha256": "68ee5534cd2ed8d8d525565dbe10f02e985f45ba22b75657f736d02ee1bdf02b"
+            },
+            {
+              "path": "results/E2/metrics.json",
+              "bytes": 138,
+              "sha256": "eb77680eea704661afbc835ad62996e8ce6467ba7bd379471d5b52c01b8167af"
+            }
+          ]
+        },
+        "e1_e2_paired_errors.png": {
+          "path": "results/E2/plots/e1_e2_paired_errors.png",
+          "bytes": 70140,
+          "sha256": "3c95f0ef141c51829046dc2c2f6995b880ba7c2d727460f209edf08a4e9d99b4",
+          "sources": [
+            {
+              "path": "results/E2/paired_comparison.json",
+              "bytes": 680,
+              "sha256": "3a5711ac748f51c6b5b2f80eff02e8d86c1368d34da97766f945a97a45a40e66"
+            }
+          ]
+        },
+        "e2_minus_e1_bootstrap.png": {
+          "path": "results/E2/plots/e2_minus_e1_bootstrap.png",
+          "bytes": 85440,
+          "sha256": "2cc04bf800b235a5be0cb28a738d42082a985173709f0224ff36232988996cf5",
+          "sources": [
+            {
+              "path": "results/E2/paired_comparison.json",
+              "bytes": 680,
+              "sha256": "3a5711ac748f51c6b5b2f80eff02e8d86c1368d34da97766f945a97a45a40e66"
+            }
+          ]
+        },
+        "e1_e2_model_cost.png": {
+          "path": "results/E2/plots/e1_e2_model_cost.png",
+          "bytes": 96181,
+          "sha256": "b0c47dab4a4182d3032a7d44fe92b3e91fe64bf1ad5c8c00a054893e9b992c22",
+          "sources": [
+            {
+              "path": "results/E2/capacity_comparison.csv",
+              "bytes": 1567,
+              "sha256": "743367bb46be2dc4fcb53a36f0199fea5f2291d7cf5a1c8ed0af4f853ef3300b"
+            }
+          ]
+        }
+      }
+    }
   }
 }

@@ -51,7 +51,7 @@
 
 ### E2｜模型容量
 
-以相同切分、30 epochs、主要訓練設定和評估規則比較 YOLOv8n 與 YOLOv8s。正式產物已驗證，研究部分結案。簡報先用四指標比較，再用分組 FP/image 同時說明少誤判與多漏檢的取捨。可以說「這次 mAP 小幅提高，但 Recall 下降，成本也上升，因此保留 E1 作為後續的低成本基準。」最佳 Epoch、實際環境、效率、完整圖說與限制見正式摘要。 [實驗設計](../experiments/E2.md) · [正式結果與圖表](../results/E2/E2_analysis_summary.md) · [E3～E6 決策](E3-E6-research-decision-review.md)
+以相同切分、30 epochs、主要訓練設定和評估規則比較 YOLOv8n 與 YOLOv8s。正式產物與跨 Run 回執已驗證，研究結案。簡報先用 E0 SSD／E1／E2 四指標及收斂圖交代基準，再用同圖事件與配對區間解釋少誤判、多漏檢的取捨，最後用成本分面支持保留 E1。 [跨模型簡報圖](../results/E2/E2_analysis_summary.md#跨模型簡報圖)可以說「這次 mAP 小幅提高，但 Recall 下降，成本也上升，因此保留 E1 作為後續的低成本基準。」最佳 Epoch、實際環境、效率、完整圖說與限制見正式摘要。 [實驗設計](../experiments/E2.md) · [正式結果與圖表](../results/E2/E2_analysis_summary.md) · [E3～E6 決策](E3-E6-research-decision-review.md)
 
 同圖配對顯示 E2 的背景誤判影像較少，但陽性完全無 TP 的影像較多，主要來自完全無門檻以上預測。簡報可用共同／獨有事件表及配對區間說明取捨，並將無預測與有預測但未配對分開解讀。 [同圖配對與方法](../results/E2/E2_analysis_summary.md#e1e2-同圖配對)
 

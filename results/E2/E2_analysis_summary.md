@@ -1,6 +1,6 @@
 # E2 模型容量比較
 
-正式 Run `e2_yolov8s_30ep_v1` 的本機 Verify 已通過。**產物驗證完成，研究結案部分完成。** E1 同口徑模型成本、原始資料來源的獨立覆核仍待補證。原件位於私有 Drive `RSNA_Project/E2/runs/e2_yolov8s_30ep_v1/`。 [實驗設計](../../experiments/E2.md) · [來源與公開檔雜湊](report-manifest.json)
+正式 Run `e2_yolov8s_30ep_v1` 的本機 Verify 已通過。**正式研究結案。** E1 正式 Evaluation 回執與配對輸入已完整覆核。E1 同口徑成本與原始資料獨立覆核保留為研究限制。原件位於私有 Drive `RSNA_Project/E2/runs/e2_yolov8s_30ep_v1/`。 [實驗設計](../../experiments/E2.md) · [來源與公開檔雜湊](report-manifest.json)
 
 ## 正式評估與收斂
 
@@ -38,7 +38,7 @@ E2 背景少 85 個 FP 框，主要來自異常無陰影組（921 → 838）。1
 
 ## E1／E2 同圖配對
 
-E1 私有 Evaluation ZIP 的 Validation 回執符合已公開 SHA-256；預測回執與 Validation 回執都指向 E1 正式 best.pt 雜湊。E1 的 334 批逐一符合各批回執，串接結果等於正式預測檔；重算的逐圖與分組表逐列一致，分組表也符合正式公開雜湊。ZIP 未附 E1 上層 Evaluation Manifest 原件，逐圖表以重算覆核。E2 由最終 Manifest 驗證。兩組評估設定、切分 SHA-256、5,337 個唯一 patientId、分組及依序排列的 1,898 個 GT 框均一致。
+E1 私有 Evaluation ZIP 的 Validation 回執符合已公開 SHA-256；預測回執與 Validation 回執都指向 E1 正式 best.pt 雜湊。E1 的 334 批逐一符合各批回執，串接結果等於正式預測檔；重算的逐圖與分組表逐列一致，分組表也符合正式公開雜湊。補入的 E1 上層 Evaluation Manifest 與 E1 公開記錄的 SHA-256 一致，所列 13 份 ZIP 成員均以大小與 SHA-256 核對。回執的訓練紀錄摘要、分析版本、Native CSV 和預測 SHA-256 與正式來源相符。因此前次配對使用的預測與逐圖檔已通過上層回執驗證。E1 best.pt digest 由原驗收及兩份評估回執交叉支持，本次工作區沒有 E1 權重可獨立重算。E2 由最終 Manifest 驗證。兩組評估設定、切分 SHA-256、5,337 個唯一 patientId、分組及依序排列的 1,898 個 GT 框均一致。
 
 | 固定門檻事件 | 兩組皆有 | 僅 E1 | 僅 E2 |
 | --- | ---: | ---: | ---: |
@@ -78,9 +78,21 @@ E1 私有 Evaluation ZIP 的 Validation 回執符合已公開 SHA-256；預測�
 
 兩組記錄 Tesla T4、相同軟體版本、同尺寸與 batch。E2 權重約 3.61 倍、GPU 配置峰值約 1.81 倍、累計耗時高 26.3%。累計耗時包含訓練內驗證和備份；E2 曾恢復執行，I/O 與 session 條件可影響耗時。Forward 時間排除前後處理。 [容量原始表與測法](capacity_comparison.csv)
 
-本次固定切分與 seed 下，增大容量只帶來小幅 mAP 增益，同時降低 Recall，背景 FP 則減少。現有證據適合讓 E1 擔任低成本基準，E2 保留為對照。單一 seed 無法推論訓練穩定性或顯著性。若取得配對預測，可在同一驗證集按 patientId 配對 bootstrap 並重算同一指標，估計抽樣變異；多 seed 才能補充訓練變異。標註框、資料分布及缺少外部驗證限制解讀。 [E3～E6 決策](../../docs/E3-E6-research-decision-review.md)
+本次固定切分與 seed 下，增大容量只帶來小幅 mAP 增益，同時降低 Recall，背景 FP 則減少。現有證據適合讓 E1 擔任低成本基準，E2 保留為對照。單一 seed 無法推論訓練穩定性或顯著性。配對 bootstrap 已估計固定模型與切分的抽樣變異；多 seed 才能補充訓練變異。標註框、資料分布及缺少外部驗證限制解讀。 [E3～E6 決策](../../docs/E3-E6-research-decision-review.md)
 
-## 報告圖表索引
+## 跨模型簡報圖
+
+| 圖 | 目的、來源與建議講法 | 限制 |
+| --- | --- | --- |
+| [A｜E0 SSD／E1／E2 四指標](plots/e0_e1_e2_metrics.png) | 以 E0 SSD 正式結果頁、E1/E2 的 native metrics.json 對照。在同一固定 Validation 上，E2 相對 E1 的 mAP 略升、Recall 回落。 | Historical E0 僅在 E0 結果頁另列。圖中無 Kaggle 分數；E0 至 E1 同時改了訓練時長與相應排程。 |
+| [B｜E1／E2 訓練收斂](plots/e1_vs_e2_training_curves.png) | 沿用兩組正式 results.csv 的原始四分面圖，mAP 和 box loss 各自使用 Y 軸。報告時標出 E1 最佳 Epoch 30、E2 最佳 Epoch 25，兩組後段趨勢接近。 | 單次逐輪趨勢不足以證明穩定收斂速度或過擬合。 |
+| [C｜同圖誤判與漏檢](plots/e1_e2_paired_errors.png) | 讀取配對彙總 JSON，依 4,134 張背景與 1,203 張陽性分組比較共同和獨有事件。E2 較少背景誤判影像，同時較多完全無 TP 的陽性影像。 | 柱高是影像數。共同事件只表示同一影像發生錯誤。 |
+| [D｜配對 Bootstrap 95% CI](plots/e2_minus_e1_bootstrap.png) | 從重算的配對彙總繪圖，三面板各用自身單位與零基準線。這次固定模型下，背景每張 FP 降、框級 Recall 降、陽性完全無 TP 率升。 | 區間限固定切分及門檻，未包含不同訓練 seed 的變異，也未做多重比較修正。 |
+| [E｜模型成本](plots/e1_e2_model_cost.png) | 從正式 capacity_comparison.csv 分面比較。E2 權重更大、配置峰值更高、累計訓練更久，mAP 增益相對有限。 | E1 無同口徑參數量；GFLOPs 和推論時間欠缺配對測量。訓練時間包含驗證與備份，同型號 GPU 無法消除 session 差異。 |
+
+公開重畫由 Repository 根目錄執行 `python results/E2/plot_comparisons.py`。圖 C／D 讀取 [配對彙總 JSON](paired_comparison.json)。具備兩組私有 Evaluation ZIP 與上層回執時，加 `--regenerate-paired` 可核對整份回執並重算彙總。圖表來源及雜湊見 [來源 Manifest](report-manifest.json)。E3 優先在事先指定的最低 Recall 約束下檢查背景 FP，將無預測與有預測但無配對分開追蹤。
+
+## 原始 Run 報告圖表索引
 
 以下皆為正式 E2 Run 的原圖，E1 比較來源為已核對的公開彙總。雜湊、大小及原始相對路徑見 [來源 Manifest](report-manifest.json)。
 
