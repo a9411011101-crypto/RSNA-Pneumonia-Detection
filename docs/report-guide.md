@@ -53,6 +53,8 @@
 
 以相同切分、30 epochs、主要訓練設定和評估規則比較 YOLOv8n 與 YOLOv8s。正式產物已驗證，研究部分結案。簡報先用四指標比較，再用分組 FP/image 同時說明少誤判與多漏檢的取捨。可以說「這次 mAP 小幅提高，但 Recall 下降，成本也上升，因此保留 E1 作為後續的低成本基準。」最佳 Epoch、實際環境、效率、完整圖說與限制見正式摘要。 [實驗設計](../experiments/E2.md) · [正式結果與圖表](../results/E2/E2_analysis_summary.md) · [E3～E6 決策](E3-E6-research-decision-review.md)
 
+E2 的人工審閱可先分成背景多框、陽性無預測、定位未配對和部分漏框。這些是依固定門檻選出的 E2 候選。同一張影像是否也被 E1 誤判，仍需 E1 逐圖證據。 [追加核對與候選定義](../results/E2/E2_analysis_summary.md#追加核對與人工審閱)
+
 ### E3～E6｜Planned
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
