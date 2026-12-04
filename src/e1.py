@@ -7,7 +7,7 @@ import shutil
 import warnings
 from pathlib import Path
 
-from .analysis import (FIGURES, METRICS, TABLES, baseline_data, build_tables, draw_reports,
+from .analysis import (METRICS, baseline_data, build_tables, draw_reports, report_files,
                        prediction_evidence, publish_receipt, read_csv, read_json, save_rows, verified_receipt)
 from .dataset import (LABEL_FILES, build_cache, inspect_cache, read_split, require_ssd, sha256,
                       stage_cache, verify_dataset, write_json)
@@ -22,7 +22,6 @@ SMOKE_COUNTS = (12, 6)
 TRAIN_FILES = (*ARTIFACTS, "args.yaml", "run_config.json", "training_complete.json")
 EVAL_FILES = ("evaluation_settings.json", "metrics.json", "yolo_metrics.csv",
               "validation_manifest.json", "predictions.jsonl", "predictions_manifest.json")
-PLOT_FILES = tuple(f"plots/{name}.png" for name in FIGURES)
 
 
 def layout(project):
@@ -147,9 +146,9 @@ def preflight(work, require_gpu):
             raise RuntimeError("GPU free memory is below the preflight floor; keep batch=32 and select a suitable GPU")
 
 
-def implementation_digest(repo):
+def implementation_digest(repo, extra=()):
     keys = ("src/dataset.py", "src/run.py", "src/analysis.py", "src/e1.py", "configs/E1.json", "requirements.txt")
-    return hashlib.sha256("".join(sha256(repo / key) for key in keys).encode()).hexdigest()
+    return hashlib.sha256("".join(sha256(repo / key) for key in (*keys, *extra)).encode()).hexdigest()
 
 
 def predictor(weight, yaml, split_file, source_csv, settings):
@@ -183,7 +182,9 @@ def predictor(weight, yaml, split_file, source_csv, settings):
     return predict
 
 
-def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *, epochs=EPOCHS):
+def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *, epochs=EPOCHS, extra=()):
+    figures, tables = report_files(settings)
+    plots = tuple(f"plots/{name}.png" for name in figures)
     weight = verified_complete(run, epochs)
     for name in TRAIN_FILES:
         if not (run / name).is_file():
@@ -198,9 +199,11 @@ def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *,
 
     training_hash = sha256(run / "training_complete.json")
     final_settings = {"training": training_hash, "evaluation": settings,
-                      "baseline": baseline["source"], "analysis_revision": implementation_digest(REPO)}
+                      "baseline": baseline["source"], "analysis_revision": implementation_digest(REPO, extra)}
     final_files = [*TRAIN_FILES, "evaluation_manifest.json", "plot_manifest.json",
-                   *(f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES, *PLOT_FILES))]
+                   *(f"evaluation/{name}" for name in (*EVAL_FILES, *tables, *plots))]
+    if settings.get("experiment") == "E2" and settings.get("smoke"):
+        final_files.append("resume/epoch-001/saved.json")
     with stage("Final Verification", "check for a reusable complete result"):
         already_complete = verified_receipt(run, "result_manifest.json", final_settings, final_files)
     if already_complete:
@@ -221,7 +224,7 @@ def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *,
             raise ValueError("Damaged native Validation artifact; restore the verified copy before retrying")
         with stage("Validation", f"native YOLO | {len(groups['val']):,} images"):
             validate(run, epochs, yaml, groups, output_name=native_csv.name,
-                     validation_options=settings["native"])
+                     validation_options=settings["native"], **({"measure_capacity": True} if extra else {}))
     else:
         event("[Validation] SKIP | verified metrics file reused")
     native = read_json(native_receipt)
@@ -253,9 +256,9 @@ def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *,
         raise ValueError("Prediction groups differ from the validation split")
     table_settings = {**final_settings, "predictions": sha256(root / "predictions.jsonl"),
                       "native_metrics": sha256(native_csv)}
-    eval_names = [f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES)]
+    eval_names = [f"evaluation/{name}" for name in (*EVAL_FILES, *tables)]
     if not verified_receipt(run, "evaluation_manifest.json", table_settings, eval_names):
-        with stage("Error Analysis", "pairing, threshold sweep and E0 comparison"):
+        with stage("Error Analysis", "pairing, threshold sweep and baseline comparison"):
             record = read_json(run / "training_complete.json")
             build_tables(root, run, baseline, {**settings, "single_process": record.get("single_process"),
                          "best_epoch": record.get("best_epoch"),
@@ -265,14 +268,14 @@ def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *,
     else:
         event("[Error Analysis] SKIP | verified analysis tables reused")
     event("[Error Analysis] EVAL_COMPLETE")
-    plot_names = [f"evaluation/{name}" for name in PLOT_FILES]
+    plot_names = [f"evaluation/{name}" for name in plots]
     plot_settings = {"input": sha256(root / "plot_data.json"), "analysis_revision": final_settings["analysis_revision"]}
     if not verified_receipt(run, "plot_manifest.json", plot_settings, plot_names):
-        with stage("Plot Generation", f"{len(FIGURES)} required figures"):
-            figures = draw_reports(root, read_json(root / "plot_data.json"))
-            publish_receipt(run, "plot_manifest.json", figures, plot_settings)
+        with stage("Plot Generation", f"{len(figures)} required figures"):
+            outputs = draw_reports(root, read_json(root / "plot_data.json"))
+            publish_receipt(run, "plot_manifest.json", outputs, plot_settings)
     else:
-        event(f"[Plot Generation] SKIP | all {len(FIGURES)} figures verified")
+        event(f"[Plot Generation] SKIP | all {len(figures)} figures verified")
     event("[Plot Generation] PLOTS_COMPLETE")
     with stage("Final Verification", f"Drive manifest | {run}"):
         publish_receipt(run, "result_manifest.json", [run / name for name in final_files], final_settings)
@@ -281,17 +284,18 @@ def run_analysis(run, split, groups, settings, baseline, yaml=None, raw=None, *,
     event(f"[Final Verification] BACKUP_COMPLETE | {run / 'result_manifest.json'}")
 
 
-def smoke_split(source, manifest, destination):
+def smoke_split(source, manifest, destination, quotas=((4, 4, 4), (2, 2, 2))):
     """Select deterministic examples within each already-verified partition."""
     from .analysis import GROUPS
 
     destination.mkdir(parents=True, exist_ok=True)
     files = ("train_split.csv", "val_split.csv")
     selected = {}
-    for name, per_group in zip(files, (4, 2), strict=True):
+    counts = tuple(map(sum, quotas))
+    for name, limits in zip(files, quotas, strict=True):
         rows = read_csv(source / name)
         sample = []
-        for group in GROUPS:
+        for group, per_group in zip(GROUPS, limits, strict=True):
             group_rows = sorted((row for row in rows if row["class"] == group),
                                 key=lambda row: row["patientId"])
             if len(group_rows) < per_group:
@@ -300,7 +304,7 @@ def smoke_split(source, manifest, destination):
         selected[name] = sample
     marker = destination / "manifest.json"
     if marker.is_file():
-        groups, prior = read_split(destination, counts=SMOKE_COUNTS)
+        groups, prior = read_split(destination, counts=counts)
         if (prior.get("source_splits") != manifest["splits"] or prior["inputs"] != manifest["inputs"]
                 or any(read_csv(destination / name) != selected[name] for name in files)):
             raise ValueError("Existing smoke split differs from the selected E0 subset")
@@ -310,49 +314,71 @@ def smoke_split(source, manifest, destination):
     write_json(marker, {"inputs": manifest["inputs"], "source_splits": manifest["splits"],
                         "splits": {name: sha256(destination / name) for name in files},
                         "purpose": "smoke; excluded from formal research"})
-    return read_split(destination, counts=SMOKE_COUNTS)
+    return read_split(destination, counts=counts)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, profile=None):
+    name = profile["name"] if profile else "E1"
+    run_id = profile["run_id"] if profile else RUN_ID
+    smoke_id = profile["smoke_id"] if profile else SMOKE_ID
+    parser = argparse.ArgumentParser(description=f"Colab entry point for {name}")
     parser.add_argument("mode", choices=("preflight", "smoke", "smoke-e2e", "verify-smoke",
                                          "train", "offline", "verify"))
     parser.add_argument("--project", type=Path, required=True, help="Private Drive RSNA_Project directory")
-    parser.add_argument("--work", type=Path, default=Path("/content/rsna_e1"))
+    parser.add_argument("--work", type=Path, default=Path(f"/content/rsna_{name.lower()}"))
     parser.add_argument("--raw", type=Path, help="Stage 2 CSV directory, defaults to PROJECT/stage_2")
-    parser.add_argument("--prepared", type=Path, help="Existing E0 prepared dataset if cache is missing")
-    parser.add_argument("--e0-zip", type=Path, help="Private verified SSD export for baseline curves and timing")
+    if not profile:
+        parser.add_argument("--prepared", type=Path, help="Existing E0 prepared dataset if cache is missing")
+        parser.add_argument("--e0-zip", type=Path, help="Private verified SSD export for baseline curves and timing")
     args = parser.parse_args(argv)
     project = args.project.resolve()
     if project.is_relative_to(REPO):
         raise ValueError("Keep private data and output outside the Git repository")
     run, split = layout(project)
+    run = project / name / "runs" / run_id
     smoke = args.mode in ("smoke-e2e", "verify-smoke")
     epochs = 1 if smoke else EPOCHS
     if smoke:
-        run = project / "E1/smoke" / "runs" / SMOKE_ID
+        run = project / name / "smoke/runs" / smoke_id
     if smoke:
-        log_dir = project / "E1/smoke/run_logs" / SMOKE_ID
+        log_dir = project / name / "smoke/run_logs" / smoke_id
     else:
-        log_dir = project / "E1/run_logs" / RUN_ID
+        log_dir = project / name / "run_logs" / run_id
+    args.profile = profile
     with run_log(log_dir), stage("Run", f"{args.mode} | {run.name}"):
         execute(args, project, run, split, smoke, epochs)
 
 
+def execute_verify(run, epochs, settings):
+    figures, tables = report_files(settings)
+    required = [*TRAIN_FILES, "evaluation_manifest.json", "plot_manifest.json",
+                *(f"evaluation/{name}" for name in (*EVAL_FILES, *tables)),
+                *(f"evaluation/plots/{name}.png" for name in figures)]
+    if settings.get("experiment") == "E2" and settings.get("smoke"):
+        required.append("resume/epoch-001/saved.json")
+    with stage("Final Verification", str(run)):
+        verified_complete(run, epochs)
+        if not verified_receipt(run, "result_manifest.json", required=required):
+            raise ValueError("Missing or invalid result manifest")
+    event(f"[Final Verification] BACKUP_COMPLETE | {run}")
+
+
 def execute(args, project, run, split, smoke, epochs):
+    profile = getattr(args, "profile", None)
+    extra = profile["sources"] if profile else ()
+    experiment_settings = {"experiment": "E2"} if profile else {}
     if args.mode in ("verify", "verify-smoke"):
-        required = [*TRAIN_FILES, "evaluation_manifest.json", "plot_manifest.json",
-                    *(f"evaluation/{name}" for name in (*EVAL_FILES, *TABLES, *PLOT_FILES))]
-        with stage("Final Verification", str(run)):
-            verified_complete(run, epochs)
-            if not verified_receipt(run, "result_manifest.json", required=required):
-                raise ValueError("Missing or invalid result manifest")
-        event(f"[Final Verification] BACKUP_COMPLETE | {run}")
+        if profile and smoke:
+            profile["verify_smoke"](run)
+        else:
+            execute_verify(run, epochs, experiment_settings)
         return
     e0 = read_json(REPO / "configs/E0.json")["rerun"]
     e1 = read_json(REPO / "configs/E1.json")
     if e1["split_version"] != e0["split_version"]:
         raise ValueError("E1 must use the E0 SSD fixed split")
+    params = {**e0["training"], **e1["training_overrides"], "pretrained": True}
+    baseline = profile["baseline"](params, e0, project) if profile else None
     raw = args.raw or project / "stage_2"
     with stage("Dataset Check", "fixed split SHA-256 and train/validation separation"):
         groups, manifest = verified_split(split, e0)
@@ -366,7 +392,9 @@ def execute(args, project, run, split, smoke, epochs):
             verified_split(split, e0, raw)
             preflight(work, require_gpu=True)
             cache, sidecar = cache_paths(project)
-            _, _, members = inspect_cache(cache, sidecar, split)
+            _, provenance, members = inspect_cache(cache, sidecar, split)
+            if profile:
+                profile["check_cache"](project, baseline, provenance)
             if not (work / "dataset").exists():
                 require_ssd(work, cache.stat().st_size + sum(members.values()) + 4096*len(members) + 2**30)
         event("[ZIP Copy] SKIP | preflight only; byte-level hash is checked at staging")
@@ -375,15 +403,20 @@ def execute(args, project, run, split, smoke, epochs):
     if smoke:
         work = work / "smoke"
         work.mkdir(parents=True, exist_ok=True)
-        split = project / "E1/smoke/splits" / SMOKE_ID
-        groups, manifest = smoke_split(original_split, manifest, split)
-    baseline = baseline_data(REPO, None if smoke else args.e0_zip)
+        split = (project / "E2/smoke/splits" / profile["smoke_id"] if profile
+                 else project / "E1/smoke/splits" / SMOKE_ID)
+        groups, manifest = smoke_split(original_split, manifest, split,
+                                       profile["quotas"] if profile else ((4, 4, 4), (2, 2, 2)))
+    if not profile:
+        baseline = baseline_data(REPO, None if smoke else args.e0_zip)
     settings = {**e0["diagnosis"], "floor": 0.001, "max_det": 300,
                 "native": {"conf": 0.001, "iou": 0.70, "max_det": 300, "device": 0},
                 "splits": manifest["splits"], "coordinate_space": "1024px XYWH",
                 "prediction_kind": "post-NMS; fixed IoU and maximum detections",
                 "matching": "score-descending greedy, one-to-one, same as E0",
-                "validation_images": len(groups["val"])}
+                "validation_images": len(groups["val"]), **experiment_settings}
+    if profile and not smoke and settings != {**baseline["evaluation"], **experiment_settings}:
+        raise ValueError("E2 evaluation differs from the verified E1 evaluation")
     if smoke:
         settings["smoke"] = True
     if args.mode in ("smoke-e2e", "train"):
@@ -392,7 +425,7 @@ def execute(args, project, run, split, smoke, epochs):
             verified_complete(run, epochs)
         if complete:
             try:
-                run_analysis(run, split, groups, settings, baseline, epochs=epochs)
+                run_analysis(run, split, groups, settings, baseline, epochs=epochs, extra=extra)
                 return
             except ValueError as error:
                 if "inference is required" not in str(error) and "Native Validation is missing" not in str(error):
@@ -400,29 +433,37 @@ def execute(args, project, run, split, smoke, epochs):
         with stage("Preflight", "source CSV hashes, SSD and GPU"):
             verified_split(original_split, e0, raw)
             preflight(work, require_gpu=True)
+            if profile:
+                cache, sidecar = cache_paths(project)
+                _, provenance, _ = inspect_cache(cache, sidecar, original_split)
+                profile["check_cache"](project, baseline, provenance)
+                if not smoke and not complete:
+                    profile["gate"](project, implementation_digest(REPO, extra), params, provenance)
         if smoke:
             cache, sidecar = cache_paths(project)
             yaml = stage_cache(cache, sidecar, original_split, work / "dataset",
-                               subset_dir=split, subset_counts=SMOKE_COUNTS)
+                               subset_dir=split, subset_counts=tuple(map(sum, profile["quotas"])) if profile else SMOKE_COUNTS)
+        elif profile:
+            yaml = stage_cache(cache, sidecar, original_split, work / "dataset")
         else:
             yaml = prepare_ssd(project, work, split, args.prepared)
         with stage("Dataset Check", "exact SSD image and label IDs"):
             verify_dataset(yaml.parent, groups)
         if not complete:
-            params = {**e0["training"], **e1["training_overrides"], "pretrained": True}
             if params["epochs"] != EPOCHS or params["optimizer"] != "AdamW" or params["mosaic"] != 0:
                 raise ValueError("Unexpected E1 training settings")
             if not (run / "run_config.json").exists():
                 event("[Training] TRAIN_PENDING")
             event("[Training] TRAIN_RUNNING")
             if smoke:
-                params.update(epochs=1, batch=4)
-            event(f"[Training] {'SMOKE' if smoke else 'E1'} YOLOv8n | {epochs} epoch(s) | local SSD")
-            train_ssd(yaml, groups, manifest, run, work / "runs", params, implementation_digest(REPO),
-                      model=e0["model"])
-        run_analysis(run, split, groups, settings, baseline, yaml, raw, epochs=epochs)
+                params.update(epochs=1, batch=32 if profile else 4)
+            model = profile["model"] if profile else e0["model"]
+            event(f"[Training] {run.name} | {model} | {epochs} epoch(s) | local SSD")
+            train_ssd(yaml, groups, manifest, run, work / "runs", params, implementation_digest(REPO, extra),
+                      model=model, **({"confirm_batch": True} if profile and smoke else {}))
+        run_analysis(run, split, groups, settings, baseline, yaml, raw, epochs=epochs, extra=extra)
     else:
-        run_analysis(run, split, groups, settings, baseline)
+        run_analysis(run, split, groups, settings, baseline, extra=extra)
 
 
 if __name__ == "__main__":

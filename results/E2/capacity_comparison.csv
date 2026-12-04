@@ -1,0 +1,8 @@
+metric,E1,E2,method,E1_environment,E2_environment,train_batch,image_size
+parameters,,11135987,"Unfused one-class best checkpoint, sum of parameter elements",gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+gflops,,18.33091072,"Ultralytics/THOP estimate, 512x512, batch 1, 2 FLOPs per MAC",gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+checkpoint_bytes,6228202,22497258,Serialized best.pt size in bytes,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+peak_allocated_bytes,2460725248,4457519616,"PyTorch CUDA peak allocated bytes, max across checkpointed sessions",gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+total_training_seconds,12256.078850256,15474.543287011998,"Checkpointed training elapsed, includes in-training validation and backup",gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+seconds_per_epoch,408.53596167520004,515.8181095670666,Checkpointed elapsed divided by completed epochs,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512
+inference_ms_per_image,,6.044205775840777,"Native standalone Validation, batch up to 16, 512px, forward only",gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,gpu=Tesla T4; torch=2.14.1+cu130; ultralytics=8.3.40,32,512

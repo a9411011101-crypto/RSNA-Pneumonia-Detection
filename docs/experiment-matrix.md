@@ -5,7 +5,7 @@
 | [E0](../experiments/E0.md) | Completed | Historical YOLO 基準 | mAP50 0.367336，mAP50–95 0.144456 | 0.11762 | 0.05952 | 待查證 |
 | [E0 Rerun](../experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | YOLOv8n／10 epochs，固定切分 | mAP50 0.348584，mAP50–95 0.138118 | — | — | 待查證 |
 | [E1](../experiments/E1.md) | 已完成（Run Manifest 47／47 項已核對） | YOLOv8n，30 epochs，以 E0 SSD 為基準 | mAP50 0.378120，mAP50–95 0.155125 | — | — | [執行程式摘要](../results/E1/report-manifest.json) |
-| [E2](../experiments/E2.md) | Planned | YOLOv8s，30 epochs | — | — | — | — |
+| [E2](../experiments/E2.md) | 正式產物與跨 Run 回執已驗證，研究結案 | YOLOv8s，30 epochs，以 E1 為基準 | mAP50 0.382356，mAP50–95 0.156553 | — | — | [來源與程式摘要](../results/E2/report-manifest.json) |
 | [E3](../experiments/E3.md) | Planned | Threshold／NMS／Post-processing | — | — | — | — |
 | [E4](../experiments/E4.md) | Planned | Hard Negative Mining | — | — | — | — |
 | [E5](../experiments/E5.md) | Planned | ResNet18＋YOLOv8 分類融合 | — | — | — | — |

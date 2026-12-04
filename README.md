@@ -9,7 +9,7 @@
 | [E0](experiments/E0.md) | Completed | Historical E0。Kaggle Late Submission Private **0.11762**、Public **0.05952**。 |
 | [E0 Rerun](experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | SSD run 的 YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
 | [E1](experiments/E1.md) | 已完成（Run Manifest 47／47 項已核對） | YOLOv8n，30 epochs。mAP50 **0.378120**，mAP50–95 **0.155125** |
-| [E2](experiments/E2.md) | Planned | YOLOv8s，30 epochs |
+| [E2](experiments/E2.md) | 正式產物與跨 Run 回執已驗證，研究結案 | YOLOv8s，30 epochs。mAP50 **0.382356**，mAP50–95 **0.156553** |
 | [E3](experiments/E3.md) | Planned | Threshold／NMS／Post-processing |
 | [E4](experiments/E4.md) | Planned | Hard Negative Mining |
 | [E5](experiments/E5.md) | Planned | ResNet18＋YOLOv8 分類融合 |
@@ -17,7 +17,7 @@
 
 [ResNet18 分類器](results/resnet18/README.md)已完成，Validation AUC 為 **0.8852**。其實驗編號與原始產物待確認。
 
-E1 已核對正式指標和精選圖表。E0 SSD／E1 比較、錯誤分析與來源見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E2 維持 Planned。
+E0 SSD／E1 比較見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E1／E2 指標、錯誤與成本見 [E2 分析摘要](results/E2/E2_analysis_summary.md)。E3～E6 維持 Planned，後續比較順序見 [研究決策](docs/E3-E6-research-decision-review.md)。
 
 ## 組員報告入口
 
