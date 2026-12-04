@@ -1,24 +1,40 @@
 {
   "experiment": "E4",
   "status": "Planned",
-  "baseline": null,
-  "dataset_version": null,
-  "split_version": null,
+  "baseline": "e1_yolov8n_30ep_v1",
+  "dataset_version": "RSNA Stage 2",
+  "split_version": "stage2_seed42_v1",
   "seed": null,
   "preprocessing": null,
   "model": {
-    "family": null,
-    "variant": null
+    "family": "YOLO",
+    "variant": "YOLOv8n"
   },
   "training": {
-    "image_size": null,
+    "image_size": 512,
     "epochs": null,
     "batch_size": null,
     "optimizer": null,
     "learning_rate": null
   },
   "evaluation": {
-    "yolo": null,
-    "rsna_official": null
+    "protocol": "e4-evaluation-v1",
+    "primary_metric": "local_rsna_mean_image_ap",
+    "implementation": "src/rsna_ap.py",
+    "phase1_selection_reference": "results/E3/selection.json",
+    "primary_confidence_strictly_above": 0.10,
+    "secondary_confidence_strictly_above": 0.001,
+    "saved_candidate_floor": 0.001,
+    "nms_iou": 0.70,
+    "max_det": 300,
+    "rsna_iou_thresholds_strictly_above": [0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75],
+    "diagnostic_match_iou_minimum_inclusive": 0.50,
+    "diagnostic_box_recall_floor": 0.5009717868338558,
+    "secondary_metrics": [
+      "local_rsna_mean_image_ap_at_saved_floor", "yolo_map50", "yolo_map50_95",
+      "precision", "recall", "f1", "tp", "fp", "fn", "background_fp_per_image",
+      "rsna_scored_images", "positive_no_prediction", "positive_unmatched",
+      "positive_partial_match", "training_cost", "inference_cost"
+    ]
   }
 }
