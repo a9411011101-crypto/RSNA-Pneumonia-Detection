@@ -26,3 +26,8 @@
 
 - 補入私有收件的圖表 Manifest 及兩份權重已核對，正式 Run Manifest 由 44／47 提升為 47／47。
 - Dataset Cache Sidecar 與 Stage 2 來源已於原始訓練流程完成來源驗證，但尚未由目前工作區獨立核對原始檔案。
+
+## 2026-12-05｜E2 正式成果匯入
+
+- 核對 E2 正式 Run 48 項產物、兩份 checkpoint、26 張圖與 334 批預測。以匹配的原始程式摘要執行本機 Verify，並重算診斷統計。
+- 匯入已驗證的公開比較與七張彙總圖。研究部分結案，待補原始資料來源與 E1 同圖及同口徑成本證據。 [E2 摘要](../results/E2/E2_analysis_summary.md) · [後續研究決策](E3-E6-research-decision-review.md)

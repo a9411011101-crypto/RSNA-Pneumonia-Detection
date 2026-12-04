@@ -31,6 +31,13 @@ TABLES = ("matches.csv", "per_image.csv", "threshold_sweep.csv", "group_errors.c
           "comparison.csv", "plot_data.json", "E1_analysis_summary.md")
 
 
+def report_files(settings):
+    if settings.get("experiment") != "E2":
+        return FIGURES, TABLES
+    return (tuple(name.replace("e0_vs_e1_", "e1_vs_e2_") for name in FIGURES),
+            (*TABLES[:-1], "E2_analysis_summary.md", "capacity_comparison.csv"))
+
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -253,6 +260,8 @@ def elapsed_from_history(history):
 
 
 def build_tables(root, run, baseline, settings, rows, metrics, epochs):
+    current = settings.get("experiment", "E1")
+    reference = "E1" if current == "E2" else "E0"
     history = checked_history(read_csv(run / "results.csv"), epochs)
     confidence, iou, floor = (settings[key] for key in ("confidence", "match_iou", "floor"))
     matches, per_image, sweep, groups = analyze_evidence(rows, confidence, iou, floor)
@@ -270,19 +279,32 @@ def build_tables(root, run, baseline, settings, rows, metrics, epochs):
     if smoke:
         baseline = {**baseline, "metrics": dict.fromkeys(METRICS), "history": None, "timing": None}
     elif settings["splits"] != baseline["splits"]:
-        raise ValueError("Baseline and E1 validation splits differ")
-    comparison = [{"metric": key, "E0": baseline["metrics"][key], "E1": metrics[key]} for key in METRICS]
+        raise ValueError("Baseline and experiment validation splits differ")
+    comparison = [{"metric": key, reference: baseline["metrics"][key], current: metrics[key]} for key in METRICS]
     for group in groups:
         for key in ("tp", "fp", "fn", "fp_per_image"):
             comparison.append({"metric": f"{group}/{key}",
-                               "E0": baseline["groups"][group["group"]][key] if comparable else None,
-                               "E1": group[key]})
+                               reference: baseline["groups"][group["group"]][key] if comparable else None,
+                               current: group[key]})
+    if current == "E2":
+        for metric in ("tp", "fp", "fn", "background_fp_per_image"):
+            def aggregate(entries):
+                if metric != "background_fp_per_image":
+                    return sum(int(group[metric]) for group in entries)
+                background = [group for group in entries if group["group"] != GROUPS[0]]
+                return sum(int(group["fp"]) for group in background) / sum(int(group["images"]) for group in background)
+
+            comparison.append({"metric": metric, reference: aggregate(baseline["groups"].values()) if comparable else None,
+                               current: aggregate(groups)})
     # Ultralytics' elapsed column is not a reliable total when the process was resumed.
-    timing = {"E0": baseline["timing"],
-              "E1": (elapsed_from_history(history) if settings.get("single_process") else None)}
+    timing = {reference: baseline["timing"],
+              current: (elapsed_from_history(history) if settings.get("single_process") else None)}
     comparison.append({"metric": "training_log_elapsed_seconds", **timing})
+    if current == "E2":
+        comparison.append({"metric": "best_checkpoint_epoch", reference: None if smoke else baseline["best_epoch"],
+                           current: settings.get("best_epoch")})
     for row in comparison:
-        row["delta"] = row["E1"] - row["E0"] if row["E0"] is not None and row["E1"] is not None else None
+        row["delta"] = row[current] - row[reference] if row[reference] is not None and row[current] is not None else None
         row["status"] = "Available" if row["delta"] is not None else "Not Available"
     save_rows(root / "comparison.csv", tuple(comparison[0]), comparison)
     payload = {"history": history, "baseline": baseline, "metrics": metrics, "timing": timing,
@@ -311,7 +333,48 @@ def build_tables(root, run, baseline, settings, rows, metrics, epochs):
         f"- 累計至完整備份的秒數為 {elapsed if elapsed is not None else 'Not Available'}。"
         f"PyTorch 峰值配置的 VRAM 為 {peak_memory if peak_memory is not None else 'Not Available'} bytes。",
     ]
-    with atomic_output(root / "E1_analysis_summary.md") as pending:
+    if current == "E2":
+        native = read_json(root / "validation_manifest.json")
+        capacity = native["capacity"]
+        config = read_json(run / "run_config.json")
+        prior = {} if smoke else baseline["capacity"]
+        measured = {**capacity, "peak_allocated_bytes": peak_memory, "total_training_seconds": elapsed,
+                    "seconds_per_epoch": elapsed / epochs if elapsed is not None else None}
+        methods = {
+            "parameters": "Unfused one-class best checkpoint, sum of parameter elements",
+            "gflops": "Ultralytics/THOP estimate, 512x512, batch 1, 2 FLOPs per MAC",
+            "checkpoint_bytes": "Serialized best.pt size in bytes",
+            "peak_allocated_bytes": "PyTorch CUDA peak allocated bytes, max across checkpointed sessions",
+            "total_training_seconds": "Checkpointed training elapsed, includes in-training validation and backup",
+            "seconds_per_epoch": "Checkpointed elapsed divided by completed epochs",
+            "inference_ms_per_image": "Native standalone Validation, batch up to 16, 512px, forward only",
+        }
+        def environment(metadata):
+            return "; ".join(f"{key}={metadata.get(key, 'Not Available')}"
+                             for key in ("gpu", "torch", "ultralytics"))
+
+        capacity_rows = [
+            {"metric": key, "E1": prior.get(key), "E2": measured.get(key), "method": method,
+             "E1_environment": environment(baseline["environment"]) if not smoke else "Not Available",
+             "E2_environment": environment(config["environment"]), "train_batch": 32, "image_size": 512}
+            for key, method in methods.items()]
+        save_rows(root / "capacity_comparison.csv", tuple(capacity_rows[0]), capacity_rows)
+        lines = [
+            "# E2 Smoke 診斷（非研究結果）" if smoke else "# E2 Model Capacity 分析摘要",
+            "", f"- Run ID {run.name}，完成 {epochs} epochs。best.pt 對應 epoch {best}，"
+            f"逐 epoch mAP50–95 峰值在 epoch {peak['epoch']}。",
+            *(f"- YOLO Validation {key} = {metrics[key]:.6f}。"
+              + ("" if smoke else f"E1 = {baseline['metrics'][key]:.6f}。") for key in METRICS),
+            *(f"- {group['group']} 共 {group['images']} 張，FP {group['fp']}，FN {group['fn']}。"
+              for group in groups),
+            *(f"- E2 − E1 {row['metric']} 為 {row['delta']:+.6f}。"
+              for row in comparison if not smoke and row["delta"] is not None
+              and row["metric"] in (*METRICS, "background_fp_per_image")),
+            "- 以兩組 mAP 與 loss 全曲線檢視收斂。單次波動不足以判定過擬合或 30 epochs 的充分性。",
+            "- 容量與速度見 capacity_comparison.csv。單次 GPU 實測受工作負載、執行環境及備份影響。",
+            "- 診斷使用固定門檻與配對規則。Smoke 不與 E1 比較。尚未評估 RSNA 官方 Score。",
+        ]
+    with atomic_output(root / f"{current}_analysis_summary.md") as pending:
         pending.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return payload
 
@@ -325,6 +388,10 @@ def draw_reports(root, payload):
     plots = root / "plots"
     plots.mkdir(parents=True, exist_ok=True)
     settings = payload["settings"]
+    current = settings.get("experiment", "E1")
+    reference = "E1" if current == "E2" else "E0"
+    reference_label = "E0 SSD" if reference == "E0" else reference
+    figures, _ = report_files(settings)
     fingerprints = {"plot_data_sha256": sha256(root / "plot_data.json"),
                     "style": "E1 reports v2", "dpi": 220}
     smoke = settings.get("smoke", False)
@@ -332,9 +399,9 @@ def draw_reports(root, payload):
     sweep, groups = payload["sweep"], payload["groups"]
     names = [item["group"].replace(" / ", "\n/ ") for item in groups]
     blues = ("#24668a", "#d07738", "#4b8269")
-    diagnostic = (f"E1 fixed validation | confidence > {settings['confidence']:g} | "
+    diagnostic = (f"{current} fixed validation | confidence > {settings['confidence']:g} | "
                   f"match IoU {settings['match_iou']:g} | NMS IoU {settings['nms_iou']:g}")
-    curves = (f"E1 fixed validation | match IoU {settings['match_iou']:g} | "
+    curves = (f"{current} fixed validation | match IoU {settings['match_iou']:g} | "
               f"NMS IoU {settings['nms_iou']:g} | saved confidence floor {settings['floor']:g}")
 
     def trace(ax, rows, metric, label=None, color=blues[0]):
@@ -345,8 +412,8 @@ def draw_reports(root, payload):
 
     def paired(ax, labels, e0, e1, ylabel):
         positions = range(len(labels))
-        for shift, values, label, color in ((-0.18, e0, "E0 SSD", blues[1]),
-                                               (0.18, e1, "E1", blues[0])):
+        for shift, values, label, color in ((-0.18, e0, reference_label, blues[1]),
+                                               (0.18, e1, current, blues[0])):
             ax.bar([i + shift for i in positions], [v if v is not None else 0 for v in values],
                    width=0.34, color=color, label=label)
             for i, value in enumerate(values):
@@ -359,17 +426,20 @@ def draw_reports(root, payload):
     from tqdm import tqdm
 
     generated = 0
-    for name in tqdm(FIGURES, desc="Plot Generation", unit="figure", mininterval=1, disable=False):
-        png = plots / f"{name}.png"
-        marker = f".{name}.json"
+    for filename in tqdm(figures, desc="Plot Generation", unit="figure", mininterval=1, disable=False):
+        name = filename.replace("e1_vs_e2_", "e0_vs_e1_")
+        png = plots / f"{filename}.png"
+        marker = f".{filename}.json"
         if verified_receipt(plots, marker, fingerprints, [png.name]):
             continue
-        count = 2 if name == "e0_vs_e1_training_curves" else 1
-        fig, axes = plt.subplots(2, 2, figsize=(11, 7)) if name == "training_summary" else (
+        convergence = name == "e0_vs_e1_training_curves"
+        count = 2 if convergence else 1
+        grid = name == "training_summary" or (convergence and current == "E2")
+        fig, axes = plt.subplots(2, 2, figsize=(11, 7)) if grid else (
             plt.subplots(1, count, figsize=(7 * count, 4.7)))
         try:
             ax = axes if count == 1 and name != "training_summary" else None
-            source = "E1 results.csv"
+            source = f"{current} results.csv"
             if name in SERIES:
                 trace(ax, history, SERIES[name])
             elif name == "training_summary":
@@ -378,11 +448,19 @@ def draw_reports(root, payload):
                     trace(subplot, history, metric)
             elif name == "precision_recall_curve":
                 ax.plot([row["recall"] for row in sweep], [row["precision"] for row in sweep], color=blues[0])
+                if current == "E2" and payload["compare_errors"]:
+                    prior = baseline["sweep"]
+                    ax.plot([row["recall"] for row in prior], [row["precision"] for row in prior], color=blues[1])
+                    ax.legend((current, reference_label))
                 ax.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1))
                 source = curves
             elif name.endswith("_confidence_curve"):
                 metric = name.split("_")[0]
                 ax.plot([row["confidence"] for row in sweep], [row[metric] for row in sweep], color=blues[0])
+                if current == "E2" and payload["compare_errors"]:
+                    prior = baseline["sweep"]
+                    ax.plot([row["confidence"] for row in prior], [row[metric] for row in prior], color=blues[1])
+                    ax.legend((current, reference_label))
                 ax.set(xlabel="Confidence threshold", ylabel=metric.title(), ylim=(0, 1))
                 source = curves
             elif name in ("confidence_distribution", "iou_distribution", "false_positive_confidence"):
@@ -419,33 +497,36 @@ def draw_reports(root, payload):
                 paired(ax, ("Precision", "Recall", "mAP50", "mAP50–95"),
                        [baseline["metrics"][key] for key in METRICS],
                        [payload["metrics"][key] for key in METRICS], "YOLO validation score")
-                source = "Verified E0 SSD summary and E1 native YOLO Validation"
+                source = f"Verified {reference_label} summary and {current} native YOLO Validation"
             elif name == "e0_vs_e1_training_curves":
-                for subplot, key in zip(axes, ("map50_by_epoch", "map5095_by_epoch"), strict=True):
+                keys = ("map50_by_epoch", "map5095_by_epoch")
+                if current == "E2":
+                    keys += ("train_box_loss", "val_box_loss")
+                for subplot, key in zip(axes.flat, keys, strict=True):
                     if baseline["history"]:
-                        trace(subplot, baseline["history"], SERIES[key], "E0 SSD", blues[1])
+                        trace(subplot, baseline["history"], SERIES[key], reference_label, blues[1])
                     else:
-                        subplot.text(.03, .94, "E0: Not Available", transform=subplot.transAxes)
-                    trace(subplot, history, SERIES[key], "E1")
+                        subplot.text(.03, .94, f"{reference}: Not Available", transform=subplot.transAxes)
+                    trace(subplot, history, SERIES[key], current)
                     subplot.legend()
-                source = "E0 SSD and E1 results.csv"
+                source = f"{reference_label} and {current} results.csv"
             elif name == "e0_vs_e1_fp_per_image":
                 comparable = payload["compare_errors"]
                 paired(ax, names, [baseline["groups"][g["group"]]["fp_per_image"] if comparable else None
                                    for g in groups], [g["fp_per_image"] for g in groups], "FP boxes per image")
                 source = diagnostic
             elif name == "e0_vs_e1_efficiency":
-                paired(ax, ["Logged training"], [payload["timing"]["E0"]], [payload["timing"]["E1"]], "Seconds")
+                paired(ax, ["Logged training"], [payload["timing"][reference]], [payload["timing"][current]], "Seconds")
                 source = "Elapsed results.csv time (single-process runs only); not GPU throughput"
             fig.suptitle(("SMOKE / NOT FOR RESEARCH | " if smoke else "")
-                         + name.replace("_", " ").title() + "\n" + source, fontsize=10)
+                         + filename.replace("_", " ").title() + "\n" + source, fontsize=10)
             fig.tight_layout()
             with atomic_output(png) as pending:
                 fig.savefig(pending, format="png", dpi=220)
             publish_receipt(plots, marker, [png], fingerprints)
             generated += 1
-            print(f"[Plot] {name}.png saved", flush=True)
+            print(f"[Plot] {filename}.png saved", flush=True)
         finally:
             plt.close(fig)
-    event(f"[Plot Generation] {len(FIGURES)} figures verified | generated={generated} | reused={len(FIGURES)-generated}")
-    return [plots / f"{name}.png" for name in FIGURES]
+    event(f"[Plot Generation] {len(figures)} figures verified | generated={generated} | reused={len(figures)-generated}")
+    return [plots / f"{name}.png" for name in figures]

@@ -1,0 +1,228 @@
+{
+  "run_id": "e2_yolov8s_30ep_v1",
+  "baseline_run_id": "e1_yolov8n_30ep_v1",
+  "stage_status": "BACKUP_COMPLETE verified on staged local copy",
+  "source_archive": "evaluation-20261204T171011Z-1-001.zip",
+  "revision_digest": "31e510c4ad66f566eef7ae1a42998519dc888cecee0053a1083379dedd96d926",
+  "model": "yolov8s.pt",
+  "training": {
+    "imgsz": 512,
+    "epochs": 30,
+    "batch": 32,
+    "seed": 42,
+    "deterministic": true,
+    "workers": 0,
+    "optimizer": "AdamW",
+    "close_mosaic": 0,
+    "amp": true,
+    "save": true,
+    "device": 0,
+    "exist_ok": false,
+    "lr0": 0.002,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "nbs": 64,
+    "cos_lr": false,
+    "lrf": 0.01,
+    "warmup_epochs": 3.0,
+    "warmup_momentum": 0.8,
+    "warmup_bias_lr": 0.0,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "degrees": 0.0,
+    "translate": 0.1,
+    "scale": 0.5,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "flipud": 0.0,
+    "fliplr": 0.5,
+    "bgr": 0.0,
+    "mixup": 0.0,
+    "copy_paste": 0.0,
+    "mosaic": 0.0,
+    "pretrained": true
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "ultralytics": "8.3.40",
+    "numpy": "2.4.6",
+    "gpu": "Tesla T4",
+    "pandas": "2.2.3",
+    "pydicom": "3.0.1",
+    "Pillow": "11.3.0",
+    "albumentations": "2.0.8",
+    "torchvision": "0.29.1+cu130"
+  },
+  "split_hashes": {
+    "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+    "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+  },
+  "source_csv_hashes": {
+    "stage_2_train_labels.csv": "bb40b7e956e9922a6b275ed4a158197568cf9ab618017d53db6159b1b624bb65",
+    "stage_2_detailed_class_info.csv": "c004c12dea2042cc23e3b848f65e8cb2e725799afaa90f13ee81f854bcc9614d"
+  },
+  "dataset_provenance": {
+    "cache_manifest.json": "e72a27d136d36aa9b72f62f910151c1af55ae3349b80c31abff6fb8db0e45c7e",
+    "data.yaml": "e91af15b307ae723934e2cc0ebeaa8fc0acd7693ea7f70977a0d9e8c3bd30957"
+  },
+  "evaluation_settings": {
+    "confidence": 0.1,
+    "nms_iou": 0.7,
+    "match_iou": 0.5,
+    "floor": 0.001,
+    "max_det": 300,
+    "native": {
+      "conf": 0.001,
+      "iou": 0.7,
+      "max_det": 300,
+      "device": 0
+    },
+    "splits": {
+      "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+      "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+    },
+    "coordinate_space": "1024px XYWH",
+    "prediction_kind": "post-NMS; fixed IoU and maximum detections",
+    "matching": "score-descending greedy, one-to-one, same as E0",
+    "validation_images": 5337,
+    "experiment": "E2"
+  },
+  "baseline": {
+    "results/E1/report-manifest.json": "2b6f5574d6fad249a9cf4b86e5016dc7b4c9b91c78b1040403fdf35225424f27",
+    "metrics.json": "68ee5534cd2ed8d8d525565dbe10f02e985f45ba22b75657f736d02ee1bdf02b",
+    "group_errors.csv": "d0828723a552ae860ce20edfce98c166659501bf44eff8d727d78aa5e1da7779",
+    "results.csv": "cfd68919ddf0fb5f0350654f2e4e409f446f94619e0540eb26784618005a4238",
+    "threshold_sweep.csv": "f2dffe47f858d2a4560da9c85ad254071a01aa283942fd430b57d34d9a72e46f",
+    "capacity": {
+      "peak_allocated_bytes": 2460725248,
+      "total_training_seconds": 12256.078850256,
+      "seconds_per_epoch": 408.53596167520004,
+      "checkpoint_bytes": 6228202
+    }
+  },
+  "checkpoint_sha256": {
+    "weights/last.pt": "dec14c6a4918a93a159a61dada0e1abf90f94188cac256121c74920f0eb01902",
+    "weights/best.pt": "28addde7606d518c9318975c2364e2deb4ebede8cdc7cfc57f4060a5e919aa6b"
+  },
+  "training_complete": {
+    "epochs": 30,
+    "split_hashes": {
+      "train_split.csv": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+      "val_split.csv": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2"
+    },
+    "best_epoch": 25,
+    "checkpointed_elapsed_seconds": 15474.543287011998,
+    "gpu_peak_allocated_bytes": 4457519616,
+    "single_process": false
+  },
+  "validation_capacity": {
+    "parameters": 11135987,
+    "gflops": 18.33091072,
+    "checkpoint_bytes": 22497258,
+    "inference_ms_per_image": 6.044205775840777
+  },
+  "source_receipts_sha256": {
+    "result_manifest.json": "ab491571fba16b1275124ad9ea121b7666702560832c8a7f0c90c3ee3fddb08b",
+    "evaluation_manifest.json": "94b9dd81145a72731033584fa5422a88694a1aa8ca8850e8cf1e1c8db03f4440",
+    "plot_manifest.json": "749378c33b8a0ec62c9a8c40580bde7c86e706db9880212c517c9aa9c32cd3d4",
+    "run_config.json": "1d2ad70d00b3343c2152a418be7b06a6199e1f4a484a778ee14bbb9e0dda768b",
+    "training_complete.json": "fda481ca8d514d0179bfcc2556edac205a632346403e29a69f8cc3a16466248e",
+    "args.yaml": "dbfc339b2944b72b236082776dd549cd41a45916a820fdf368cee6dc4bb217a1",
+    "evaluation/predictions_manifest.json": "e357a8bc1f19d703b447390fcac7b8d1e39c4866232f05a7bcd9b8d4ee161aeb",
+    "evaluation/validation_manifest.json": "9606c5afef84913815c52366a1bea9f88156f6ec4cd571a7358eb1db9c8e94f0"
+  },
+  "local_audit": {
+    "final_entries": 48,
+    "evaluation_entries": 14,
+    "plot_entries": 26,
+    "plot_receipts": 26,
+    "prediction_batches": 334,
+    "validation_images": 5337,
+    "ground_truth_boxes": 1898,
+    "weights_rehashed": true,
+    "raw_sources_independently_verified": false,
+    "remote_drive_independently_verified": false
+  },
+  "results": {
+    "results.csv": {
+      "source": "results.csv",
+      "sha256": "95d94048f888effcfe212c837bc381ea1a34ac904f181dea190de2a80caa7b8f",
+      "bytes": 3680,
+      "generated_at": "2026-12-04T17:03:44+00:00"
+    },
+    "metrics.json": {
+      "source": "evaluation/metrics.json",
+      "sha256": "eb77680eea704661afbc835ad62996e8ce6467ba7bd379471d5b52c01b8167af",
+      "bytes": 138,
+      "generated_at": "2026-12-04T17:04:44+00:00"
+    },
+    "group_errors.csv": {
+      "source": "evaluation/group_errors.csv",
+      "sha256": "56c43b751e24d8242c9f63bcff19da9d67684bb9432e709db21ca7aec2185d00",
+      "bytes": 246,
+      "generated_at": "2026-12-04T17:06:19+00:00"
+    },
+    "threshold_sweep.csv": {
+      "source": "evaluation/threshold_sweep.csv",
+      "sha256": "762984416074be4da18e125b760d272a1900f27320157ba4f301d3e6e5cf8474",
+      "bytes": 5591,
+      "generated_at": "2026-12-04T17:06:19+00:00"
+    },
+    "comparison.csv": {
+      "source": "evaluation/comparison.csv",
+      "sha256": "5116822be4110b4b6a78ce534b830a103f6a50154750164a17f0f392190dd5a9",
+      "bytes": 3036,
+      "generated_at": "2026-12-04T17:06:19+00:00"
+    },
+    "capacity_comparison.csv": {
+      "source": "evaluation/capacity_comparison.csv",
+      "sha256": "743367bb46be2dc4fcb53a36f0199fea5f2291d7cf5a1c8ed0af4f853ef3300b",
+      "bytes": 1567,
+      "generated_at": "2026-12-04T17:06:19+00:00"
+    },
+    "plots/e1_vs_e2_metrics.png": {
+      "source": "evaluation/plots/e1_vs_e2_metrics.png",
+      "sha256": "dd7c128ad5a319b285acc58423c35aae4c13147e85b222539e108a69a2b4caf7",
+      "bytes": 60855,
+      "generated_at": "2026-12-04T17:06:26+00:00"
+    },
+    "plots/e1_vs_e2_training_curves.png": {
+      "source": "evaluation/plots/e1_vs_e2_training_curves.png",
+      "sha256": "eceaee4e818a4f4f052b630d984f1b47d72e3a454f56273763cbb9af0ea76009",
+      "bytes": 253257,
+      "generated_at": "2026-12-04T17:06:28+00:00"
+    },
+    "plots/e1_vs_e2_fp_per_image.png": {
+      "source": "evaluation/plots/e1_vs_e2_fp_per_image.png",
+      "sha256": "d684d48754a0c4c6e3792cda9c8543338af8598fad18c23f178e78d9d6847026",
+      "bytes": 58019,
+      "generated_at": "2026-12-04T17:06:28+00:00"
+    },
+    "plots/tp_fp_fn_summary.png": {
+      "source": "evaluation/plots/tp_fp_fn_summary.png",
+      "sha256": "748765c1246ea53e266df781ef1a5523361a0b36025d4a0be6428bb41c852d5b",
+      "bytes": 56228,
+      "generated_at": "2026-12-04T17:06:25+00:00"
+    },
+    "plots/precision_recall_curve.png": {
+      "source": "evaluation/plots/precision_recall_curve.png",
+      "sha256": "a1c5142832546ae885f13648da725052489de121cd88f4da9c644c5a69587579",
+      "bytes": 97463,
+      "generated_at": "2026-12-04T17:06:23+00:00"
+    },
+    "plots/f1_confidence_curve.png": {
+      "source": "evaluation/plots/f1_confidence_curve.png",
+      "sha256": "901c4441913109b14149d2767193550e1639b5dbfa7c1647e841a9852e359274",
+      "bytes": 77086,
+      "generated_at": "2026-12-04T17:06:23+00:00"
+    },
+    "plots/iou_distribution.png": {
+      "source": "evaluation/plots/iou_distribution.png",
+      "sha256": "ba7c0fa414a1b54c56d7f57adc57ac180b365f9329e3c465c4f559d69eec3859",
+      "bytes": 58716,
+      "generated_at": "2026-12-04T17:06:24+00:00"
+    }
+  }
+}

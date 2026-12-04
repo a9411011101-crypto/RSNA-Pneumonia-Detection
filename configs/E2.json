@@ -1,24 +1,14 @@
 {
   "experiment": "E2",
   "status": "Planned",
-  "baseline": null,
-  "dataset_version": null,
+  "baseline": "e1_yolov8n_30ep_v1",
+  "run_id": "e2_yolov8s_30ep_v1",
+  "model": "yolov8s.pt",
   "split_version": "stage2_seed42_v1",
-  "seed": null,
-  "preprocessing": null,
-  "model": {
-    "family": "YOLO",
-    "variant": "YOLOv8s"
-  },
-  "training": {
-    "image_size": null,
-    "epochs": 30,
-    "batch_size": null,
-    "optimizer": null,
-    "learning_rate": null
-  },
-  "evaluation": {
-    "yolo": null,
-    "rsna_official": null
+  "training_source": "results/E1/report-manifest.json",
+  "smoke": {
+    "run_id": "e2_smoke_yolov8s_batch32_v1",
+    "train_per_group": [16, 8, 8],
+    "validation_per_group": [2, 2, 2]
   }
 }

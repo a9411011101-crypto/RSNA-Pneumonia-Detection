@@ -77,7 +77,8 @@ def verify_run_data(run, local_yaml, groups):
         raise ValueError("Evaluation dataset differs from training dataset")
 
 
-def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, revision, model="yolov8n.pt"):
+def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, revision, model="yolov8n.pt",
+              *, confirm_batch=False):
     local_yaml, drive_run, local_project = map(Path, (local_yaml, drive_run, local_project))
     drive_mount = Path("/content/drive")
     if any(path.resolve().is_relative_to(drive_mount) for path in (local_yaml, local_project)):
@@ -170,11 +171,18 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
                     copy_atomic(args, snapshot / args.name)
                     saved_names.append(args.name)
                 peak = max(recorded_peak, peak_memory(params.get("device", 0))) if peak_memory else None
+                evidence = {}
+                if confirm_batch:
+                    loader = trainer.train_loader
+                    if len(loader) != 1 or loader.batch_size != params["batch"] or len(loader.dataset) != params["batch"]:
+                        raise ValueError("Smoke did not exercise one full training batch")
+                    evidence = {"full_batch": loader.batch_size, "image_size": trainer.args.imgsz,
+                                "dataset_zip_sha256": marker["zip_sha256"]}
                 write_json(snapshot / "saved.json", {"epoch": epoch, "config_sha256": fingerprint,
                            "best_epoch": best_epoch, "resumed": prior is not None,
                            "elapsed_seconds": prior_seconds + monotonic() - started,
                            "gpu_peak_allocated_bytes": peak,
-                           "files": {name: sha256(snapshot / name) for name in saved_names}})
+                           "files": {name: sha256(snapshot / name) for name in saved_names}, **evidence})
             try:
                 with Path(trainer.csv).open(newline="", encoding="utf-8-sig") as stream:
                     latest = {}
@@ -220,7 +228,7 @@ def train_ssd(local_yaml, groups, manifest, drive_run, local_project, params, re
 
 
 def validate(run, total, local_yaml, groups, image_size=512, *, output_name="E0_metrics.csv",
-             validation_options=None):
+             validation_options=None, measure_capacity=False):
     import pandas as pd
 
     options = dict(validation_options or {})
@@ -241,14 +249,26 @@ def validate(run, total, local_yaml, groups, image_size=512, *, output_name="E0_
         raise ValueError("Existing validation has different provenance or checksum")
     from ultralytics import YOLO
 
-    metrics = YOLO(str(weight)).val(data=str(local_yaml), split="val", imgsz=image_size,
-                                    batch=16, plots=True, project=str(report), name="yolo_val",
-                                    exist_ok=False, **options)
+    detector = YOLO(str(weight))
+    measurement = {}
+    if measure_capacity:
+        from ultralytics.utils.torch_utils import get_flops
+
+        measurement = {"parameters": sum(p.numel() for p in detector.model.parameters()),
+                       "gflops": get_flops(detector.model, image_size) or None,
+                       "checkpoint_bytes": weight.stat().st_size}
+        event(f"[Model Capacity] {measurement}")
+    metrics = detector.val(data=str(local_yaml), split="val", imgsz=image_size,
+                           batch=16, plots=True, project=str(report), name="yolo_val",
+                           exist_ok=False, **options)
+    if measure_capacity:
+        measurement["inference_ms_per_image"] = metrics.speed["inference"]
     result = pd.DataFrame([{"precision": metrics.box.mp, "recall": metrics.box.mr,
                             "mAP50": metrics.box.map50, "mAP50_95": metrics.box.map}])
     with atomic_output(output) as pending:
         result.to_csv(pending, index=False)
-    write_json(marker, {"settings": provenance, "sha256": sha256(output)})
+    write_json(marker, {"settings": provenance, "sha256": sha256(output),
+                        **({"capacity": measurement} if measure_capacity else {})})
     return result
 
 def diagnose(run, total, local_yaml, split_dir, source_labels, image_size=512,

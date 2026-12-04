@@ -17,7 +17,7 @@
 | TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
 | RSNA 官方評分、Kaggle Competition Score | 官方評分指競賽的評分規則。Kaggle Score 指伺服器對某次提交的記分，應標註 Public 或 Private 與回執狀態。兩者與 YOLO Validation mAP 分欄記錄。 |
 
-**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
+**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
 
 ## 各實驗索引
 
@@ -49,11 +49,14 @@
 | 限制 | Run 產物已核對。Dataset Cache Sidecar 與 Stage 2 來源已於原始訓練流程完成來源驗證，但尚未由目前工作區獨立核對原始檔案。E0 的 Albumentations 版本未確認。 |
 | 下一步 | E2 用同切分、同評估條件與 30 epochs 比較 YOLOv8s，重點追蹤 mAP50–95 與異常無陰影組 FP/image。原件位置為私有 Drive 的 `RSNA_Project/E1/runs/e1_yolov8n_30ep_v1/`。 [E1 實驗紀錄](../experiments/E1.md) |
 
-### E2～E6：Planned
+### E2｜模型容量
+
+以相同切分、30 epochs、主要訓練設定和評估規則比較 YOLOv8n 與 YOLOv8s。正式產物已驗證，研究部分結案。簡報先用四指標比較，再用分組 FP/image 同時說明少誤判與多漏檢的取捨。可以說「這次 mAP 小幅提高，但 Recall 下降，成本也上升，因此保留 E1 作為後續的低成本基準。」最佳 Epoch、實際環境、效率、完整圖說與限制見正式摘要。 [實驗設計](../experiments/E2.md) · [正式結果與圖表](../results/E2/E2_analysis_summary.md) · [E3～E6 決策](E3-E6-research-decision-review.md)
+
+### E3～E6｜Planned
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E2 · YOLOv8s | 測試模型容量的影響。 | YOLOv8s、30 epochs，以 E1 為基準；沿用固定切分、前處理與評估條件。 | 比較四項指標、FP／FN 與同口徑耗時。 [實驗紀錄](../experiments/E2.md) · [設定](../configs/E2.json) |
 | E3 · Threshold／NMS／Post-processing | 找出信心取捨及後處理影響。 | 固定所用模型、切分及配對規則；比較門檻和 NMS。 | 比較掃描曲線、FP/image 與 Recall；交代候選框地板及 NMS 是否固定。 [實驗紀錄](../experiments/E3.md) · [設定](../configs/E3.json) |
 | E4 · Hard Negative Mining | 觀察難負例能否減少誤判。 | 依訓練資料定義難負例，固定驗證集及評估設定。 | 比較異常但無陰影組的 FP/image，並檢查漏框變化。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
 | E5 · ResNet18＋YOLOv8 | 評估分類訊號能否改善偵測。 | 比較固定偵測器融合前後結果，沿用固定驗證切分。 | 分開呈現分類 AUC 與融合後的偵測指標；已有分類摘要不能當融合成果。 [實驗紀錄](../experiments/E5.md) · [設定](../configs/E5.json) · [分類摘要](../results/resnet18/README.md) |

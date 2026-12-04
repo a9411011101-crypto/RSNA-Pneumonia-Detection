@@ -191,6 +191,67 @@ class E1ReportTests(unittest.TestCase):
             run_analysis(self.run, self.split, {"val": set(self.ids)}, self.settings, self.baseline)
         self.assertFalse((self.run / "result_manifest.json").exists())
 
+    def test_e2_checks_verified_e1_controls_and_cache_marker(self):
+        import hashlib
+        from src import e2
+
+        e0 = e2.read_json(REPO / "configs/E0.json")["rerun"]
+        e1 = e2.read_json(REPO / "configs/E1.json")
+        params = {**e0["training"], **e1["training_overrides"], "pretrained": True}
+        project = self.run.parent
+        baseline = e2.baseline_data(params, e0, project)
+        self.assertAlmostEqual(baseline["metrics"]["mAP50_95"], .155125, places=6)
+        self.assertEqual(len(baseline["history"]), 30)
+        with self.assertRaisesRegex(ValueError, "training settings"):
+            e2.baseline_data({**params, "batch": 16}, e0, project)
+        path = project / "E1/runs" / RUN_ID / "run_config.json"
+        path.parent.mkdir(parents=True)
+        provenance = {"zip_sha256": "a" * 64}
+        marker = (json.dumps(provenance, indent=2) + "\n").encode()
+        write_json(path, {"dataset_provenance": {"cache_manifest.json": hashlib.sha256(marker).hexdigest()}})
+        baseline["receipts"] = {"run_config.json": sha256(path)}
+        e2.check_e1_cache(project, baseline, provenance)
+        with self.assertRaisesRegex(ValueError, "cache marker"):
+            e2.check_e1_cache(project, baseline, {"zip_sha256": "b" * 64})
+
+    @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "Install Matplotlib for CPU plot tests")
+    def test_e2_offline_26_plots_capacity_and_background_comparison(self):
+        from src import e2
+        from src.analysis import read_csv, report_files
+        from src.e1 import execute_verify
+
+        e0 = e2.read_json(REPO / "configs/E0.json")["rerun"]
+        e1_config = e2.read_json(REPO / "configs/E1.json")
+        params = {**e0["training"], **e1_config["training_overrides"], "pretrained": True}
+        baseline = e2.baseline_data(params, e0, self.run.parent)
+        self.settings = {**baseline["evaluation"], "experiment": "E2"}
+        self.completed_fixture()
+        config = self.run / "run_config.json"
+        write_json(config, {"environment": {"gpu": "mock"}})
+        complete = self.run / "training_complete.json"
+        state = e2.read_json(complete)
+        state["files"]["run_config.json"] = sha256(config)
+        write_json(complete, state)
+        native = self.root / "validation_manifest.json"
+        write_json(native, {**e2.read_json(native), "capacity": {"parameters": 123, "gflops": None,
+                    "checkpoint_bytes": 4, "inference_ms_per_image": 2.0}})
+        args = self.run, self.split, {"val": set(self.ids)}, self.settings, baseline
+        with patch("src.e1.validate", side_effect=AssertionError("unexpected native validation")), \
+             patch("src.e1.predictor", side_effect=AssertionError("unexpected prediction")):
+            run_analysis(*args, extra=("src/e2.py",))
+        plots, _ = report_files(self.settings)
+        self.assertEqual(len(plots), 26)
+        self.assertEqual({path.stem for path in (self.root / "plots").glob("*.png")}, set(plots))
+        comparison = {row["metric"]: row for row in read_csv(self.root / "comparison.csv")}
+        row = comparison["background_fp_per_image"]
+        self.assertAlmostEqual(float(row["E1"]), 926 / 4134)
+        self.assertEqual(float(row["E2"]), .5)
+        self.assertEqual(comparison["best_checkpoint_epoch"]["E1"], "30")
+        execute_verify(self.run, 30, self.settings)
+        (self.root / "capacity_comparison.csv").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "result manifest"):
+            execute_verify(self.run, 30, self.settings)
+
     @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "Install Matplotlib for CPU plot tests")
     def test_smoke_reports_are_marked_and_complete(self):
         self.settings["smoke"] = True
