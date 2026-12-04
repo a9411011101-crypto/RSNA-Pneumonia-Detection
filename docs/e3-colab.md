@@ -1,6 +1,6 @@
 # E3 Colab 與計算準備
 
-本階段只執行 Preflight 和人工資料單元測試。正式試驗條件及輸出見 [E3 實驗設計](../experiments/E3.md)。
+Phase 1 已使用正式輸入完成。正式試驗條件及輸出見 [E3 實驗設計](../experiments/E3.md)。
 
 ## 只讀驗證
 
@@ -16,7 +16,13 @@ drive.mount("/content/drive")
 !python -m unittest discover -s tests -p test_e3.py -v
 ```
 
-Preflight 讀取和核對正式回執、資料分組及 GT，確認權重是否在 intake 且雜湊吻合。CPU 掃描使用既有候選，無須權重、圖片或 CUDA。正式門檻掃描 CLI 尚待接線，以上指令只做準備檢查。
+Preflight 讀取和核對正式回執、資料分組及 GT，確認權重是否在 intake 且雜湊吻合。CPU 掃描使用既有候選，無須權重、圖片或 CUDA。以上指令只做準備檢查。下列命令用 CPU 重現正式 Phase 1，直接備份到私有 Drive 的新目錄。既有路徑會被拒絕。
+
+```bash
+!python -m src.e3 phase1 --inbox "/content/drive/MyDrive/RSNA_Project/E3/intake" --output "/content/drive/MyDrive/RSNA_Project/E3/runs/phase1_repeat_v1"
+```
+
+公開產物限 calibration_sweep.csv、selection.json、results.json、recall_vs_background_fp.png 及 manifest.json。private_split.json、private_receipt.json 與日誌留在私有輸出目錄。
 
 ## 如核准 NMS 實驗
 

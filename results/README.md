@@ -3,6 +3,7 @@
 - [E0 YOLO 與 Kaggle](E0/README.md)
 - [E1 YOLOv8n 訓練長度比較](E1/E1_analysis_summary.md)
 - [E2 YOLOv8s 模型容量比較](E2/E2_analysis_summary.md)
+- [E3 Phase 1｜Recall 約束下的 Confidence Sweep](E3/README.md)
 - [ResNet18 分類](resnet18/README.md)
 
 每個實驗目錄保存可公開的彙總指標、圖表與來源說明。含識別碼的逐筆預測、原始影像與權重保存在 Drive。

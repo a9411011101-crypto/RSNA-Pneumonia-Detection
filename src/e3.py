@@ -7,12 +7,18 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-from .analysis import GROUPS, read_json
-from .dataset import sha256
+from .analysis import GROUPS, publish_receipt, read_json, save_rows, verified_receipt
+from .dataset import atomic_output, sha256, write_json
+from .progress import event, run_log, stage
 from .run import box_assignments
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = {"E1": "e1_yolov8n_30ep_v1", "E2": "e2_yolov8s_30ep_v1"}
+GRID = (.001, *(i / 100 for i in range(1, 51)))
+BASELINE = .10
+NMS = .70
+TOLERANCE = .010
+PUBLIC_FILES = ("calibration_sweep.csv", "selection.json", "results.json", "recall_vs_background_fp.png")
 
 
 def digest(data):
@@ -95,6 +101,7 @@ def operation(rows, confidence, *, floor, nms_iou):
     if not gt or not background:
         raise ValueError("Both positive and background images are required")
     return {"confidence": confidence, "nms_iou": nms_iou, "tp": tp, "fp": fp, "fn": gt-tp,
+            "images": positives+background, "background_images": background, "gt_boxes": gt,
             "recall": tp/gt, "precision": tp/(tp+fp) if tp+fp else 0,
             "f1": 2*tp/(tp+fp+gt), "background_fp_per_image": background_fp/background,
             "positive_images": positives, "positive_no_prediction": empty,
@@ -111,6 +118,7 @@ def select_operation(candidates, minimum_recall):
 
 def preflight(inbox):
     inputs = {}
+    sources = {}
     for experiment, run in RUNS.items():
         directory = inbox / experiment
         report = ROOT / "results" / experiment / "report-manifest.json"
@@ -123,6 +131,9 @@ def preflight(inbox):
         print(f"{run}: {len(rows)} rows, floor={settings['floor']}, "
               f"post-NMS IoU={settings['nms_iou']}, verified local weight={bool(weights)}")
         inputs[experiment] = (rows, settings)
+        sources[experiment] = {"run_id": run, "evaluation_manifest_sha256": sha256(receipt),
+                               "predictions_sha256": read_json(receipt)["files"]["evaluation/predictions.jsonl"]["sha256"],
+                               "best_sha256": best, "splits": settings["splits"]}
     first, second = inputs.values()
     if first[1] != {k: v for k, v in second[1].items() if k != "experiment"}:
         raise ValueError("Inconsistent E1/E2 diagnostic settings")
@@ -130,12 +141,116 @@ def preflight(inbox):
     if identity(first[0]) != identity(second[0]) or sum(len(r["gt"]) for r in first[0]) != 1898:
         raise ValueError("E1/E2 validation patient IDs, group or GT do not agree")
     calibration, evaluation = paired_partitions(first[0])
+    if (len(calibration), len(evaluation)) != (2668, 2669) or first[1]["nms_iou"] != NMS:
+        raise ValueError("Inputs do not match the approved Phase 1 protocol")
     print(f"Verified paired validation: 5337 images, 1898 GT; proposed split {len(calibration)}/{len(evaluation)}")
-    print("Preflight only: no threshold sweep, inference or output files")
+    return inputs, sources, calibration, evaluation
+
+
+def calibrate(rows):
+    sweeps = {name: [operation(items, threshold, floor=GRID[0], nms_iou=NMS) for threshold in GRID]
+              for name, items in rows.items()}
+    baseline = {name: next(row for row in sweep if row["confidence"] == BASELINE)
+                for name, sweep in sweeps.items()}
+    minimum = baseline["E1"]["recall"] - TOLERANCE
+    chosen = {name: select_operation(sweep, minimum) for name, sweep in sweeps.items()}
+    return sweeps, {"minimum_recall": minimum, "tolerance": TOLERANCE,
+                    "baseline": baseline, "selected": chosen}
+
+
+def evaluate(rows, selection):
+    minimum = selection["minimum_recall"]
+    results = {}
+    for name, items in rows.items():
+        selected = selection["selected"][name]
+        held = operation(items, selected["confidence"], floor=GRID[0], nms_iou=NMS) if selected else None
+        baseline = operation(items, BASELINE, floor=GRID[0], nms_iou=NMS)
+        results[name] = {"baseline": baseline, "baseline_meets_recall": baseline["recall"] >= minimum,
+                         "selected": held, "selected_meets_recall": held["recall"] >= minimum if held else None}
+    return results
+
+
+def comparison_plot(output, sweeps, selection, held):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6), sharex=True, sharey=True)
+    for ax, phase in zip(axes, ("Calibration", "Held-out evaluation"), strict=True):
+        ax.axvline(selection["minimum_recall"], linestyle="--", color=".45", label="Minimum recall")
+        for name, color in (("E1", "#d07738"), ("E2", "#24668a")):
+            if phase == "Calibration":
+                rows = sweeps[name]
+                ax.plot([r["recall"] for r in rows], [r["background_fp_per_image"] for r in rows],
+                        color=color, alpha=.6, label=f"{name} sweep")
+                reference, chosen = selection["baseline"][name], selection["selected"][name]
+            else:
+                reference, chosen = held[name]["baseline"], held[name]["selected"]
+            for point, marker, label in ((reference, "o", "baseline"), (chosen, "D", "selected")):
+                if point:
+                    ax.scatter(point["recall"], point["background_fp_per_image"], marker=marker,
+                               facecolors="none" if label == "baseline" else color, edgecolors=color, s=65,
+                               label=f"{name} {label} (conf > {point['confidence']:g})", zorder=3)
+        ax.set(title=phase, xlabel="Box recall", ylabel="Background FP boxes per image")
+        ax.legend(fontsize=8)
+        ax.grid(alpha=.2)
+    fig.suptitle("E3 Phase 1 | Recall vs background FP/image")
+    fig.text(.5, .02, "Fixed post-NMS candidates: NMS IoU 0.70 | Matching IoU ≥ 0.50 | One-to-one", ha="center")
+    fig.tight_layout(rect=(0, .045, 1, .94))
+    with atomic_output(output) as pending:
+        fig.savefig(pending, dpi=220, format="png")
+    plt.close(fig)
+
+
+def phase1(inbox, output):
+    # A new output directory preserves all prior runs, including partial runs.
+    output.mkdir(parents=True, exist_ok=False)
+    with run_log(output / "logs"):
+        with stage("Source verification"):
+            inputs, sources, calibration, held_ids = preflight(inbox)
+        partitions = {"calibration": sorted(calibration), "held_out": sorted(held_ids)}
+        write_json(output / "private_split.json", partitions)
+        metadata = {"protocol": "e3_confidence_phase1_v1", "sources": sources,
+                    "split_counts": {key: len(ids) for key, ids in partitions.items()},
+                    "private_split_sha256": sha256(output / "private_split.json"),
+                    "implementation_sha256": {name: sha256(ROOT/name)
+                                              for name in ("src/e3.py", "src/run.py", "src/analysis.py", "src/dataset.py")},
+                    "grid": list(GRID), "baseline_confidence": BASELINE,
+                    "nms_iou": NMS, "match_iou": .50, "recall_tolerance": TOLERANCE}
+        with stage("Calibration"):
+            calibration_rows = {name: [r for r in rows if r["patientId"] in calibration]
+                                for name, (rows, _) in inputs.items()}
+            sweeps, selection = calibrate(calibration_rows)
+            records = [{"model": name, **row, "meets_recall": row["recall"] >= selection["minimum_recall"]}
+                       for name, rows in sweeps.items() for row in rows]
+            save_rows(output / "calibration_sweep.csv", list(records[0]), records)
+            write_json(output / "selection.json", selection)
+            event("Calibration selection frozen to selection.json")
+        with stage("Held-out evaluation", "baseline and frozen operations only"):
+            held_rows = {name: [r for r in rows if r["patientId"] in held_ids]
+                         for name, (rows, _) in inputs.items()}
+            frozen = read_json(output / "selection.json")
+            held = evaluate(held_rows, frozen)
+            write_json(output / "results.json", {"calibration": frozen, "held_out": held})
+            comparison_plot(output / PUBLIC_FILES[-1], sweeps, frozen, held)
+        with stage("Manifest verification"):
+            publish_receipt(output, "manifest.json", [output / name for name in PUBLIC_FILES], metadata)
+            if not verified_receipt(output, "manifest.json", metadata, PUBLIC_FILES):
+                raise ValueError("Public results failed manifest verification")
+            write_json(output / "private_receipt.json",
+                       {"manifest_sha256": sha256(output / "manifest.json"),
+                        "private_split_sha256": metadata["private_split_sha256"]})
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["preflight"])
+    parser.add_argument("mode", choices=["preflight", "phase1"])
     parser.add_argument("--inbox", type=Path, default=ROOT / "_inbox")
-    preflight(parser.parse_args().inbox)
+    parser.add_argument("--output", type=Path, help="New private output directory for Phase 1")
+    args = parser.parse_args()
+    if args.mode == "preflight":
+        preflight(args.inbox)
+    elif not args.output:
+        parser.error("phase1 requires --output")
+    else:
+        phase1(args.inbox, args.output)

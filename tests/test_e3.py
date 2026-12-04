@@ -1,7 +1,10 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from src.analysis import GROUPS
-from src.e3 import operation, paired_partitions, select_operation
+from src.analysis import GROUPS, read_json, verified_receipt
+from src.e3 import PUBLIC_FILES, operation, paired_partitions, phase1, select_operation
 
 
 class E3PreparationTests(unittest.TestCase):
@@ -45,3 +48,33 @@ class E3PreparationTests(unittest.TestCase):
         self.assertIsNone(select_operation([low], .5))
         with self.assertRaises(ValueError):
             select_operation([valid], 0)
+
+    def test_phase1_freezes_calibration_before_held_out_and_verifies_outputs(self):
+        held = [{**row, "patientId": "held-" + row["patientId"], "predictions": []}
+                for row in self.rows]
+        workspace = {name: (self.rows + held, {}) for name in ("E1", "E2")}
+        calibration_ids = {r["patientId"] for r in self.rows}
+        held_ids = {r["patientId"] for r in held}
+
+        def plot(output, sweeps, frozen, held_results):
+            self.assertTrue((output.parent / "selection.json").is_file())
+            self.assertEqual(frozen["minimum_recall"], .49)
+            self.assertEqual(len(sweeps["E1"]), 51)
+            self.assertFalse(held_results["E1"]["selected_meets_recall"])
+            output.write_bytes(b"mock plot")
+
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "run"
+            with (
+                patch("src.e3.preflight", return_value=(workspace, {}, calibration_ids, held_ids)),
+                patch("src.e3.comparison_plot", side_effect=plot),
+            ):
+                phase1(Path(temp), out)
+                with self.assertRaises(FileExistsError):
+                    phase1(Path(temp), out)
+            frozen = read_json(out / "selection.json")
+            held_results = read_json(out / "results.json")["held_out"]
+            self.assertEqual(held_results["E1"]["selected"]["confidence"], frozen["selected"]["E1"]["confidence"])
+            self.assertEqual(held_results["E1"]["selected"]["positive_no_prediction"], 2)
+            self.assertTrue(verified_receipt(out, "manifest.json", required=PUBLIC_FILES))
+            self.assertNotIn("private_split.json", read_json(out / "manifest.json")["files"])
