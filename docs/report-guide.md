@@ -65,7 +65,7 @@
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E4 · Hard Negative Mining | 檢驗難負例相對隨機負例的效果。 | 訓練分割內採樣，共用 E1 起點與追加訓練預算。Phase 0 已凍結評估。 | 主要比較固定 0.10／0.70 的本機 RSNA 式 AP，另報背景 FP/image 與 Recall 下限。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
+| E4 · Hard Negative Mining | 檢驗難負例相對隨機負例的效果。 | 訓練分割內採樣，共用 E1 起點與追加訓練預算。Phase 1 已通過 CPU 抽樣驗證，GPU 待核准。 | 主要比較固定 0.10／0.70 的本機 RSNA 式 AP，另報背景 FP/image 與 Recall 下限。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
 | E5 · ResNet18＋YOLOv8 | 評估分類訊號能否改善偵測。 | 比較固定偵測器融合前後結果，沿用固定驗證切分。 | 分開呈現分類 AUC 與融合後的偵測指標；已有分類摘要不能當融合成果。 [實驗紀錄](../experiments/E5.md) · [設定](../configs/E5.json) · [分類摘要](../results/resnet18/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認各策略對最終結果的貢獻。 | 整合有證據支持的策略，每次移除一項，維持切分及評估條件。 | 比較整合版與各 ablation 的指標、錯誤、成本。 [實驗紀錄](../experiments/E6.md) · [設定](../configs/E6.json) |
 
