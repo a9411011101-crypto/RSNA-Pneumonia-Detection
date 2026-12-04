@@ -1,0 +1,223 @@
+{
+  "selection": {
+    "minimum_recall": 0.5009717868338558,
+    "selected": {
+      "E1": {
+        "model": "E1",
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 489,
+        "fp": 1065,
+        "fn": 468,
+        "images": 2668,
+        "background_images": 2067,
+        "gt_boxes": 957,
+        "recall": 0.5109717868338558,
+        "precision": 0.31467181467181465,
+        "f1": 0.38948626045400236,
+        "background_fp_per_image": 0.22254475084663763,
+        "positive_images": 601,
+        "positive_no_prediction": 193,
+        "positive_unmatched": 61,
+        "positive_partial_match": 99,
+        "meets_recall": true
+      },
+      "E2": {
+        "model": "E2",
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 483,
+        "fp": 958,
+        "fn": 474,
+        "images": 2668,
+        "background_images": 2067,
+        "gt_boxes": 957,
+        "recall": 0.5047021943573667,
+        "precision": 0.33518390006939625,
+        "f1": 0.40283569641367806,
+        "background_fp_per_image": 0.19641993226898888,
+        "positive_images": 601,
+        "positive_no_prediction": 209,
+        "positive_unmatched": 52,
+        "positive_partial_match": 91,
+        "meets_recall": true
+      }
+    }
+  },
+  "held_out": {
+    "E1": {
+      "baseline": {
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 507,
+        "fp": 1060,
+        "fn": 434,
+        "images": 2669,
+        "background_images": 2067,
+        "gt_boxes": 941,
+        "recall": 0.538788522848034,
+        "precision": 0.32354818123803447,
+        "f1": 0.4043062200956938,
+        "background_fp_per_image": 0.2254475084663764,
+        "positive_images": 602,
+        "positive_no_prediction": 162,
+        "positive_unmatched": 82,
+        "positive_partial_match": 97
+      },
+      "baseline_meets_recall": true,
+      "selected": {
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 507,
+        "fp": 1060,
+        "fn": 434,
+        "images": 2669,
+        "background_images": 2067,
+        "gt_boxes": 941,
+        "recall": 0.538788522848034,
+        "precision": 0.32354818123803447,
+        "f1": 0.4043062200956938,
+        "background_fp_per_image": 0.2254475084663764,
+        "positive_images": 602,
+        "positive_no_prediction": 162,
+        "positive_unmatched": 82,
+        "positive_partial_match": 97
+      },
+      "selected_meets_recall": true,
+      "improves_background_fp_within_constraint": false
+    },
+    "E2": {
+      "baseline": {
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 485,
+        "fp": 991,
+        "fn": 456,
+        "images": 2669,
+        "background_images": 2067,
+        "gt_boxes": 941,
+        "recall": 0.5154091392136025,
+        "precision": 0.32859078590785906,
+        "f1": 0.40132395531650805,
+        "background_fp_per_image": 0.2104499274310595,
+        "positive_images": 602,
+        "positive_no_prediction": 185,
+        "positive_unmatched": 75,
+        "positive_partial_match": 94
+      },
+      "baseline_meets_recall": true,
+      "selected": {
+        "confidence": 0.1,
+        "nms_iou": 0.7,
+        "tp": 485,
+        "fp": 991,
+        "fn": 456,
+        "images": 2669,
+        "background_images": 2067,
+        "gt_boxes": 941,
+        "recall": 0.5154091392136025,
+        "precision": 0.32859078590785906,
+        "f1": 0.40132395531650805,
+        "background_fp_per_image": 0.2104499274310595,
+        "positive_images": 602,
+        "positive_no_prediction": 185,
+        "positive_unmatched": 75,
+        "positive_partial_match": 94
+      },
+      "selected_meets_recall": true,
+      "improves_background_fp_within_constraint": false
+    }
+  },
+  "inference_timing": [
+    {
+      "phase": "calibration",
+      "model": "E1",
+      "nms_iou": 0.5,
+      "images": 2668,
+      "seconds_this_invocation": 41.49474059799991,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E1",
+      "nms_iou": 0.6,
+      "images": 2668,
+      "seconds_this_invocation": 41.819628017000014,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E1",
+      "nms_iou": 0.7,
+      "images": 2668,
+      "seconds_this_invocation": 42.86816586000009,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E1",
+      "nms_iou": 0.8,
+      "images": 2668,
+      "seconds_this_invocation": 43.81820965299994,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E2",
+      "nms_iou": 0.5,
+      "images": 2668,
+      "seconds_this_invocation": 47.54008906900003,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E2",
+      "nms_iou": 0.6,
+      "images": 2668,
+      "seconds_this_invocation": 47.29709006999997,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E2",
+      "nms_iou": 0.7,
+      "images": 2668,
+      "seconds_this_invocation": 48.592407058999925,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "calibration",
+      "model": "E2",
+      "nms_iou": 0.8,
+      "images": 2668,
+      "seconds_this_invocation": 50.29057516800003,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "held_out",
+      "model": "E1",
+      "nms_iou": 0.7,
+      "images": 2669,
+      "seconds_this_invocation": 42.617519055,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    },
+    {
+      "phase": "held_out",
+      "model": "E2",
+      "nms_iou": 0.7,
+      "images": 2669,
+      "seconds_this_invocation": 49.910631405000004,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    }
+  ]
+}

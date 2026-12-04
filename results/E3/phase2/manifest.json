@@ -1,0 +1,76 @@
+{
+  "settings": {
+    "protocol": "e3_nms_phase2_v1",
+    "nms_grid": [
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "confidence": 0.1,
+    "floor": 0.001,
+    "matching_iou": 0.5,
+    "max_det": 300,
+    "image_size": 512,
+    "batch": 16,
+    "minimum_recall": 0.5009717868338558,
+    "models": {
+      "E1": {
+        "run_id": "e1_yolov8n_30ep_v1",
+        "best_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+        "run_config_sha256": "0542e3dcda0cb17c8bd2f03eef86f19e25b7d1e01170de87aca5faf84bcbae48"
+      },
+      "E2": {
+        "run_id": "e2_yolov8s_30ep_v1",
+        "best_sha256": "28addde7606d518c9318975c2364e2deb4ebede8cdc7cfc57f4060a5e919aa6b",
+        "run_config_sha256": "1d2ad70d00b3343c2152a418be7b06a6199e1f4a484a778ee14bbb9e0dda768b"
+      }
+    },
+    "cache": {
+      "split_manifest_sha256": "eb7ad3bd98ed935c32d6860ba7e5c9aae936ca99165e6976a8e4706e2fa05934",
+      "train_split_sha256": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+      "val_split_sha256": "4819a8794365550553750ca9c93c8e0a575adce581f90426ef16705bba44afb2",
+      "zip_filename": "stage2_yolo512_seed42_v1.zip",
+      "zip_size_bytes": 2554522181,
+      "zip_sha256": "3e2009f57dbf7683e157cd94267e8fcdccaca9ef4265b367bbd7fde1f4b1b6b8",
+      "image_size": 512
+    },
+    "sidecar_sha256": "169f6bda4ec3b4458c313dcf473c388f24f1a870642bfe0f0fb5b5d66266267d",
+    "stage2_sources": {
+      "stage_2_train_labels.csv": "bb40b7e956e9922a6b275ed4a158197568cf9ab618017d53db6159b1b624bb65",
+      "stage_2_detailed_class_info.csv": "c004c12dea2042cc23e3b848f65e8cb2e725799afaa90f13ee81f854bcc9614d"
+    },
+    "phase1_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "reuse_historical_070": false,
+    "implementation": "ca961cf6ad37717a0baba2fafc040460810f345892d86c0189db842b478dfbfd",
+    "runtime": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "cuda": "13.0",
+      "gpu": "Tesla T4"
+    }
+  },
+  "files": {
+    "calibration_nms.csv": {
+      "sha256": "16098c73727487d3a190e6c862ece6a1f1720e362f0d3fd2650b6f3fb5dd2dfe",
+      "bytes": 1293,
+      "generated_at": "2026-12-04T19:49:44+00:00"
+    },
+    "selection.json": {
+      "sha256": "b9f5ab1061c889ba3e540510987754371a60519dba12ce72ad7239201aed9fc3",
+      "bytes": 1146,
+      "generated_at": "2026-12-04T19:49:44+00:00"
+    },
+    "results.json": {
+      "sha256": "529257c1e0bcd1843b0f1aa63f8e9b6ed2578ba0e3cae6a1c4473f5eb53da4ac",
+      "bytes": 6131,
+      "generated_at": "2026-12-04T19:51:16+00:00"
+    },
+    "recall_vs_background_fp.png": {
+      "sha256": "1de04ede3cbaedf7856362ac2392c8f43d591d23e0bcda3e54e22230cfb4bb36",
+      "bytes": 146076,
+      "generated_at": "2026-12-04T19:51:17+00:00"
+    }
+  }
+}

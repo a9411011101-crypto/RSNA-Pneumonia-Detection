@@ -31,3 +31,11 @@
 
 - 核對 E2 正式 Run 48 項產物、兩份 checkpoint、26 張圖與 334 批預測。以匹配的原始程式摘要執行本機 Verify，並重算診斷統計。
 - 匯入已驗證的公開比較與七張彙總圖。研究部分結案，待補原始資料來源與 E1 同圖及同口徑成本證據。 [E2 摘要](../results/E2/E2_analysis_summary.md) · [後續研究決策](E3-E6-research-decision-review.md)
+
+## 2026-12-05｜E3 Phase 1
+
+- 以核對過的 E1／E2 預測完成 CPU 信心門檻掃描。兩模型皆選回 0.10 且在內部保留集達標；NMS 未執行。 [E3 正式結果](../results/E3/README.md)
+
+## 2026-12-05｜E3 Phase 2 結案
+
+- 從正式封存 ZIP 獨立 Verify 並重算 NMS 校準及保留點。兩模型均選回 0.70 且通過 Recall 下限。 [正式結果與主圖](../results/E3/README.md)
