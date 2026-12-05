@@ -1,6 +1,45 @@
 # E4 Colab｜Phase 1 與後續執行準備
 
-本階段驗證程式與 CPU 資料載入。正式 GPU Mining、模型推論與訓練仍待核准。 [實驗紀錄](../experiments/E4.md) · [固定預算與評估設定](../configs/E4.json)
+Phase 2 的有限 GPU Smoke 已獲核准，尚待具私有 Drive 存取的 Colab 實測。正式 Mining 與 Fine-tuning 仍待另外核准。 [實驗紀錄](../experiments/E4.md) · [固定預算與評估設定](../configs/E4.json)
+
+## Colab 逐格執行
+
+選 GPU runtime，用既有 GitHub 授權取得分支。若已 clone，先在該 checkout 切到此分支並更新。
+
+```python
+!git clone -b experiment/E4-hard-negative-mining --single-branch https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection.git /content/RSNA-E4
+%cd /content/RSNA-E4
+%pip install -r requirements.txt
+```
+
+若安裝提示重啟 runtime，重啟後執行設定格。
+
+```python
+%cd /content/RSNA-E4
+from google.colab import drive
+import os
+drive.mount("/content/drive")
+os.environ["RSNA_PROJECT"] = "/content/drive/MyDrive/RSNA_Project"
+os.environ["E4_SMOKE_ID"] = "smoke-e4-v1"
+```
+
+```python
+!python -u -m src.e4_smoke preflight --project "$RSNA_PROJECT" --run-id "$E4_SMOKE_ID"
+```
+
+Preflight 核對兩份 E1 原件、固定切分與 Stage 2 CSV、三類正式配額、CUDA NMS、快取來源和 SSD 檔案。首次會將已驗證快取複製與解壓到本機 SSD；不啟動模型推論或訓練。
+
+```python
+!python -u -m src.e4_smoke smoke --project "$RSNA_PROJECT" --run-id "$E4_SMOKE_ID"
+```
+
+只推論 **64 張固定訓練負例**，每個陰性細類各 32 張。每臂用 batch 32，16 正例、8 異常無陰影、8 正常，執行 2 次連續更新與 1 次 checkpoint 重播。以真實 DetectionTrainer loader、YOLO loss 及 AdamW 跑有限迴圈。重播以新建模型、optimizer、scheduler、loader 載入首輪回執，恢復 Python／NumPy／Torch CPU／CUDA RNG，檢查第二次更新的 loss、模型、optimizer、scheduler 與 RNG 是否完全相同。Albumentations 個別 RNG 由 epoch 重新播種。這是同一程序內的 checkpoint 驗證，完整 Trainer 程序中斷恢復及正式訓練效能仍待後續驗收。若失敗，保留私有目錄和日誌；下次使用新的 Smoke ID。
+
+```python
+!python -u -m src.e4_smoke verify --project "$RSNA_PROJECT" --run-id "$E4_SMOKE_ID"
+```
+
+預測、計畫、checkpoint、日誌和彙總留在私有 `E4/smoke/<id>/`。Verify 可在 CPU 核對雜湊及兩臂證據。回傳彙總時提供 `summary.json`，內有 GPU、實際類別數、FP 影像／框數、計時、峰值 allocated VRAM、checkpoint 大小與重播狀態。正式時間估計宜另外用穩態 batch 計時；這次 Smoke 含初始化、備份及重播，樣本也非隨機，不能用來估計正式 mining 命中率。
 
 ## CPU 驗證
 

@@ -1,4 +1,5 @@
 """E4 private mining and matched sampling primitives. No training entry point."""
+import hashlib
 import json
 import math
 import random
@@ -99,6 +100,8 @@ def save_sampling_plan(mining, output, pool, budget):
     files = ["hardness.json", "predictions.jsonl", "predictions_manifest.json"]
     if not verified_receipt(mining, "mining_manifest.json", required=files):
         raise ValueError("Invalid private mining receipt")
+    if read_json(mining / "mining_manifest.json")["settings"].get("scope") == "smoke-only":
+        raise ValueError("Smoke ranking cannot become a formal sampling plan")
     ranked = ranking(pool, [json.loads(line) for line in
                             (mining / "predictions.jsonl").read_text(encoding="utf8").splitlines()])
     if ranked != read_json(mining / "hardness.json"):
@@ -159,7 +162,6 @@ def mine(project, work, output, *, confirmed=False):
     import torchvision
     import ultralytics
     from torchvision.ops import nms
-    from ultralytics import YOLO
 
     if (not torch.cuda.is_available() or ultralytics.__version__ != "8.3.40"
             or not work.resolve().is_relative_to(Path("/content"))
@@ -170,6 +172,12 @@ def mine(project, work, output, *, confirmed=False):
         raise ValueError("CUDA NMS preflight failed")
     from .e1 import verify_evaluation_runtime
     verify_evaluation_runtime()
+    pool, weight, archive, sidecar, split, provenance = verified_inputs(project)
+    yaml = stage_cache(archive, sidecar, split, work / "dataset")
+    mine_pool(pool, weight, yaml, output, provenance)
+
+
+def verified_inputs(project):
     _, split = layout(project)
     raw = project / "stage_2"
     groups, source = verified_split(split, read_json(REPO / "configs/E0.json")["rerun"], raw)
@@ -180,9 +188,20 @@ def mine(project, work, output, *, confirmed=False):
     archive, sidecar = cache_paths(project)
     _, cache, _ = inspect_cache(archive, sidecar, split)
     check_e1_cache(project, {"receipts": report["source_receipts_sha256"]}, cache)
-    yaml = stage_cache(archive, sidecar, split, work / "dataset")
-    settings = {"teacher_run": report["run_id"], "weight_sha256": sha256(weight), "sources": source,
-                "cache": cache, "inference": MINING, "torch": str(torch.__version__),
+    return pool, weight, archive, sidecar, split, {
+        "teacher_run": report["run_id"], "weight_sha256": sha256(weight), "sources": source,
+        "cache": cache, "sidecar_sha256": sha256(sidecar)}
+
+
+def mine_pool(pool, weight, yaml, output, provenance):
+    import torch
+    import torchvision
+    import ultralytics
+    from ultralytics import YOLO
+
+    settings = {**provenance, "pool_sha256": hashlib.sha256(
+                    json.dumps(pool, sort_keys=True).encode()).hexdigest(),
+                "inference": MINING, "torch": str(torch.__version__),
                 "torchvision": torchvision.__version__, "ultralytics": ultralytics.__version__,
                 "gpu": torch.cuda.get_device_name(0), "implementation_sha256": sha256(Path(__file__))}
     files = ["hardness.json", "predictions.jsonl", "predictions_manifest.json"]

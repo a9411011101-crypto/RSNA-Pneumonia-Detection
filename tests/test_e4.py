@@ -11,9 +11,34 @@ from src.dataset import write_json
 from src.e1 import REPO
 from src.e4 import (evaluate_predictions, mine, planned_updates, ranking, sampling_plan,
                     save_sampling_plan, trainer_type, training_pool)
+from src.e4_smoke import bounded_pool, compare_states, verify_smoke
 
 
 class E4Tests(unittest.TestCase):
+    def test_smoke_cap_and_quota_guard(self):
+        with self.assertRaisesRegex(ValueError, "quota unavailable"):
+            bounded_pool({"one": GROUPS[0]})
+        pool = {f"{i}-{j:05}": group for i, group in enumerate(GROUPS) for j in range(4200)}
+        bounded = bounded_pool(pool)
+        self.assertEqual(len(bounded), 96)
+        self.assertEqual(bounded, bounded_pool(dict(reversed(list(pool.items())))))
+
+    def test_smoke_verify_rejects_incomplete_but_hashed_receipt(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            write_json(path / "summary.json", {})
+            publish_receipt(path, "smoke_manifest.json", [path / "summary.json"], {})
+            with self.assertRaisesRegex(ValueError, "omits"):
+                verify_smoke(path)
+
+    def test_resume_comparison_checks_tensors_and_rng_values(self):
+        import numpy as np
+        import torch
+
+        state = {"optimizer": {0: [torch.tensor([2.])]}, "rng": ("numpy", np.array([4, 8]))}
+        self.assertTrue(compare_states(state, state))
+        self.assertFalse(compare_states(state, {**state, "rng": ("numpy", np.array([4, 9]))}))
+
     def setUp(self):
         self.pool = {f"{i}-{j}": group for i, group in enumerate(GROUPS) for j in range(4)}
         self.rows = [{"patientId": key, "group": group, "gt": [],
