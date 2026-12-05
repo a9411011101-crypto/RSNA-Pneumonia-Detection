@@ -1,5 +1,100 @@
 # E4 Colab｜Phase 1 與後續執行準備
 
+## Phase 5｜正式 Fine-tuning 與評估
+
+### 1. 下載、驗證版本與安裝
+
+在 GitHub 選 E4 分支，核對交付的 commit SHA，再開啟該 commit 的檔案樹並 **Download ZIP**。下載連結應固定到該完整 SHA。以下驗證 ZIP 內的 Git commit 註記，並解壓至新資料夾。將 ZIP 上傳為 `/content/e4-formal.zip`。
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+import os
+
+expected = "替換為交付的完整 Commit SHA"
+destination = Path("/content/RSNA-E4-formal")
+with ZipFile("/content/e4-formal.zip") as z:
+    assert len(expected) == 40 and all(c in "0123456789abcdef" for c in expected)
+    if z.comment:
+        assert z.comment.decode().strip() == expected, "ZIP commit 註記不符"
+    else:
+        assert any(n.split("/")[0].endswith("-" + expected) for n in z.namelist()), "請使用固定 commit 的 GitHub ZIP"
+    destination.mkdir(exist_ok=False)
+    z.extractall(destination)
+repo, = (p.parent for p in destination.glob("*/requirements.txt"))
+os.chdir(repo)
+%pip install -r requirements.txt
+```
+
+### 2. 確認 GPU 並掛載 Drive
+
+若安裝後需重啟，重啟後從此格接續。選擇 T4 runtime。評估另需私有 E1／E2 正式 Evaluation ZIP 和上層回執，依 `E3/intake/E1/`、`E3/intake/E2/` 放置；此路徑可按實際存放位置修改。
+
+```python
+from pathlib import Path
+from google.colab import drive
+import os
+import torch
+
+assert torch.cuda.is_available() and "T4" in torch.cuda.get_device_name(0)
+print(torch.cuda.get_device_name(0))
+repo, = (p.parent for p in Path("/content/RSNA-E4-formal").glob("*/requirements.txt"))
+os.chdir(repo)
+drive.mount("/content/drive")
+os.environ["RSNA_PROJECT"] = "/content/drive/MyDrive/RSNA_Project"
+os.environ["E4_EVAL_INBOX"] = os.environ["RSNA_PROJECT"] + "/E3/intake"
+```
+
+### 3. 只讀驗證 Mining 與訓練 Preflight
+
+核對正式權重、原始切分、Mining 全批次和兩臂配額，並列出掛載檔案系統回報的剩餘空間。Google Drive 帳戶額度須另外確認；建議至少 1 GB 可用空間，SSD 另須容納快取及解壓影像。
+
+```python
+!python -u -m src.e4 verify --project "$RSNA_PROJECT" --run-id hnm-e4-v1
+!python -u -m src.e4_train preflight --project "$RSNA_PROJECT" --run-id formal-e4-v1 --arm E4-R --formal --authorize-formal
+```
+
+### 4. 使用者核准後逐格執行兩臂
+
+每臂訓練和 Verify 分開執行。Verify 核對五份 epoch 回執、全部 1,280 個批次位置與 LR。中斷後，將該臂的 `train` 改為 `resume`，其餘參數相同。使用同一 ZIP、GPU 型號和套件；若無完整 epoch 回執，保留原 Run 並先審查。請避免同時寫入同一目錄。
+
+```python
+!python -u -m src.e4_train train --project "$RSNA_PROJECT" --run-id formal-e4-v1 --arm E4-R --formal --authorize-formal
+```
+
+```python
+!python -u -m src.e4_train verify --project "$RSNA_PROJECT" --run-id formal-e4-v1 --arm E4-R --formal --authorize-formal
+```
+
+```python
+!python -u -m src.e4_train train --project "$RSNA_PROJECT" --run-id formal-e4-v1 --arm E4-H --formal --authorize-formal
+```
+
+```python
+!python -u -m src.e4_train verify --project "$RSNA_PROJECT" --run-id formal-e4-v1 --arm E4-H --formal --authorize-formal
+```
+
+### 5. 固定 Validation 與安全匯出
+
+兩臂通過 Verify 後才執行。第 5 輪 checkpoint 用於 GPU 評估；訓練不讀 Validation batch。計算 native YOLO 指標和固定 RSNA 式 AP，對相同患者分層配對重抽樣，依各模型的有效分母重算差值。主要對比 E4-H−E4-R；其餘兩組對 E1 是次要對比。
+
+```python
+!python -u -m src.e4_eval --project "$RSNA_PROJECT" --inbox "$E4_EVAL_INBOX"
+```
+
+```python
+from pathlib import Path
+from google.colab import files
+from src.analysis import verified_receipt
+
+output = Path(os.environ["RSNA_PROJECT"]) / "E4/training/formal-e4-v1/evaluation"
+assert verified_receipt(output, "manifest.json", required=["summary.json"])
+files.download(str(output / "summary.json"))
+files.download(str(output / "manifest.json"))
+```
+
+安全摘要以 JSON 對照 AP、Recall、誤判、計時與顯存。逐圖結果和 checkpoint 留在 Drive。Bootstrap 只估計內部固定切分的抽樣變異，不涵蓋不同訓練 seed、標註或外部資料。有效性需同時查看主要 AP 差異、背景 FP 與 Recall 下限；過擬合與多樣性限制待真實結果。E1 訓練時間含既有驗證與備份，E4 摘要加總更新迴圈時間，成本口徑需分開。
+
 ## Phase 4A｜跨 Runtime 有限驗收
 
 此流程使用正式 Mining 的私有預測與排名，只讀驗證，無須重跑 Mining。下載 E4 分支 ZIP、上傳後解壓，按下方 Phase 3 的前兩格安裝並掛載 Drive。Runtime A、B 都使用**同一份 ZIP**、相同套件版本及同型 GPU。以下命令直接沿用該設定格的 `RSNA_PROJECT`。不要加正式訓練旗標，五輪仍待核准。

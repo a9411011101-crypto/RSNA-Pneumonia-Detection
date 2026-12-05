@@ -98,6 +98,7 @@ def advance(state, plan, budget, updates, stop):
     last = None
     actual_steps = []
     traces = []
+    started = perf_counter()
     with optimizer.register_step_post_hook(lambda *_: actual_steps.append(1)):
         while updates < stop:
             epoch, _ = position(updates, batches)
@@ -127,7 +128,8 @@ def advance(state, plan, budget, updates, stop):
                 if updates % batches == 0:
                     scheduler.step()
                 if updates == stop:
-                    return {**last, "batch_trace": traces}
+                    return {**last, "batch_trace": traces, "seconds": perf_counter()-started,
+                            "peak_allocated_bytes": torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None}
             if updates % batches:
                 raise ValueError("Trainer did not consume a complete epoch")
     raise ValueError("No updates requested")
@@ -139,6 +141,10 @@ def save(root, name, state, trace, protocol):
     root.mkdir(parents=True, exist_ok=True)
     checkpoint = root / f"{name}.pt"
     receipt = root / f"{name}.json"
+    if checkpoint.exists() and not receipt.exists():
+        from uuid import uuid4
+
+        checkpoint.rename(root / f"{name}.uncommitted-{uuid4().hex}.pt")
     if checkpoint.exists() or receipt.exists():
         raise FileExistsError(f"Preserve existing checkpoint: {name}")
     trainer, optimizer, scheduler, _ = state
@@ -214,9 +220,32 @@ def compare_resume(reference, replay):
             "reference_trace": reference["trace"], "resumed_trace": replay["trace"]}
 
 
+def verify_formal(root, protocol, plan):
+    traces = []
+    for epoch in range(5):
+        data = load(root, f"epoch-{epoch + 1}", protocol)
+        trace = data["trace"]
+        batches = trace["batch_trace"]
+        if (data["updates"] != 256 * (epoch + 1) or len(batches) != 256
+                or data["scheduler"]["last_epoch"] != epoch + 1):
+            raise ValueError("Incomplete formal epoch checkpoint")
+        for index, batch in enumerate(batches):
+            ids = plan[epoch][index * 32:(index + 1) * 32]
+            if ((batch["epoch"], batch["batch"], batch["global_step"]) !=
+                    (epoch, index, epoch * 256 + index + 1)
+                    or batch["patient_batch_sha256"] != patient_digest(ids)
+                    or not batch["lr"]
+                    or not all(math.isclose(v, .0002 * epoch_lr(protocol["budget"], epoch)) for v in batch["lr"])
+                    or not math.isfinite(batch["loss"])):
+                raise ValueError("Invalid formal batch trace")
+        traces.append(trace)
+    return {"updates": 1280, "training_seconds": sum(t["seconds"] for t in traces),
+            "peak_allocated_bytes": max(t["peak_allocated_bytes"] for t in traces)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("train", "resume", "verify"))
+    parser.add_argument("mode", choices=("preflight", "train", "resume", "verify"))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--arm", choices=ARMS, required=True)
@@ -239,10 +268,10 @@ def main():
         if protocol["formal"] != args.formal or protocol["arm"] != args.arm or protocol["run_id"] != args.run_id:
             raise ValueError("Training receipt belongs to a different run")
         if args.formal:
-            final = load(root, "epoch-5", protocol)
-            if final["updates"] != 1280:
-                raise ValueError("Formal budget is incomplete")
-            print(json.dumps(final["trace"], indent=2))
+            plans = read_json(root / "private_plan.json")
+            if patient_digest(plans) != protocol["plan_sha256"]:
+                raise ValueError("Private plan digest differs")
+            print(json.dumps(verify_formal(root, protocol, plans[args.arm]), indent=2))
         else:
             reference = load(root, "reference", protocol)
             replay = load(root, "replay", protocol)
@@ -283,6 +312,12 @@ def main():
                             "numpy": version("numpy"), "albumentations": version("albumentations"),
                             "ultralytics": version("ultralytics"), "torchvision": torchvision.__version__,
                             "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0)}}
+    if args.mode == "preflight":
+        import shutil
+        free = shutil.disk_usage(args.project).free
+        print(json.dumps({"planned_updates": 1280, "training_images": len(pool),
+                          "reported_free_bytes": free, "teacher_sha256": sha256(weight)}))
+        return
     if args.mode == "train":
         root.mkdir(parents=True, exist_ok=False)
         write_json(root / "protocol.json", protocol)
@@ -295,14 +330,17 @@ def main():
     state = session(weight, yaml, plan, pool, budget)
     updates = 0
     if args.mode == "resume":
-        boundary = next((f"epoch-{e}" for e in range(5 if args.formal else 1, 0, -1)
-                         if (root / f"epoch-{e}.json").exists()), None)
-        if boundary is None:
+        committed = [e for e in range(1, (5 if args.formal else 1) + 1)
+                     if (root / f"epoch-{e}.json").exists()]
+        if not committed:
             raise ValueError("No completed epoch checkpoint")
-        data = load(root, boundary, protocol)
+        if committed != list(range(1, committed[-1] + 1)):
+            raise ValueError("Committed epoch history has a gap")
+        for epoch in committed:
+            data = load(root, f"epoch-{epoch}", protocol)
+            if data["updates"] != epoch * 256:
+                raise ValueError("Checkpoint epoch differs from file name")
         updates = data["updates"]
-        if boundary != f"epoch-{updates // 256}":
-            raise ValueError("Checkpoint epoch differs from file name")
         restore_boundary(data, state)
     if args.formal or args.mode == "train":
         for end in range(updates + 256, (1280 if args.formal else 256) + 1, 256):

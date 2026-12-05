@@ -2,9 +2,23 @@ import unittest
 from types import SimpleNamespace
 
 from src.e4_train import advance, check_plan, compare_resume, epoch_lr
+from src.e4_eval import paired_intervals
 
 
 class E4TrainTests(unittest.TestCase):
+    def test_paired_ap_uses_each_arms_eligible_denominator(self):
+        box = [0, 0, 4, 4]
+        positive = {"patientId": "p", "group": "positive", "gt": [box],
+                    "predictions": [[.9, 0, *box]]}
+        negative = {"patientId": "n", "group": "negative", "gt": [],
+                    "predictions": [[.9, 0, *box]]}
+        baseline = [positive, negative]
+        clean = [positive, {**negative, "predictions": []}]
+        results = paired_intervals({"E1": baseline, "E4-R": baseline, "E4-H": clean}, draws=10)
+        self.assertEqual(results["E4-H_minus_E4-R"], {"delta": .5, "ci95": [.5, .5]})
+        with self.assertRaisesRegex(ValueError, "IDs"):
+            paired_intervals({"E1": baseline, "E4-R": baseline, "E4-H": clean[:1]}, draws=10)
+
     def test_real_optimizer_uses_full_epoch_then_next_batch(self):
         import torch
 
@@ -35,6 +49,17 @@ class E4TrainTests(unittest.TestCase):
         self.assertEqual(int(next(iter(optimizer.state.values()))["step"]), 257)
         with self.assertRaisesRegex(ValueError, "complete epoch"):
             advance(state, plan, budget, 257, 258)
+
+        # Run a separate uninterrupted five-epoch budget through the same loop.
+        trainer.model = lambda batch: (model(torch.ones(1, 1)).square().sum(), None)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=.0002)
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda epoch: epoch_lr(budget, epoch))
+        state = trainer, optimizer, scheduler, Loader()
+        for epoch in range(5):
+            result = advance(state, plan, budget, epoch * 256, (epoch + 1) * 256)
+            self.assertEqual(len(result["batch_trace"]), 256)
+            self.assertEqual(result["global_step"], (epoch + 1) * 256)
+        self.assertEqual(int(next(iter(optimizer.state.values()))["step"]), 1280)
 
     def test_resume_evidence_distinguishes_exact_tolerant_and_execution_only(self):
         import torch
