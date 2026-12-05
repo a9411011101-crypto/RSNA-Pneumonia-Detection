@@ -4,17 +4,32 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from src.analysis import GROUPS, publish_receipt, verified_receipt
 from src.dataset import write_json
 from src.e1 import REPO
 from src.e4 import (evaluate_predictions, mine, planned_updates, ranking, sampling_plan,
                     save_sampling_plan, trainer_type, training_pool)
-from src.e4_smoke import bounded_pool, compare_states, verify_smoke
+from src.e4_smoke import bounded_pool, compare_states, load_smoke_model, verify_smoke
 
 
 class E4Tests(unittest.TestCase):
+    def test_smoke_initialization_uses_e1_checkpoint_and_in_place_load(self):
+        weight = Path("E1/runs/e1_yolov8n_30ep_v1/weights/best.pt")
+        initial = SimpleNamespace(yaml={"nc": 1})
+        with (
+            patch("ultralytics.YOLO", return_value=SimpleNamespace(model=initial)) as load_weight,
+            patch("ultralytics.nn.tasks.DetectionModel") as build_model,
+        ):
+            model = build_model.return_value
+            model.load.return_value = None
+            model.cuda.return_value = model.float.return_value = model.train.return_value = model
+            self.assertIs(load_smoke_model(weight), model)
+        load_weight.assert_called_once_with(str(weight))
+        build_model.assert_called_once_with(initial.yaml, nc=1, verbose=False)
+        self.assertEqual(model.method_calls, [call.load(initial), call.cuda(), call.float(), call.train()])
+
     def test_smoke_cap_and_quota_guard(self):
         with self.assertRaisesRegex(ValueError, "quota unavailable"):
             bounded_pool({"one": GROUPS[0]})

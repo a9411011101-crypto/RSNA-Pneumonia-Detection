@@ -94,12 +94,21 @@ def compare_states(left, right):
     return left == right
 
 
+def load_smoke_model(weight):
+    from ultralytics import YOLO
+    from ultralytics.nn.tasks import DetectionModel
+
+    initial = YOLO(str(weight)).model
+    # Rebuild to clear checkpoint inference caches and freeze flags.
+    model = DetectionModel(initial.yaml, nc=1, verbose=False)
+    model.load(initial)
+    return model.cuda().float().train()
+
+
 def smoke_arm(folder, weight, yaml, plan, pool):
     import numpy as np
     import torch
-    from ultralytics import YOLO
     from ultralytics.cfg import get_cfg
-    from ultralytics.nn.tasks import DetectionModel
 
     report = read_json(REPO / "results/E1/report-manifest.json")
     train = report["training"]
@@ -119,9 +128,7 @@ def smoke_arm(folder, weight, yaml, plan, pool):
 
     def fresh():
         trainer = cls.__new__(cls)
-        initial = YOLO(str(weight)).model
-        # Rebuild the architecture to clear checkpoint inference caches and freeze flags.
-        model = DetectionModel(initial.yaml, nc=1, verbose=False).load(initial).cuda().float().train()
+        model = load_smoke_model(weight)
         trainer.model, trainer.args = model, args
         trainer.device = torch.device("cuda:0")
         trainer.data = {"names": {0: "opacity"}, "nc": 1, "channels": 3}
