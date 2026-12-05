@@ -1,5 +1,34 @@
 # E4 Colab｜Phase 1 與後續執行準備
 
+## Phase 4A｜跨 Runtime 有限驗收
+
+此流程使用正式 Mining 的私有預測與排名，只讀驗證，無須重跑 Mining。下載 E4 分支 ZIP、上傳後解壓，按下方 Phase 3 的前兩格安裝並掛載 Drive。Runtime A、B 都使用**同一份 ZIP**、相同套件版本及同型 GPU。以下命令直接沿用該設定格的 `RSNA_PROJECT`。不要加正式訓練旗標，五輪仍待核准。
+
+**Runtime A** 每臂執行完整第一輪 256 批，寫入 Drive checkpoint，再執行第二輪第一批作不中斷參考。以下任一指令出錯都應先查看日誌，保留既有成果。
+
+```python
+!python -u -m src.e4_train train --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-R
+!python -u -m src.e4_train train --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-H
+```
+
+**Runtime B** 在另一個 Colab runtime 重做 ZIP 解壓、安裝和掛載，使用相同 Run ID，從完整第一輪 checkpoint 恢復，只執行第 257 次更新。重新 staging SSD 快取會增加耗時。
+
+```python
+!python -u -m src.e4_train resume --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-R
+!python -u -m src.e4_train resume --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-H
+```
+
+**Verify** 可用 CPU，在私有 Drive 的 `E4/training/accept-e4-v1/` 比對各臂資料：
+
+```python
+!python -u -m src.e4_train verify --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-R
+!python -u -m src.e4_train verify --project "$RSNA_PROJECT" --run-id accept-e4-v1 --arm E4-H
+```
+
+接受證據應顯示相同下一批私有摘要、zero-based epoch 1／batch 0、global step 257、LR 0.0001604。模型及 AdamW 張量、RNG、scheduler 及 loss 完全一致時為 `exact-state`，指狀態值逐項一致，與封裝檔雜湊是否相同分開記錄。`within-tolerance` 要求位置、LR、RNG 和 scheduler 相同，浮點狀態與 loss 使用 rtol 1e-5、atol 1e-6。`execution-only` 代表至少一項未達要求，Verify 回傳失敗。程式先核對從 checkpoint 恢復的完整狀態，每輪再按 seed 和 epoch 重設全域與 Albumentations RNG。續跑粒度為完整 Epoch，未保存的部分輪次須從上一個完整邊界重做。若中斷在第一份回執完成前，請保留原目錄，以新 Run ID 重啟。
+
+兩臂合計 516 次更新（A 514、B 2）。依 Phase 2 少量 T4 更新粗估純訓練約 4.8 分鐘，另計兩個 runtime 的來源核驗、SSD staging、模型初始化與 Drive I/O。依既有約 36.47 MB checkpoint，有限驗收六份約 219 MB，建議至少 300 MB 私有 Drive 空間；正式每臂五份暫估兩臂約 365 MB，需留計畫、回執及額外版本空間。正式入口 `train`／`resume` 需同時提供 `--formal --authorize-formal` 和 `formal-` Run ID。正式跑完後用相同模式的 `verify` 核對第 5 輪。固定評估協定另行執行，訓練入口不讀 Validation batch。
+
 ## Phase 3｜正式 Hard Negative Mining
 
 在 GitHub 選 `experiment/E4-hard-negative-mining` 並 **Download ZIP**，上傳至 Colab 的 `/content/e4-phase3.zip`。選 Tesla T4 或其他相容 CUDA GPU。權重、切分、Stage 2 CSV 與快取沿用下列私有輸入清單。
