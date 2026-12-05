@@ -34,7 +34,15 @@ os.environ["E4_MINING_ID"] = "hnm-e4-v1"
 !python -u -m src.e4 preflight --project "$RSNA_PROJECT" --run-id "$E4_MINING_ID"
 ```
 
-核對原件、來源及快取索引，並確認原始訓練切分內含 7,081 張 Normal、9,457 張異常無陰影及足夠的各類正式配額。此格用 CPU，只檢視 ZIP 索引；正式 Mining 的 SSD staging 另行驗證快取。
+核對原件、來源及快取索引，並確認原始訓練切分內含 4,809 張陽性、9,457 張異常無陰影及 7,081 張 Normal。三類數量與配額均核對後才繼續。此格用 CPU，只檢視 ZIP 索引；正式 Mining 的 SSD staging 另行驗證快取。
+
+如需先獨立核對已回報的 v2 Smoke，在掛載 Drive 後執行下格。此命令只讀取並驗證原始回執；可保存 Colab 輸出作為獨立 Verify 紀錄。
+
+```python
+!python -u -m src.e4_smoke verify --project "$RSNA_PROJECT" --run-id smoke-e4-v2
+```
+
+v2 的 64 張 Mining 計時 2.8284 秒。按張數外推 16,538 張約 731 秒（12.2 分鐘），只作 Tesla T4 排程參考。正式計時另受快取 staging、批次回執 I/O、負例內容與續跑影響。Smoke 的 FP 命中數不作完整池或配額充足性的推估。
 
 ```python
 !python -u -m src.e4 mine --project "$RSNA_PROJECT" --run-id "$E4_MINING_ID"

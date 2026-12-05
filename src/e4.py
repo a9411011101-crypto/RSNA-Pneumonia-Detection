@@ -16,7 +16,7 @@ from .rsna_ap import IOU_THRESHOLDS, score
 from .progress import event, run_log, stage
 
 MINING = {"imgsz": 512, "conf": .10, "iou": .70, "max_det": 300}
-FORMAL_NEGATIVES = {GROUPS[1]: 9457, GROUPS[2]: 7081}
+FORMAL_TRAIN_COUNTS = dict(zip(GROUPS, (4809, 9457, 7081), strict=True))
 MINING_FILES = ["hardness.json", "predictions.jsonl", "predictions_manifest.json"]
 
 
@@ -172,8 +172,8 @@ def mining_root(project, run_id):
 def formal_inputs(project):
     inputs = verified_inputs(project)
     counts = Counter(inputs[0].values())
-    if any(counts[group] != count for group, count in FORMAL_NEGATIVES.items()):
-        raise ValueError("Negative counts differ from the authorized training pool")
+    if counts != FORMAL_TRAIN_COUNTS:
+        raise ValueError(f"Training class counts differ from the expected fixed split: {dict(counts)}")
     quota = read_json(REPO / "configs/E4.json")["training"]["quota"]
     if any(counts[group] < required for group, required in quota.items()):
         raise ValueError("Training pool cannot meet the fixed E4 quotas")
