@@ -4,18 +4,35 @@
   "baseline": "e1_yolov8n_30ep_v1",
   "dataset_version": "RSNA Stage 2",
   "split_version": "stage2_seed42_v1",
-  "seed": null,
-  "preprocessing": null,
+  "seed": 42,
+  "preprocessing": "E1 verified Stage 2 512px YOLO cache",
   "model": {
     "family": "YOLO",
     "variant": "YOLOv8n"
   },
   "training": {
     "image_size": 512,
-    "epochs": null,
-    "batch_size": null,
-    "optimizer": null,
-    "learning_rate": null
+    "epochs": 5,
+    "batch_size": 32,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0002,
+    "scheduler": "linear",
+    "lrf": 0.01,
+    "workers": 0,
+    "seed": 42,
+    "batch": 32,
+    "nbs": 32,
+    "warmup_epochs": 0,
+    "amp": false,
+    "close_mosaic": 0,
+    "mosaic": 0,
+    "patience": 0,
+    "planned_optimizer_updates": 1280,
+    "quota": {
+      "Lung Opacity": 4096,
+      "No Lung Opacity / Not Normal": 2048,
+      "Normal": 2048
+    }
   },
   "evaluation": {
     "protocol": "e4-evaluation-v1",
