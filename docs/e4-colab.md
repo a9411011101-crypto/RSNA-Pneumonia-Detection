@@ -1,5 +1,55 @@
 # E4 Colab｜Phase 1 與後續執行準備
 
+## Phase 3｜正式 Hard Negative Mining
+
+在 GitHub 選 `experiment/E4-hard-negative-mining` 並 **Download ZIP**，上傳至 Colab 的 `/content/e4-phase3.zip`。選 Tesla T4 或其他相容 CUDA GPU。權重、切分、Stage 2 CSV 與快取沿用下列私有輸入清單。
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+import os
+
+destination = Path("/content/RSNA-E4-phase3")
+destination.mkdir(exist_ok=False)
+with ZipFile("/content/e4-phase3.zip") as archive:
+    archive.extractall(destination)
+repo, = (path.parent for path in destination.glob("*/requirements.txt"))
+os.chdir(repo)
+%pip install -r requirements.txt
+```
+
+```python
+from google.colab import drive
+from pathlib import Path
+import os
+
+repo, = (path.parent for path in Path("/content/RSNA-E4-phase3").glob("*/requirements.txt"))
+os.chdir(repo)
+drive.mount("/content/drive")
+os.environ["RSNA_PROJECT"] = "/content/drive/MyDrive/RSNA_Project"
+os.environ["E4_MINING_ID"] = "hnm-e4-v1"
+```
+
+```python
+!python -u -m src.e4 preflight --project "$RSNA_PROJECT" --run-id "$E4_MINING_ID"
+```
+
+核對原件、來源及快取索引，並確認原始訓練切分內含 7,081 張 Normal、9,457 張異常無陰影及足夠的各類正式配額。此格用 CPU，只檢視 ZIP 索引；正式 Mining 的 SSD staging 另行驗證快取。
+
+```python
+!python -u -m src.e4 mine --project "$RSNA_PROJECT" --run-id "$E4_MINING_ID"
+```
+
+只對 16,538 張訓練陰性推論，輸出寫入私有 `E4/mining/hnm-e4-v1/`。每 16 張保存預測與 SHA-256 回執。中斷後可用同一 Run ID、程式及環境重跑同格，已驗證批次會重用。請勿並行寫入同一 Run。變更環境或協定時，保留舊目錄並使用另一個 Run ID。已完成但驗證失敗的正式 Run 會停止供檢查。
+
+```python
+!python -u -m src.e4 verify --project "$RSNA_PROJECT" --run-id "$E4_MINING_ID"
+```
+
+Verify 可用 CPU，會核對正式來源、影像唯一性、逐批及合併回執、重算排名和彙總。提供 `summary.json` 與 `summary_manifest.json` 供配額審核，逐圖預測、排名及日誌留在 Drive。每類 FP 影像均達 2,048 張時，配額可完全由有 FP 的影像填滿。若不足，先回報缺額並審查，維持配額與排名規則。現行 E4-H 固定使用各類排名前段，輪內不放回，同一患者可跨輪重複曝光。正式 Fine-tuning 另待核准。
+
+## Phase 2｜有限 Smoke
+
 Phase 2 的有限 GPU Smoke 已獲核准，尚待具私有 Drive 存取的 Colab 實測。正式 Mining 與 Fine-tuning 仍待另外核准。 [實驗紀錄](../experiments/E4.md) · [固定預算與評估設定](../configs/E4.json)
 
 ## Colab 逐格執行
