@@ -9,12 +9,38 @@ from unittest.mock import call, patch
 from src.analysis import GROUPS, publish_receipt, verified_receipt
 from src.dataset import write_json
 from src.e1 import REPO
-from src.e4 import (evaluate_predictions, mine, planned_updates, ranking, sampling_plan,
-                    save_sampling_plan, trainer_type, training_pool)
+from src.e4 import (MINING, evaluate_predictions, mine, mining_root, planned_updates, ranking,
+                    sampling_plan, save_sampling_plan, trainer_type, training_pool, verify_mining)
 from src.e4_smoke import bounded_pool, compare_states, load_smoke_model, verify_smoke
 
 
 class E4Tests(unittest.TestCase):
+    def test_formal_verify_checks_ranking_and_batch_evidence(self):
+        import hashlib
+        from src.analysis import prediction_evidence
+
+        with TemporaryDirectory() as temp:
+            project = Path(temp)
+            with self.assertRaises(ValueError):
+                mining_root(project, "smoke-e4-v2")
+            root = mining_root(project, "hnm-test")
+            root.mkdir(parents=True)
+            rows = {row["patientId"]: row for row in self.rows}
+            settings = {"scope": "formal", "run_id": root.name, "inference": MINING,
+                        "pool_sha256": hashlib.sha256(json.dumps(self.pool, sort_keys=True).encode()).hexdigest()}
+            write_json(root / "mining_protocol.json", settings)
+            predictions = prediction_evidence(root, sorted(rows), settings, lambda ids: [rows[key] for key in ids])
+            write_json(root / "hardness.json", ranking(self.pool, predictions))
+            files = [root / name for name in ("hardness.json", "predictions.jsonl", "predictions_manifest.json")]
+            publish_receipt(root, "mining_manifest.json", files, settings)
+            summary = verify_mining(root, self.pool, {})
+            self.assertEqual(summary["Normal"]["fp_images"], 4)
+            self.assertEqual(summary["Normal"]["hard_candidate_shortfall"], 2044)
+            self.assertEqual(sum(summary["Normal"]["confidence_histogram"].values()), 4)
+            (root / "prediction_batches/00000.jsonl").write_text("damaged")
+            with self.assertRaisesRegex(ValueError, "batch receipt"):
+                verify_mining(root, self.pool, {})
+
     def test_smoke_initialization_uses_e1_checkpoint_and_in_place_load(self):
         weight = Path("E1/runs/e1_yolov8n_30ep_v1/weights/best.pt")
         initial = SimpleNamespace(yaml={"nc": 1})

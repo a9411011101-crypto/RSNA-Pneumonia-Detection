@@ -17,7 +17,7 @@
 | TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
 | RSNA 官方評分、Kaggle Competition Score | 本機可按公佈規則算逐影像 AP，Kaggle Score 另指伺服器對提交的記分。兩者與 YOLO Validation mAP 分欄記錄。 [E1／E2 本機分數與候選限制](rsna-ap.md) |
 
-**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
+**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4 正式摘要已核對，E5～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
 
 ## 各實驗索引
 
@@ -61,11 +61,16 @@
 
 以 Phase 2 的 Recall–背景 FP/image 為主圖，指出低 NMS 的 Recall 未達標、高 NMS 背景 FP 增加。兩模型在保留集選定點皆達標。Phase 1 圖供補充；兩階段分別固定另一參數。 [主圖與圖說](../results/E3/README.md#phase-2固定-confidence-的-nms-sweep)
 
-### E4～E6｜Planned
+### E4｜正式摘要已核對
+
+主 AP 圖顯示 E4-H 相對 E4-R 改善，但仍低於 E1。簡報以 Forest Plot 交代配對區間，再用核心差異圖說明 FP 降低與 Recall 下降。 [研究報告與圖表](../results/E4/README.md) · [Checkpoint 2](../results/E4/checkpoint-2.md)
+
+E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件表說明背景誤報消失與新增可以同時發生，再用 GT 轉移解釋 Recall 下降。病例僅供有權限的組員審閱，代表性以完整內部驗證統計為準。 [E4 逐患者分析](../results/E4/error-analysis.md#逐患者錯誤轉移與代表性病例)
+
+### E5～E6｜Planned
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E4 · Hard Negative Mining | 檢驗難負例相對隨機負例的效果。 | 訓練分割內採樣，共用 E1 起點與追加訓練預算。Phase 1 已通過 CPU 抽樣驗證，GPU 待核准。 | 主要比較固定 0.10／0.70 的本機 RSNA 式 AP，另報背景 FP/image 與 Recall 下限。 [實驗紀錄](../experiments/E4.md) · [設定](../configs/E4.json) |
 | E5 · ResNet18＋YOLOv8 | 評估分類訊號能否改善偵測。 | 比較固定偵測器融合前後結果，沿用固定驗證切分。 | 分開呈現分類 AUC 與融合後的偵測指標；已有分類摘要不能當融合成果。 [實驗紀錄](../experiments/E5.md) · [設定](../configs/E5.json) · [分類摘要](../results/resnet18/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認各策略對最終結果的貢獻。 | 整合有證據支持的策略，每次移除一項，維持切分及評估條件。 | 比較整合版與各 ablation 的指標、錯誤、成本。 [實驗紀錄](../experiments/E6.md) · [設定](../configs/E6.json) |
 

@@ -1,0 +1,85 @@
+{
+  "run_id": "formal-e4-v1",
+  "mining_run_id": "hnm-e4-v1",
+  "source_summary_sha256": "3d629d5c2c6bcd96a240e01fd760ff47636f1c0c11ec0db8e72389a4f4e79d6e",
+  "source_archive_sha256": "7636db41cf331c63597f5a17bea233263c65db3250b192b7102efb4b6543949a",
+  "plot_script_sha256": "531bfa2a81653403c9524e7011accb16cbcf68faf08c5c857a5f112c646d9ef9",
+  "files": {
+    "bootstrap.csv": {
+      "sha256": "6fd04c4d6b7f36fcba8a5626987a4afe22d50037f2fee436a60a261bf64a3914",
+      "bytes": 302
+    },
+    "comparison.csv": {
+      "sha256": "81adbf4bc9acf9e938713bc19220de26d3f6de76f44edc3eaf96570731c7aa19",
+      "bytes": 1341
+    },
+    "differences.csv": {
+      "sha256": "8e8c1331fec2a7c94500ceb4085184c7508c58e78792de30adc0a139895f06c1",
+      "bytes": 2481
+    },
+    "plots/background_fp.png": {
+      "sha256": "23d88dd4fa416060574c4dabd71f7a59ce76e618ab4625af914a4dfca906e67c",
+      "bytes": 71813
+    },
+    "plots/background_fp.svg": {
+      "sha256": "06c1a927c962c7c96d8488f7575a3de6da252505cb75b52176caeaf7b0e2597d",
+      "bytes": 46495
+    },
+    "plots/bootstrap_forest.png": {
+      "sha256": "ecc506095c0478c12440156d4d45ff3ca08f475f22ac811854758d6f6b7e890a",
+      "bytes": 84853
+    },
+    "plots/bootstrap_forest.svg": {
+      "sha256": "b88e76ea2242e6e597d721fab071cb29fc39e984e0838252d9be3319dbab0b08",
+      "bytes": 60316
+    },
+    "plots/detection_counts.png": {
+      "sha256": "c3a0c445c95ea829156fe8991c0cb50160a07c54f137e933d54666d0e517b7b4",
+      "bytes": 98885
+    },
+    "plots/detection_counts.svg": {
+      "sha256": "afe2954422bcdb122cb89f56783b6fd8a1e244990761ae80ff78406e79a29bb1",
+      "bytes": 62900
+    },
+    "plots/hard_vs_random.png": {
+      "sha256": "81a973bce4db09b988daac29575fae51b453853b319bfa7f84454e8289fd6296",
+      "bytes": 73165
+    },
+    "plots/hard_vs_random.svg": {
+      "sha256": "b4b0e2f10cdffad7bff5b5f9821da8b62e1963419154bb35419e58c1ebb6237b",
+      "bytes": 52180
+    },
+    "plots/mining_workflow.png": {
+      "sha256": "f316037efe629bdf8a5111cdab7902d582076011e5a3f29e00b19bbf672e5016",
+      "bytes": 145147
+    },
+    "plots/mining_workflow.svg": {
+      "sha256": "81ff104ab9d1f9ea45deeb5e2759d7e7510925bfe3adf09c8b2390990cae9bed",
+      "bytes": 62052
+    },
+    "plots/native_vs_rsna.png": {
+      "sha256": "164bb5a8278ea36f927ee722c9ca73487ac051b71f442e48af67beff358e8962",
+      "bytes": 77161
+    },
+    "plots/native_vs_rsna.svg": {
+      "sha256": "904149d6aa3528c24f7b872f8bc3096918cd57a3d7381a032a7748ffd0c70e11",
+      "bytes": 51676
+    },
+    "plots/precision_recall_f1.png": {
+      "sha256": "677c6b8c1c793b00ecf987c29a0ca293c99e569d541e867a1ac3ced605bc561d",
+      "bytes": 91500
+    },
+    "plots/precision_recall_f1.svg": {
+      "sha256": "b0a88f2ac9cd1475e71862b26b0f4b8440342ea2d228d4eab19aa8167f4f66ca",
+      "bytes": 64538
+    },
+    "plots/rsna_ap.png": {
+      "sha256": "61c0445323e55c3cbaec85fabdebf54c5b623449d1168d89537485215020ab8b",
+      "bytes": 63116
+    },
+    "plots/rsna_ap.svg": {
+      "sha256": "42cfb410beead15a799436c068b8bd0a14721f8b30e476ea005a07b54c74e159",
+      "bytes": 40451
+    }
+  }
+}
