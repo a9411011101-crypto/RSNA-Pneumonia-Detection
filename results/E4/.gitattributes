@@ -1,0 +1,4 @@
+# Preserve the exact artifact bytes recorded in report-manifest.json.
+*.csv -text whitespace=cr-at-eol
+# Matplotlib includes spaces between path commands at line boundaries.
+plots/*.svg -text whitespace=cr-at-eol,-blank-at-eol
