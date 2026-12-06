@@ -28,7 +28,7 @@ os.chdir(repo)
 
 ### 2. 確認 GPU 並掛載 Drive
 
-若安裝後需重啟，重啟後從此格接續。選擇 T4 runtime。評估另需私有 E1／E2 正式 Evaluation ZIP 和上層回執，依 `E3/intake/E1/`、`E3/intake/E2/` 放置；此路徑可按實際存放位置修改。
+若安裝後需重啟，重啟後從此格接續。選擇 T4 runtime。評估可直接使用 E1／E2 私有正式 Run 的原始檔案，準備指令會自動建立 Inbox。
 
 ```python
 from pathlib import Path
@@ -42,7 +42,7 @@ repo, = (p.parent for p in Path("/content/RSNA-E4-formal").glob("*/requirements.
 os.chdir(repo)
 drive.mount("/content/drive")
 os.environ["RSNA_PROJECT"] = "/content/drive/MyDrive/RSNA_Project"
-os.environ["E4_EVAL_INBOX"] = os.environ["RSNA_PROJECT"] + "/E3/intake"
+os.environ["E4_EVAL_INBOX"] = os.environ["RSNA_PROJECT"] + "/E4/evaluation_inbox"
 ```
 
 ### 3. 只讀驗證 Mining 與訓練 Preflight
@@ -79,7 +79,12 @@ os.environ["E4_EVAL_INBOX"] = os.environ["RSNA_PROJECT"] + "/E3/intake"
 兩臂通過 Verify 後才執行。第 5 輪 checkpoint 用於 GPU 評估；訓練不讀 Validation batch。計算 native YOLO 指標和固定 RSNA 式 AP，對相同患者分層配對重抽樣，依各模型的有效分母重算差值。主要對比 E4-H−E4-R；其餘兩組對 E1 是次要對比。
 
 ```python
-!python -u -m src.e4_eval --project "$RSNA_PROJECT" --inbox "$E4_EVAL_INBOX"
+import subprocess
+
+subprocess.run(["python", "-u", "-m", "src.e4_inbox", "--project", os.environ["RSNA_PROJECT"],
+                "--inbox", os.environ["E4_EVAL_INBOX"]], check=True)
+subprocess.run(["python", "-u", "-m", "src.e4_eval", "--project", os.environ["RSNA_PROJECT"],
+                "--inbox", os.environ["E4_EVAL_INBOX"]], check=True)
 ```
 
 ```python
@@ -94,6 +99,8 @@ files.download(str(output / "manifest.json"))
 ```
 
 安全摘要以 JSON 對照 AP、Recall、誤判、計時與顯存。逐圖結果和 checkpoint 留在 Drive。Bootstrap 只估計內部固定切分的抽樣變異，不涵蓋不同訓練 seed、標註或外部資料。有效性需同時查看主要 AP 差異、背景 FP 與 Recall 下限；過擬合與多樣性限制待真實結果。E1 訓練時間含既有驗證與備份，E4 摘要加總更新迴圈時間，成本口徑需分開。
+
+準備工具只打包原上層 Manifest 列出的位元組，並原樣複製上層回執。若缺少正式合併預測或其他已登錄檔案，會列出路徑並停止。完整 Inbox 會重新驗證後重用；有損壞或不完整的既有檔案時，保留原目錄並指定新的私有 Inbox。評估彙總列出 E1、E2 和兩臂；既定 Bootstrap 對比、切分及設定維持不變。
 
 ## Phase 4A｜跨 Runtime 有限驗收
 

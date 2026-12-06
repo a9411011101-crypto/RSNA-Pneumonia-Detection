@@ -59,9 +59,13 @@ def evaluate(project, inbox, work):
     if root.is_relative_to(REPO) or not root.is_relative_to(project.resolve()):
         raise ValueError("Use private external E4 storage")
     baseline, sources, _, _ = preflight(inbox)
-    rows = {"E1": baseline["E1"][0]}
+    rows = {name: value[0] for name, value in baseline.items()}
     policy = read_json(REPO / "configs/E4.json")["evaluation"]
-    pool, weight, archive, sidecar, split, source = formal_inputs(project)
+    _, weight, archive, sidecar, split, source = formal_inputs(project)
+    split_rows = read_csv(split / "val_split.csv")
+    if ({r["patientId"]: r["class"] for r in split_rows} !=
+            {r["patientId"]: r["group"] for r in rows["E1"]}):
+        raise ValueError("Drive Validation membership or groups differ from the verified baseline")
     verify_evaluation_runtime()
     protocols, checkpoints, training = {}, {}, {}
     for arm in ARMS:
@@ -80,7 +84,7 @@ def evaluate(project, inbox, work):
         raise ValueError("Formal arms do not share a common experiment")
     output = root / "evaluation"
     output.mkdir(exist_ok=True)
-    settings = {"protocol": policy, "baseline": sources["E1"], "checkpoints": checkpoints,
+    settings = {"protocol": policy, "baseline": sources, "checkpoints": checkpoints,
                 "implementation_sha256": sha256(Path(__file__))}
     protocol_file = output / "protocol.json"
     if protocol_file.exists() and read_json(protocol_file) != settings:
@@ -91,7 +95,7 @@ def evaluate(project, inbox, work):
         return read_json(output / "summary.json")
     write_json(protocol_file, settings)
     yaml = stage_cache(archive, sidecar, split, work / "dataset")
-    ids = [r["patientId"] for r in read_csv(split / "val_split.csv")]
+    ids = [r["patientId"] for r in split_rows]
     source_csv = project / "stage_2" / LABEL_FILES[0]
     report = {}
     for arm in ARMS:
@@ -112,11 +116,17 @@ def evaluate(project, inbox, work):
         report[arm] = {"training": training[arm], "yolo_map50": float(native.box.map50),
                        "yolo_map50_95": float(native.box.map),
                        "native_speed_ms_per_image": {key: float(value) for key, value in native.speed.items()}}
-    native_e1 = read_json(REPO / "results/E1/metrics.json")
-    baseline_run = read_json(REPO / "results/E1/report-manifest.json")["training_complete"]
-    report["E1"] = {"yolo_map50": native_e1["mAP50"], "yolo_map50_95": native_e1["mAP50_95"],
-                    "training": {"training_seconds": baseline_run["checkpointed_elapsed_seconds"],
-                                 "peak_allocated_bytes": baseline_run["gpu_peak_allocated_bytes"]}}
+    for name in sources:
+        directory = REPO / "results" / name
+        baseline_report = read_json(directory / "report-manifest.json")
+        metrics_path = directory / "metrics.json"
+        if sha256(metrics_path) != baseline_report["results"]["metrics.json"]["sha256"]:
+            raise ValueError(f"{name} native metrics differ from the published digest")
+        native = read_json(metrics_path)
+        baseline_run = baseline_report["training_complete"]
+        report[name] = {"yolo_map50": native["mAP50"], "yolo_map50_95": native["mAP50_95"],
+                        "training": {"training_seconds": baseline_run["checkpointed_elapsed_seconds"],
+                                     "peak_allocated_bytes": baseline_run["gpu_peak_allocated_bytes"]}}
     for name, evidence in rows.items():
         metrics = evaluate_predictions(evidence, policy)
         metrics["diagnostics"]["background_fp_images"] = metrics["primary_rsna"]["background_images_with_predictions"]
