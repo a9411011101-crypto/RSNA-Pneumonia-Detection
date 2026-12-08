@@ -1,0 +1,37 @@
+{
+  "sources": {
+    "e1_archive_sha256": "a879eecf248a7f11532322844f2cb13956acbc728b5362b102d615beaa94fa33",
+    "e1_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+    "e1_checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+    "e1_predictions_sha256": "154ea7fef1ed2162f479221013d34a366296e5f8ca509eba50b81ace2e9a44b5",
+    "e3_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "e5b_zip_sha256": "91c581951bd0b3666e8738a2745ecaecdbac8c46fd3150a3568ea8fd0abddad9",
+    "e5b_report_sha256": "2381ae505cf901c3bc9812b8bbd2da521347569539f648cf1574bf9cada4f0b9",
+    "rows": 5337,
+    "inference": "FP32",
+    "checkpoint_sha256": "31277ec10711a0fbe3445c2a968dc57c203a35947638a0a0dd36e119ac78593a",
+    "scores_sha256": "cfab8e12a9a672a76e772fd252779d6496006e60e30c2df15def5bd1c18a6f27",
+    "training_manifest_sha256": "81bf199c92eeb209e60df292794e69d2c50cf5210d01986172a01995fece5446",
+    "e1_evaluation_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+    "preprocessing": "e5-png-square224-bilinear-imagenet-v1"
+  },
+  "implementation": {
+    "e5_fusion.py": "873d6399f3287ee5c0ccba864892482ace4adba92bdb2a7ff90a673a98a5e835",
+    "rsna_ap.py": "bdc0be98fe18e18fe3af45caa9b12951d5b667e9ccc3ef972c0cb17fb324e668",
+    "run.py": "fb1bc380d00d2c3031f4e59ee65b074cc184c127916e30d2fa45c3728f1e6895",
+    "e3.py": "0b40a3a3b0ba25333b66df7bf53b41181cdbbfc95ef6e5313a54ca0a72cc6ab4",
+    "s2_scaling.py": "27e1a8441774989f789c4e7aaf41e22ed3a82cbbbe9cb87fe537424c366dc447",
+    "leaderboard_audit.py": "c6002113f2dcf1503c26304a278e73216a6578d9e643e95760a936d2b27f4561",
+    "e5_classifier.py": "a788712990b814ff3eb4dee1298b3962178142f0a01297e8d01640bb60901a0a"
+  },
+  "approved_commit": "cac664f9934e41ee8bd5367b91d47fa7392ab2e8",
+  "grid_sha256": "764b50d6a6429de25af4628c9f8836fb0933f34c95a4f0b390373a7421b1629a",
+  "recall_floor": 0.5009717868338558,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows"
+  },
+  "partition": "calibration",
+  "rows": 2668,
+  "held_out_scoring": false
+}

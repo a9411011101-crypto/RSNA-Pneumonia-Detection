@@ -1,6 +1,6 @@
 # E5-B｜Train-only ResNet18 正式 Run 驗收
 
-**E5-B Completed。** `resnet18-train-only-v1` 的 FROZEN 訓練、FP32 分數、封存完整性及資料隔離均通過驗收。E5 整體維持 Planned，融合尚未執行。 [研究設計與 E5-C 待審協定](../../experiments/E5.md#e5-c待審搜尋協定) · [公開回執](report-manifest.json)
+**E5-B Completed。** `resnet18-train-only-v1` 的 FROZEN 訓練、FP32 分數、封存完整性及資料隔離均通過驗收。E5-C 已完成校準，整體 E5 仍待 E5-D。 [研究設計與 E5-C 核准協定](../../experiments/E5.md#e5-c待審搜尋協定) · [公開回執](report-manifest.json)
 
 ## 檔案與驗證層級
 
@@ -49,3 +49,29 @@ Train Loss 持續下降，第 4 輪 ROC-AUC 更高但 AP 未改善，第 5 輪 D
 **2026-12-09 成員核對。** 私有收件的原始 `train_split.csv` SHA-256 為 `16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040`，與 E1 正式回執一致。21,347 個唯一 ID 在分類器兩子集恰好各出現一次，缺漏、額外、重複與交集皆為 0。CSV 原 Class／Target 映射一致，依排序後 ID、二元分層、seed 42 及 80／20 重現清單。正式 Validation 使用已核對的 E1 封存 ID 比對。
 
 **必要補件：無。** 原 Stage 2 CSV 及完整快取的本機原始位元核對仍屬證據限制。Development 逐影像分數未附，無法獨立重算 ROC-AUC、AP、Brier 或曲線點。此驗收未重新訓練或推論。
+
+## E5-C｜Completed，Calibration only
+
+以核准協定 `cac664f9934e41ee8bd5367b91d47fa7392ab2e8` 執行 `calibration-e5c-v1`。E1 搜尋前核對正式封存 96,036 框、E5-B 分數與 E3 互斥成員。Calibration 只有 2,668 張；Holdout 的 2,669 張只在來源查核中比對成員。D0 逐項重現 E3 的框級基準，D1 的 0.10 與 D0 完全相同，共用同一組計算。RSNA-style AP 與直接評分原框也一致。Recall 下限固定 **0.5009717868338558**。
+
+| 方法 | 最佳可行參數 | 可行／不可行 | RSNA-style AP | Recall | Precision | F1 | TP／FP／FN | 背景 FP/image | 預測框 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| D0 | t=0.10 | 1／0 | 0.176668 | 0.510972 | 0.314672 | 0.389486 | 489／1,065／468 | 0.222545 | 1,554 |
+| D1 | t=0.10 | 9／6 | 0.176668 | 0.510972 | 0.314672 | 0.389486 | 489／1,065／468 | 0.222545 | 1,554 |
+| F1 | t=0.10，g=0.25 | 6／9 | 0.172814 | 0.504702 | 0.313433 | 0.386709 | 483／1,058／474 | 0.219158 | 1,541 |
+| F2 | t=0.125，w=0.05 | 14／1 | 0.167752 | 0.526646 | 0.285391 | 0.370180 | 504／1,262／453 | 0.253507 | 1,766 |
+| **F3** | **low=0.10，high=0.125，g=0.25** | **13／2** | **0.177289** | **0.510972** | **0.315484** | **0.390108** | **489／1,061／468** | **0.220610** | **1,550** |
+
+**F3 為唯一主融合凍結點。** 它是 Recall 合格點中 AP 最高的融合設定，較 D0 與 D1 均增加 **0.000620614**（0.0621 個百分點）。背景 FP 由 460 降為 456，全部 FP 也正好減少 4。沒有新增框、低信心 TP、GT gain 或 loss。此設定在高分圖沿用 0.10，只在低分圖收緊門檻，改善幅度小且限 Calibration。
+
+F1 的最佳點減少 7 個 FP，同時失去 6 個 D0 已命中的 GT，AP 下降。F2 的最佳點有 17 個原操作點以下的 TP、17 個 GT gain 及 2 個 GT loss，但 FP 多 197 個，AP 下降。其 15 組皆核對為圖內保留候選順序無變化。固定每圖 p 且 0≤w<1 時，q 對同圖 s 單調遞增。逐設定結果將候選新增／移除與同集合換回原分數順序的配對診斷分欄，保留精確配置和來源供事後重現。F2 的 t=0.15、w=0.05 有更高 AP 0.180071，但 Recall 0.471264 未達標；F3 的 low=0.10、high=0.15、g=0.75 也因 Recall 0.480669 排除。較佳的未約束 AP 沒有改變選模規則。
+
+完整 61 組、八個 IoU AP、組別耗時和候選診斷見 [正式 CSV](calibration/calibration_sweep.csv) 與 [機器可讀結果](calibration/calibration_results.json)。下圖同時呈現 Recall 約束、各臂最佳點、背景 FP 與成本。
+
+![E5-C Calibration trade-offs, feasible winners and compute](calibration/calibration_summary.png)
+
+![E5-C D1 curve and F1 F2 F3 AP sensitivity heatmaps](calibration/parameter_sensitivity.png)
+
+單次 CPU 執行約 **12.0 秒**（含 Preflight 與輸出、至 Freeze Verify 前），CPU time **9.17 秒**，Windows peak working set **89.1 MiB**。逐設定計時合計 **8.24 秒**，D0／D1 0.10 的計算計入 Preflight。每組保存帶雜湊回執，終端顯示設定、61 組進度、elapsed／ETA、指標、可行性及目前最佳點。私有回執和日誌留在 `_inbox/E5/calibration-e5c-v1/`。 [搜尋來源與參數回執](calibration/search_protocol.json) · [Freeze Manifest](calibration/freeze_manifest.json) · [圖表重現程式](plot_calibration.py)
+
+**E5-D 等待獨立核准。** Freeze 內保留 D0、D1、三個可行融合臂及主要／次要比較，`holdout_status=LOCKED_NOT_EVALUATED`。唯讀驗證可執行 `python -m src.e5_fusion verify --output results/E5/calibration`。原定兩個主比較保留未調整 95% CI，另預登記雙側 Bonferroni 97.5% CI（1.25%／98.75% 分位）為敏感性分析。未執行 Bootstrap 或 Holdout。融合家族有較多選擇機會，且現有 Holdout 曾反覆使用，後續只能給內部確認。

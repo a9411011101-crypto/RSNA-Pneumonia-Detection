@@ -10,7 +10,7 @@
 | [E4](../experiments/E4.md) | 正式摘要已核對 | E4-R／E4-H | 主 AP 0.154403／0.172011 | — | — | [成果來源](../results/E4/report-manifest.json) |
 | [S1](../results/S1/README.md) | 完成，探索性診斷 | 固定 E1 候選、GT 與配對 | 902 FN 中 839 個有合格的低信心候選，僅為診斷 | — | — | [Manifest](../results/S1/manifest.json) |
 | [S2](../results/S2/README.md) | 完成，固定網格 | E3 Calibration 五倍率，凍結後 Holdout | RSNA-style AP 選回 1.00，Calibration 0.176668 | — | — | [Manifest](../results/S2/manifest.json) |
-| [E5](../experiments/E5.md) | Planned；E5-B Completed | 分類融合對照原 E1 與 detector-only 門檻 | E5-B Development 分類 AP 0.696169，融合尚無結果 | — | — | [E5-B 驗收](../results/E5/README.md) |
+| [E5](../experiments/E5.md) | 進行中；E5-B／E5-C Completed | 分類融合對照原 E1 與 detector-only 門檻 | Calibration RSNA-style AP：F3 0.177289，D0／D1 0.176668；Holdout 未評 | — | — | [E5-B 驗收](../results/E5/README.md) |
 | [E6](../experiments/E6.md) | Planned | 依有效結果選元件併入整合及消融 | — | — | — | — |
 
 [ResNet18 分類實驗](../results/resnet18/README.md)的 Validation AUC 0.8852 與表中的 E0／E1 Kaggle 分數均為作者回報。E1 提交 CSV 雜湊已核對，與官方出分的連結仍待補證。詳細控制變因及後續假設見 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)。

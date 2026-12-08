@@ -1,0 +1,89 @@
+{
+  "holdout_status": "LOCKED_NOT_EVALUATED",
+  "selection": {
+    "arms": {
+      "D0": {
+        "index": 1,
+        "method": "D0",
+        "parameters": {
+          "t": 0.1
+        },
+        "configuration_sha256": "3dc9058786abf3cc7f11320f1c9e56ed25efd28df9a42dc0a7416db93a513698"
+      },
+      "D1": {
+        "index": 10,
+        "method": "D1",
+        "parameters": {
+          "t": 0.1
+        },
+        "configuration_sha256": "e87fdc453f06a6bf94872d39820831158a7c20c4273491f02b92ffa36e9b6047"
+      },
+      "F1": {
+        "index": 23,
+        "method": "F1",
+        "parameters": {
+          "t": 0.1,
+          "g": 0.25
+        },
+        "configuration_sha256": "a526af6a98a410fff336e86c24a05c57dc2d418a6257be1fc4860031c2693fa3"
+      },
+      "F2": {
+        "index": 41,
+        "method": "F2",
+        "parameters": {
+          "t": 0.125,
+          "w": 0.05
+        },
+        "configuration_sha256": "bf7be361d944f16ad790239c88b222438cc5ba64d48a8f7b9f0f05f396d65093"
+      },
+      "F3": {
+        "index": 56,
+        "method": "F3",
+        "parameters": {
+          "low": 0.1,
+          "high": 0.125,
+          "g": 0.25
+        },
+        "configuration_sha256": "b2ce1a5914c4af14912b4e2fdc02dd8c768156f948b22ecbe3c3485b9e6e44a7"
+      }
+    },
+    "infeasible_arms": [],
+    "primary_fusion": {
+      "index": 56,
+      "method": "F3",
+      "parameters": {
+        "low": 0.1,
+        "high": 0.125,
+        "g": 0.25
+      },
+      "configuration_sha256": "b2ce1a5914c4af14912b4e2fdc02dd8c768156f948b22ecbe3c3485b9e6e44a7"
+    },
+    "primary_comparisons": [
+      "primary_fusion_minus_D0",
+      "primary_fusion_minus_D1"
+    ],
+    "secondary_comparisons": [
+      "D1_minus_D0",
+      "other_feasible_frozen_arms_vs_D0_and_D1"
+    ]
+  },
+  "files": {
+    "search_protocol.json": "d38f9dcbebff68ad965e9de74f1ee41c511b441031283b4e7954d1f854a52ffa",
+    "calibration_results.json": "17e504707424c0526fd90addd9c6bdefffea3da689b581a851de162f23956281",
+    "calibration_sweep.csv": "3035a401f807154998462ee773debf6056968443ff5c26205b5fe38a31ddf0fd"
+  },
+  "runtime": {
+    "invocation_seconds_before_freeze_verify": 12.000486300035845,
+    "cpu_seconds": 9.171875,
+    "peak_working_set_bytes": 93413376,
+    "settings_seconds_sum": 8.238012599758804,
+    "d0_and_d1_010_reuse_preflight": true
+  },
+  "bootstrap_plan": {
+    "draws": 20000,
+    "seed": 42,
+    "primary_ci": 0.95,
+    "bonferroni_sensitivity_ci": 0.975,
+    "status": "NOT_EXECUTED"
+  }
+}

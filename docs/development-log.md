@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E5-C 正式 Calibration 與凍結
+
+- E1 D0 精確重現 E3 校準基準，D1 0.10 相同。61 組完成並驗證凍結，F3 以 low=0.10、high=0.125、g=0.25 成為主融合；E5-D 維持鎖定。 [校準成果](../results/E5/README.md#e5-ccompletedcalibration-only)
+
 ## 2026-12-09｜E5-B 完整驗收與 E5-C 協定送審
 
 - 核對補入的 E1 Train CSV 雜湊與 21,347 個唯一 ID，確認分類器兩子集沒有缺漏或重疊並可重現有序清單。E5-B 標記 Completed，E5 維持 Planned。 [驗收證據](../results/E5/README.md)
