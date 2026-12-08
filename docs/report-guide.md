@@ -75,7 +75,7 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | 分類器來源仍待驗證。分開呈現分類 AUC 與融合後偵測指標。 [實驗規劃](../experiments/E5.md) · [分類摘要](../results/resnet18/README.md) |
+| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | E5-B 可報告 Development 的 AP 選模與早停，原 Train 全集待獨立比對。融合尚無結果。 [實驗規劃](../experiments/E5.md) · [正式分類圖表及限制](../results/E5/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認有證據支持的策略能否提供獨立或互補貢獻。 | 先以最小消融分辨單項及組合，長期再拆解 HNM 難度與跨輪多樣性。 | 比較 AP、Recall、錯誤轉移及成本。分類融合按 E5 結果決定，全局縮框暫不納入。 [實驗規劃](../experiments/E6.md) |
 
 ## 圖表閱讀指引

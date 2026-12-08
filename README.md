@@ -14,7 +14,7 @@
 | [E4](experiments/E4.md) | 正式摘要已核對 | E4-H 主 AP 0.172011，高於 E4-R、低於 E1 |
 | [S1 正式結果](results/S1/README.md#主要結果) | Completed | 錯誤與定位分析。902 個 FN 中，839 個存在低信心且 IoU ≥ 0.50 的封存候選，實際可救回數量仍待驗證。 [S1 分析報告](results/S1/README.md) |
 | [S2 正式結果](results/S2/README.md#calibration) | Completed | 框體縮放驗證。在預設網格內，全局縮框未改善校準 AP，最終保留原框倍率 1.00。Holdout 確認原框與選定設定一致。 [S2 分析報告](results/S2/README.md) |
-| [E5](experiments/E5.md) | Planned，分類器來源待驗收 | ResNet18＋YOLOv8 分類融合，對照門檻並追蹤背景 FP、低信心候選及小病灶 Recall |
+| [E5](experiments/E5.md) | Planned，E5-B 部分驗收 | [分類器正式結果](results/E5/README.md)已核對封存與分數，原始 Train 全集待比對；融合仍待審 |
 | [E6](experiments/E6.md) | Planned，依證據選元件 | 有效策略整合＋Ablation Study，全局縮框暫不納入 |
 
 [ResNet18 分類器](results/resnet18/README.md)的 Validation AUC **0.8852** 為歷史回報值。分類器來源及訓練、選模資料隔離仍為 **INCONCLUSIVE**。

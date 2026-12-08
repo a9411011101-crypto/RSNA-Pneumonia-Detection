@@ -1,5 +1,10 @@
 # 開發日誌
 
+## 2026-12-09｜E5-B 正式封存部分驗收
+
+- 核對原版固定 Commit 的十份產物、Epoch 3 最佳權重及 5,337 筆 E1／E3 對齊分數，保存公開彙總與圖表。E1 正式 Train 全集成員仍待原 CSV 核對。
+- 登記 E5-C 校準與凍結候選協定供審，尚未搜尋或評估 Holdout。沿用既有即時進度共用規範。 [E5-B 驗收](../results/E5/README.md) · [E5-C 待審協定](../experiments/E5.md#e5-c待審搜尋協定)
+
 ## 2026-12-08｜Research Roadmap v2
 
 - 以 `bcd940940caa29b9014882a77abcab876d6a8891` 的正式成果為基礎，同步研究問題、報告入口與 E0～E4、S1／S2 的狀態。課堂 Checkpoint 2 以 E0～E4 為範圍。
