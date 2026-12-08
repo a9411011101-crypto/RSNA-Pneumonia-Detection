@@ -107,6 +107,8 @@ E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。
 
 **E5 最小隔離方案。** 在確認分類器 Train-only 來源及逐影像分數可按同一 ID 對齊後，重用 E3 已凍結的 2,668／2,669 分割。以相同 E1 detector-only 作對照，先凍結搜尋網格、主要指標和 Recall 約束。融合強度與門檻只用校準集挑選。保留集一次性測試凍結方法，並報背景 FP、漏檢及 AP。該保留集已用於先前報告，屬內部確認，無法提供全新獨立測試證據。若確認保有任何 Test 資料，也不得在 E5 中用作訓練、校準或選模。
 
+E5-B 按 Dataset Patient ID 核對 Stage 2 詳細類別與 Target。多框影像可有相同 ID 的多筆一致標籤，標籤衝突或成員不符會中止。診斷計數保存於私有 split manifest。新版 Notebook 的第 2 格會以新 ZIP 隔離載入程式並清除舊版 `src` 模組快取。 [E5-B 查核與操作](../experiments/E5.md#colab-preflight-修正2026-12-09)
+
 **S1 已有與待做。** 正式 E1 已有 IoU by threshold、TP IoU 分布及分組誤差，S1 可補同一 GT 的框面積比、寬高比及中心偏移，按 GT 大小分層，區分有候選但定位不足與無門檻以上候選。封存限制於既有後 NMS 座標與候選地板，無法揭示被抑制框、像素成因或 Hidden Test 真實 GT。若要正式推斷重縮框的效果，須先凍結校準與報告分割，另行核准。現有資料只需讀取正式 ZIP 與上層 Manifest，估計單機 CPU **1～5 分鐘**可做基本框級統計，**10～20 分鐘**含核對及報告整理，未實測，視 I/O、分層及輸出量而異。
 
 **官方證據界線。** E1 Validation Replay 保持 **PASS**，Official Metric Parity 保持 **INCONCLUSIVE**。主辦團隊論文報告 Train／Test 平均 GT 面積約 77,663／51,063 px²。假設各向同性縮放，兩組平均面積比的平方根約為 81.09%，僅是群體平均數的換算，沒有驗證為本模型的最佳 Bounding Box Scaling 比例，也不能用於 Hidden Test 調參。 [主辦標註論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/)

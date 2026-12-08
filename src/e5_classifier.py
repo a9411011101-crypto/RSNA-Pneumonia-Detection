@@ -22,21 +22,18 @@ CLASSES = {"Normal": 0, "No Lung Opacity / Not Normal": 0, "Lung Opacity": 1}
 REPORT = REPO / "results/E1/report-manifest.json"
 
 
-def split_plan(groups, class_rows, label_rows):
+def split_plan(groups, class_rows, label_rows, *, diagnostics=None):
     from sklearn.model_selection import train_test_split
 
     population = groups["train"] | groups["val"]
-    classes = {r["patientId"]: r["class"] for r in class_rows}
-    targets = {}
-    for row in label_rows:
-        pid, target = row["patientId"], int(row["Target"])
-        if target not in (0, 1) or (pid in targets and targets[pid] != target):
-            raise ValueError("Inconsistent Stage 2 targets")
-        targets[pid] = target
-    if (groups["train"] & groups["val"] or len(classes) != len(class_rows)
-            or classes.keys() != population or targets.keys() != population
-            or any(CLASSES.get(group) != targets[pid] for pid, group in classes.items())):
-        raise ValueError("Stage 2 labels or membership differ from the fixed split")
+    if groups["train"] & groups["val"]:
+        raise ValueError("Train/Validation IDs overlap")
+    classes = annotation_index(class_rows, "class", CLASSES, population, diagnostics)
+    targets = annotation_index(label_rows, "Target", {"0", "1"}, population, diagnostics)
+    targets = {pid: int(value) for pid, value in targets.items()}
+    mismatch = sum(CLASSES[group] != targets[pid] for pid, group in classes.items())
+    if mismatch:
+        raise ValueError(f"Class/Target labels disagree for {mismatch} IDs")
     ordered = sorted(groups["train"])
     train, dev = train_test_split(ordered, test_size=CONFIG["development_fraction"],
                                   random_state=CONFIG["seed"], stratify=[targets[p] for p in ordered])
@@ -46,6 +43,30 @@ def split_plan(groups, class_rows, label_rows):
             for role, ids in (("training", sorted(train)), ("development", sorted(dev)))}
 
 
+def annotation_index(rows, field, allowed, population, diagnostics):
+    indexed, conflicts = {}, set()
+    duplicates = invalid = 0
+    for row in rows:
+        pid, value = row["patientId"], str(row[field])
+        invalid += value not in allowed
+        if pid in indexed:
+            if indexed[pid] == value:
+                duplicates += 1
+            else:
+                conflicts.add(pid)
+        else:
+            indexed[pid] = value
+    summary = {"rows": len(rows), "unique_ids": len(indexed), "identical_repeats": duplicates,
+               "conflicting_ids": len(conflicts), "invalid_values": invalid,
+               "missing": len(population - indexed.keys()), "extra": len(indexed.keys() - population)}
+    if diagnostics is not None:
+        diagnostics[field] = summary
+        print(f"Stage 2 {field}: {summary}", flush=True)
+    if invalid or conflicts or summary["missing"] or summary["extra"]:
+        raise ValueError(f"Stage 2 {field} validation failed: {summary}")
+    return indexed
+
+
 def prepare(project, work, output):
     _, split = layout(project)
     raw = project / "stage_2"
@@ -53,11 +74,24 @@ def prepare(project, work, output):
     report = read_json(REPORT)
     if source["splits"] != report["split_hashes"] or source["inputs"] != report["source_csv_hashes"]:
         raise ValueError("Split or annotation digest differs from E1")
-    plan = split_plan(groups, read_csv(raw / LABEL_FILES[1]), read_csv(raw / LABEL_FILES[0]))
+    diagnostics = {}
+    plan = split_plan(groups, read_csv(raw / LABEL_FILES[1]), read_csv(raw / LABEL_FILES[0]),
+                      diagnostics=diagnostics)
     archive, sidecar = cache_paths(project)
     _, provenance, _ = inspect_cache(archive, sidecar, split)
     check_e1_cache(project, {"receipts": report["source_receipts_sha256"]}, provenance)
     dataset = stage_cache(archive, sidecar, split, work / "dataset").parent
+    from PIL import Image
+
+    for partition, ids in groups.items():
+        for pid in sorted(ids):
+            try:
+                with Image.open(dataset / "images" / partition / f"{pid}.png") as image:
+                    if image.format != "PNG" or image.size != (512, 512):
+                        raise ValueError("Unexpected PNG format or size")
+                    image.load()
+            except (OSError, ValueError) as error:
+                raise ValueError(f"Unreadable or invalid SSD PNG in {partition}; check the verified cache") from error
     identity = {"configuration": CONFIG, "source": source, "cache": provenance,
                 "sidecar_sha256": sha256(sidecar),
                 "implementation": implementation_digest(REPO, ("src/e5_classifier.py",))}
@@ -70,7 +104,7 @@ def prepare(project, work, output):
         if manifest.exists():
             raise ValueError("Missing role lists for existing split manifest")
         write_json(roles, plan)
-    receipt = {**identity, "roles_sha256": sha256(roles),
+    receipt = {**identity, "roles_sha256": sha256(roles), "annotations": diagnostics,
                "counts": {k: dict(Counter(r[1] for r in v)) for k, v in plan.items()}}
     if manifest.exists() and read_json(manifest) != receipt:
         raise ValueError("Existing E5 run has different source or configuration")
@@ -151,7 +185,7 @@ def plot_development(output, rows, history):
     fpr, tpr, _ = roc_curve(truth, scores)
     precision, recall, _ = precision_recall_curve(truth, scores)
     observed, predicted = calibration_curve(truth, scores, n_bins=10)
-    fig, axes = plt.subplots(2, 2, figsize=(10, 8), layout="constrained")
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8), layout="constrained")
     for ax, x, y, title, xl, yl in (
         (axes[0, 0], fpr, tpr, "ROC", "FPR", "TPR"),
         (axes[0, 1], recall, precision, "Precision–Recall", "Recall", "Precision"),
@@ -164,6 +198,17 @@ def plot_development(output, rows, history):
         axes[1, 1].plot([r["epoch"] for r in history], [r[field] for r in history], label=field)
     axes[1, 1].set(xlabel="Epoch", ylabel="Weighted BCE")
     axes[1, 1].legend()
+    for field, label in (("roc_auc", "ROC-AUC"), ("pr_auc", "Average precision")):
+        axes[0, 2].plot([r["epoch"] for r in history], [r[field] for r in history], "o-", label=label)
+    axes[0, 2].set(xlabel="Epoch", ylabel="Development score", ylim=(0, 1.05))
+    axes[0, 2].legend()
+    matrix = metrics(rows)["confusion"]
+    axes[1, 2].imshow(matrix, cmap="Blues", alpha=.55)
+    for i, line in enumerate(matrix):
+        for j, count in enumerate(line):
+            axes[1, 2].text(j, i, str(count), ha="center", va="center")
+    axes[1, 2].set(title="Confusion matrix (score ≥ 0.50)", xlabel="Predicted", ylabel="Observed",
+                   xticks=[0, 1], yticks=[0, 1])
     fig.suptitle("E5-B · Train-only Development")
     fig.savefig(output / "development_curves.png", dpi=180)
     plt.close(fig)
@@ -172,6 +217,12 @@ def plot_development(output, rows, history):
 def save_checkpoint(torch, path, data):
     with atomic_output(path) as pending:
         torch.save(data, pending)
+
+
+def selection(history, best_epoch, stale):
+    if not best_epoch or history[-1]["pr_auc"] > history[best_epoch - 1]["pr_auc"]:
+        return history[-1]["epoch"], 0
+    return best_epoch, stale + 1
 
 
 def verify_frozen(output):
@@ -253,7 +304,12 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
             targets = targets.to(device=device, dtype=torch.float32)
             with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
                 error = loss(model(images).flatten(), targets)
+            if not torch.isfinite(error).item():
+                raise ValueError(f"Nonfinite Training loss at epoch {epoch}")
             scaler.scale(error).backward()
+            if not scaler.is_enabled() and not all(
+                    torch.isfinite(p.grad).all().item() for p in model.parameters() if p.grad is not None):
+                raise ValueError(f"Nonfinite gradients at epoch {epoch}")
             scaler.step(optimizer)
             scaler.update()
             total += error.item() * len(images)
@@ -261,15 +317,16 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
             raise ValueError("Nonfinite training loss")
         scheduler.step()
         rows, dev_loss = evaluate_model(model, development, device, loss)
+        if not math.isfinite(dev_loss):
+            raise ValueError(f"Nonfinite Development loss at epoch {epoch}")
         result = metrics(rows)
         seconds = time.perf_counter() - start
         history.append({"epoch": epoch, "train_loss": total / len(training.dataset), "lr": lr,
                         "development_loss": dev_loss, "seconds": seconds, **result,
                         "peak_gpu_bytes": torch.cuda.max_memory_allocated() if device == "cuda" else 0})
-        if best is None or result["pr_auc"] > history[best_epoch - 1]["pr_auc"]:
-            best, best_epoch, stale = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}, epoch, 0
-        else:
-            stale += 1
+        best_epoch, stale = selection(history, best_epoch, stale)
+        if best_epoch == epoch:
+            best = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         save_checkpoint(torch, resume, {"protocol": protocol, "model": model.state_dict(), "best": best,
                         "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
                         "scaler": scaler.state_dict(), "history": history, "best_epoch": best_epoch,
@@ -290,6 +347,42 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
                "files": {name: sha256(output / name) for name in names}}
     write_json(output / "training_manifest.json", receipt)
     return receipt
+
+
+def validate_scores(rows, roles):
+    if len(rows) != len(roles) or {r[0] for r in rows} != roles.keys():
+        raise ValueError("Prediction IDs do not match the unique Validation inventory")
+    for _, _, logit, prob in rows:
+        if not math.isfinite(logit) or not 0 <= prob <= 1:
+            raise ValueError("Nonfinite or out-of-range classifier score")
+        exp = math.exp(-abs(logit))
+        expected = 1 / (1 + exp) if logit >= 0 else exp / (1 + exp)
+        if not math.isclose(prob, expected, abs_tol=1e-7):
+            raise ValueError("Classifier score does not match the raw logit")
+
+
+def publish_scores(output, rows, roles, provenance):
+    validate_scores(rows, roles)
+    scores = output / "classification_scores.csv"
+    marker = output / "prediction_manifest.json"
+    from io import StringIO
+
+    stream = StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(["patientId", "logit", "lung_opacity_score", "split",
+                     "checkpoint_sha256", "preprocessing_id"])
+    writer.writerows((pid, logit, prob, roles[pid], provenance["checkpoint_sha256"],
+                      provenance["preprocessing"]) for pid, _, logit, prob in rows)
+    payload = stream.getvalue().encode("utf-8")
+    if scores.exists():
+        if scores.read_bytes() != payload:
+            raise ValueError("Unreceipted scores differ from frozen inference; preserve for private inspection")
+    else:
+        with atomic_output(scores) as path:
+            path.write_bytes(payload)
+    result = {**provenance, "scores_sha256": sha256(scores)}
+    write_json(marker, result)
+    return result
 
 
 def predict(project, dataset, groups, output, *, archive=None, receipt=None):
@@ -321,20 +414,7 @@ def predict(project, dataset, groups, output, *, archive=None, receipt=None):
         if read_json(marker) != {**provenance, "scores_sha256": sha256(scores)}:
             raise ValueError("Existing scores fail provenance verification")
         return read_json(marker)
-    if scores.exists():
-        raise FileExistsError("Unreceipted score file requires private inspection")
     model, loader = model_and_loader(dataset, [(pid, "", 0) for pid in sorted(roles)], "val")
     model.load_state_dict(torch.load(output / "best.pt", map_location="cpu", weights_only=True))
     rows, _ = evaluate_model(model.cuda(), loader, "cuda")
-    if len(rows) != len(roles) or {r[0] for r in rows} != roles.keys() or any(
-            not math.isfinite(logit) or not 0 <= prob <= 1 for _, _, logit, prob in rows):
-        raise ValueError("Invalid final score membership or values")
-    with atomic_output(scores) as path, path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
-        writer.writerow(["patientId", "logit", "lung_opacity_score", "split",
-                         "checkpoint_sha256", "preprocessing_id"])
-        writer.writerows((pid, logit, prob, roles[pid], provenance["checkpoint_sha256"],
-                          CONFIG["preprocessing"]) for pid, _, logit, prob in rows)
-    result = {**provenance, "scores_sha256": sha256(scores)}
-    write_json(marker, result)
-    return result
+    return publish_scores(output, rows, roles, provenance)
