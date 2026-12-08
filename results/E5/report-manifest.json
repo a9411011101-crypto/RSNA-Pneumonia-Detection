@@ -1,10 +1,10 @@
 {
   "run_id": "resnet18-train-only-v1",
   "training_commit": "e543a345f9e0e97672e2057876910263239bab49",
-  "status": "PARTIAL_ACCEPTANCE",
+  "status": "COMPLETED",
   "audit": {
     "archived_outputs": "PASS",
-    "independent_e1_train_membership": "INCONCLUSIVE",
+    "independent_e1_train_membership": "PASS",
     "development_raw_probabilities": "NOT EXPORTED",
     "validation_scores": "PASS"
   },
@@ -62,5 +62,22 @@
       "sha256": "d79f48183161be6e721fa9036435b61b0cc64e04f30567fa695e7747194a2bef",
       "bytes": 2064
     }
+  },
+  "train_membership_verification": {
+    "train_sha256": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+    "official_train_unique": 21347,
+    "official_train_duplicates": 0,
+    "training_unique": 17077,
+    "development_unique": 4270,
+    "training_duplicates": 0,
+    "development_duplicates": 0,
+    "missing_ids": 0,
+    "extra_ids": 0,
+    "training_development_overlap": 0,
+    "training_validation_overlap": 0,
+    "development_validation_overlap": 0,
+    "validation_unique": 5337,
+    "reproduced_roles_and_order": true,
+    "checked_on": "2026-12-09"
   }
 }

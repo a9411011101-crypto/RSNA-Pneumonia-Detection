@@ -75,7 +75,7 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | E5-B 可報告 Development 的 AP 選模與早停，原 Train 全集待獨立比對。融合尚無結果。 [實驗規劃](../experiments/E5.md) · [正式分類圖表及限制](../results/E5/README.md) |
+| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | E5-B 可報告 Development 的 AP 選模與早停，原 Train 全集已獨立比對。融合尚無結果。 [實驗規劃](../experiments/E5.md) · [正式分類圖表及限制](../results/E5/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認有證據支持的策略能否提供獨立或互補貢獻。 | 先以最小消融分辨單項及組合，長期再拆解 HNM 難度與跨輪多樣性。 | 比較 AP、Recall、錯誤轉移及成本。分類融合按 E5 結果決定，全局縮框暫不納入。 [實驗規劃](../experiments/E6.md) |
 
 ## 圖表閱讀指引
@@ -111,4 +111,4 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 | 9. 錯誤分析 | 用 E0／E1 分組 FP/image 和 E1 的 TP／FP／FN。 [圖表閱讀指引](#圖表閱讀指引) | 「先看哪些分組多畫框，再檢查漏框或定位偏差。」 | 把 FP/image 當 FP 影像率，或把無 GT 組當 FN。 |
 | 10. Ablation Study | E6 完成後加一張逐項移除的對照表。 [E6 紀錄](../experiments/E6.md) | 「每次拿掉一項，觀察模型表現及成本變化。」 | 一次移除多項後把差異全歸給單一策略。 |
 | 11. 研究限制 | 列出切分來源、單次訓練、環境與原始資料核對範圍。 [E1 限制](../results/E1/E1_analysis_summary.md) | 「結果限於目前的資料切分、環境與評估條件。」 | 由單次驗證結果推論外部泛化或臨床效用。 |
-| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。接下來先核對分類器的資料隔離，再比較融合和單純調整偵測門檻。」 | 提前承諾 E5／E6 會帶來提升。 |
+| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。分類器資料隔離已核對，接下來先審查比較融合與單純調整偵測門檻的協定。」 | 提前承諾 E5／E6 會帶來提升。 |

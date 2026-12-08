@@ -1,6 +1,6 @@
 # E5-B｜Train-only ResNet18 正式 Run 驗收
 
-**部分驗收。** `resnet18-train-only-v1` 已取得 FROZEN 訓練及 FP32 分數原件。本機通過封存完整性、權重和 Validation 分數核對。E1 原始 Train 全集的獨立成員比對仍待補件。E5 整體仍在規劃階段，融合尚未執行。 [研究設計與 E5-C 待審協定](../../experiments/E5.md) · [公開回執](report-manifest.json)
+**E5-B Completed。** `resnet18-train-only-v1` 的 FROZEN 訓練、FP32 分數、封存完整性及資料隔離均通過驗收。E5 整體維持 Planned，融合尚未執行。 [研究設計與 E5-C 待審協定](../../experiments/E5.md#e5-c待審搜尋協定) · [公開回執](report-manifest.json)
 
 ## 檔案與驗證層級
 
@@ -9,13 +9,13 @@
 | 私有檔案 | 結果 |
 | --- | --- |
 | `split_manifest.json` | PASS，SHA-256、來源／切分雜湊與正式 E1 記錄一致，包含 Stage 2 註解診斷與快取回執。原始資料檔位元仍需獨立核對。 |
-| `classifier_split.json` | PASS，雜湊、唯一 ID、三類映射、Train／Development 互斥及重建子切分一致，兩組均不與正式 E1 Validation 重疊。與原始 E1 Train 全集等同仍為 INCONCLUSIVE。 |
+| `classifier_split.json` | PASS，雜湊、唯一 ID、三類映射、Train／Development 互斥、兩組聯集等於原始 E1 Train，均與 E1 Validation 互斥。由凍結設定重算的兩份有序清單完全一致。 |
 | `training_manifest.json`、`training_history.json` | PASS，FROZEN、設定、歷史與 LR 排程可核對，按 AP 重現最佳輪 3 及輪 6 停止。 |
 | `development_metrics.json`、`development_curves.png` | PASS，雜湊、最佳輪紀錄、計數衍生指標與 PNG 可讀性。缺 Development 逐影像分數，ROC-AUC、AP、Brier 及曲線點僅可核對封存證據。 |
 | `best.pt`、`resume.pt` | PASS，檔案 SHA-256 與封存一致。CPU 以 `weights_only=True` 並限縮允許 NumPy scalar／dtype 載入 Resume，確認 best 張量逐一等於 Resume 的最佳狀態，與最後一輪 model 有差異。第 3 輪的標記來自 Resume 與 AP 歷史，未重跑訓練。 |
 | `prediction_manifest.json`、`classification_scores.csv` | PASS，權重、前處理、訓練與 E1／E3 回執、分數 SHA-256 一致。5,337 個唯一 ID 完整對齊 E1，分屬 Calibration 2,668／Holdout 2,669，分數有限、落在 [0,1] 且與 sigmoid(logit) 一致。 |
 
-訓練／Development 共 17,077／4,270 張，Normal 5,629／1,452、異常無陰影 7,601／1,856、Lung Opacity 3,847／962。原件記錄 Stage 2 30,227 列、26,684 個唯一 ID、3,543 筆一致重複且衝突或缺漏為 0。訓練與選模程式只讀 `images/train`，正式 Validation 於凍結後才讀。沒有使用 Hidden Test 的流程證據，實際全訓練池的獨立確認仍需要 `train_split.csv`；Dataset ID 無法證明自然人層級隔離或排除異 ID 重複影像。
+訓練／Development 共 17,077／4,270 張，Normal 5,629／1,452、異常無陰影 7,601／1,856、Lung Opacity 3,847／962。原件記錄 Stage 2 30,227 列、26,684 個唯一 ID、3,543 筆一致重複且衝突或缺漏為 0。訓練與選模程式只讀 `images/train`，正式 Validation 於凍結後才讀。原始 E1 Train 全集核對通過，與驗收的流程均支持這兩組取自正式 Train。Dataset ID 無法證明自然人層級隔離或排除異 ID 重複影像。
 
 ## 正式分類結果
 
@@ -46,4 +46,6 @@ Train Loss 持續下降，第 4 輪 ROC-AUC 更高但 AP 未改善，第 5 輪 D
 
 圖二為原 Run 匯出的正式彙總 PNG，與原 Manifest 雜湊一致。ZIP 未附 Development 逐影像分數，因此已保留原圖，未從 AUC 或 AP 推造曲線點。
 
-**必要補件。** 從私有 Drive `E0_rerun/splits/stage2_seed42_v1/` 提供原位元的 `train_split.csv`，即可和 E1 公開雜湊及 E5 兩子集聯集核對。若需獨立驗證標籤來源，再於私有環境讀取 `stage_2/stage_2_train_labels.csv`、`stage_2/stage_2_detailed_class_info.csv`。大容量 PNG ZIP 可在 Drive 原地驗雜湊，無需重新匯出或訓練。
+**2026-12-09 成員核對。** 私有收件的原始 `train_split.csv` SHA-256 為 `16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040`，與 E1 正式回執一致。21,347 個唯一 ID 在分類器兩子集恰好各出現一次，缺漏、額外、重複與交集皆為 0。CSV 原 Class／Target 映射一致，依排序後 ID、二元分層、seed 42 及 80／20 重現清單。正式 Validation 使用已核對的 E1 封存 ID 比對。
+
+**必要補件：無。** 原 Stage 2 CSV 及完整快取的本機原始位元核對仍屬證據限制。Development 逐影像分數未附，無法獨立重算 ROC-AUC、AP、Brier 或曲線點。此驗收未重新訓練或推論。
