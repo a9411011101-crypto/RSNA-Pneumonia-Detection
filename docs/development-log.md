@@ -1,5 +1,11 @@
 # 開發日誌
 
+## 2026-12-08｜Research Roadmap v2
+
+- 以 `bcd940940caa29b9014882a77abcab876d6a8891` 的正式成果為基礎，同步研究問題、報告入口與 E0～E4、S1／S2 的狀態。課堂 Checkpoint 2 以 E0～E4 為範圍。
+- S1 的低信心定位候選及小病灶 Recall 缺口促成 E5 新假設。S2 未在預設網格找到優於原框的設定，因此 E6 暫不納入全局縮框。E5 分類器來源仍待確認，E6 的策略納入依實驗證據決定。
+- 本次僅更新文件。保留 E1 Replay PASS、Official Metric Parity INCONCLUSIVE、Hidden Test 私有原件待核對與完整 Audit Gate 未結案。 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
+
 ## 2026-12-02
 
 - 建立研究目錄、E0～E6 紀錄與設定草稿。

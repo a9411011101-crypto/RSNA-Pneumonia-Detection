@@ -11,3 +11,5 @@
 - [ResNet18 分類](resnet18/README.md)
 
 每個實驗目錄保存可公開的彙總指標、圖表與來源說明。含識別碼的逐筆預測、原始影像與權重保存在 Drive。
+
+課程階段報告主線為 E0～E4，S1／S2 為已完成的 Repository 補充證據。S1 指向低信心漏檢與小病灶。S2 固定網格選回原框。E5／E6 保持 Planned。 [研究問題與後續規劃](../docs/E3-E6-research-decision-review.md#research-roadmap-v2)

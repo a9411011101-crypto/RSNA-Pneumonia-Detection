@@ -20,7 +20,7 @@
 
 ## E1 Colab 執行入口
 
-E1 維持 Planned，直到使用者正式執行。先在 Colab 開啟 GPU、掛載 Drive，並將審查後含 E1 程式的 repo 取得到 `/content/RSNA-Pneumonia-Detection`。未推送前請上傳本機審查版的程式與設定，GitHub 目前的 main 不含本次未提交變更。
+E1 正式訓練、Validation 與 Replay 已完成。下列命令保留為原有重現入口，執行須沿用記錄的程式版本、固定切分與獨立 Run 路徑。需要查核正式結果時，優先讀回執與封存產物。 [正式 E1 紀錄](../results/E1/E1_analysis_summary.md) · [Replay](leaderboard-audit.md#replay-v2-驗收紀錄)
 
 ```python
 from google.colab import drive
@@ -63,7 +63,7 @@ SSD 工作目錄為 `/content/rsna_e1`，Drive 產物目錄為 `E1/runs/e1_yolov
 | evaluation/plots/ | 26 張 PNG 與獨立圖檔驗證紀錄 |
 | evaluation/prediction_batches/ | 中斷恢復用私有批次預測與雜湊 |
 
-26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。官方 RSNA Score 尚無已驗證的本地評分器。
+26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。本機 RSNA-style AP 可重現，與 Kaggle 官方評分的一致性仍為 INCONCLUSIVE。
 
 Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影像數及報告圖數。Ultralytics 的 Epoch／Batch、GPU 記憶體、loss 及每輪驗證仍直接輸出到儲存格。日誌按每次呼叫分檔，正式模式寫入 `E1/run_logs/e1_yolov8n_30ep_v1/`，Smoke 寫入 `E1/smoke/run_logs/e1_smoke_yolov8n_1ep_v2/`。這些是帶 UTC 時間的階段事件與每 epoch 摘要。批次進度只顯示在儲存格，Drive 日誌不逐 batch 寫入。Colab 若被強制回收，最後一筆記錄可能是中斷階段的 START。
 

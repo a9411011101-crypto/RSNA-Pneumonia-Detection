@@ -7,17 +7,19 @@
 | 實驗 | 狀態 | 成果或後續工作 |
 | --- | --- | --- |
 | [E0](experiments/E0.md) | Completed | Historical E0。Kaggle Late Submission Private **0.11762**、Public **0.05952**。 |
-| [E0 Rerun](experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | SSD run 的 YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
+| [E0 Rerun](experiments/E0.md#e0-rerun) | SSD 獨立驗證已核對 | YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
 | [E1](experiments/E1.md) | 已完成（Run Manifest 47／47 項已核對） | YOLOv8n，30 epochs。mAP50 **0.378120**，mAP50–95 **0.155125** |
 | [E2](experiments/E2.md) | 正式產物與跨 Run 回執已驗證，研究結案 | YOLOv8s，30 epochs。mAP50 **0.382356**，mAP50–95 **0.156553** |
 | [E3](experiments/E3.md) | Phase 1／2 完成 | 兩模型均選回 confidence 0.10／NMS 0.70，保留集 Recall 達標 |
 | [E4](experiments/E4.md) | 正式摘要已核對 | E4-H 主 AP 0.172011，高於 E4-R、低於 E1 |
-| [E5](experiments/E5.md) | Planned | ResNet18＋YOLOv8 分類融合 |
-| [E6](experiments/E6.md) | Planned | 有效策略整合＋Ablation Study |
+| [S1](results/S1/README.md) | 完成（內部診斷） | 902 個 FN 中，839 個有 IoU ≥0.50 的低信心封存候選，仍需評估正式匹配 |
+| [S2](results/S2/README.md) | 完成（固定網格） | Calibration 主 AP 選回 1.00 原框，Holdout 確認恆等比較 |
+| [E5](experiments/E5.md) | Planned，分類器來源待驗收 | ResNet18＋YOLOv8 分類融合，對照門檻並追蹤背景 FP、低信心候選及小病灶 Recall |
+| [E6](experiments/E6.md) | Planned，依證據選元件 | 有效策略整合＋Ablation Study，全局縮框暫不納入 |
 
-[ResNet18 分類器](results/resnet18/README.md)已完成，Validation AUC 為 **0.8852**。其實驗編號與原始產物待確認。
+[ResNet18 分類器](results/resnet18/README.md)的 Validation AUC **0.8852** 為既有回報。訓練與選模的資料來源待確認。
 
-E0 SSD／E1 比較見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E1／E2 指標、錯誤與成本見 [E2 分析摘要](results/E2/E2_analysis_summary.md)。[E3 正式結果](results/E3/README.md)已核對。[E4 正式報告與圖表](results/E4/README.md)已整理。E5～E6 維持 Planned，後續比較順序見 [研究決策](docs/E3-E6-research-decision-review.md)。
+**課程階段報告以 E0～E4 為主。** Repository 另歸檔 S1／S2。研究問題、流程圖、後續假設及條件式延伸見 [Research Roadmap v2](docs/E3-E6-research-decision-review.md#research-roadmap-v2)。正式數據、圖表與來源見 [結果總覽](results/README.md)。
 
 E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。E5／E6 等待 E0～E4 Research Audit Gate 完成。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
 
