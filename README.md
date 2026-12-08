@@ -19,7 +19,7 @@
 
 E0 SSD／E1 比較見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E1／E2 指標、錯誤與成本見 [E2 分析摘要](results/E2/E2_analysis_summary.md)。[E3 正式結果](results/E3/README.md)已核對。[E4 正式報告與圖表](results/E4/README.md)已整理。E5～E6 維持 Planned，後續比較順序見 [研究決策](docs/E3-E6-research-decision-review.md)。
 
-E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。E5／E6 等待 E0～E4 Research Audit Gate 完成。下一項為 Official Metric Parity Audit，待指示啟動。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
+E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。E5／E6 等待 E0～E4 Research Audit Gate 完成。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
 
 ## 組員報告入口
 

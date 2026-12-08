@@ -47,3 +47,7 @@
 ## 2026-12-08｜E1 Validation Replay v2 驗收
 
 v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 CUDA 預檢、階段耗時、心跳與兩路吞吐量。Tesla T4 重播 `SUCCESS`，三組比較各 5,337 張同序一致。已核對 Replay Summary 與回執，Colab 及本機獨立 `--verify-run` 退出碼均為 0。71 項 CPU 測試通過，涵蓋回執竄改、輸出保護、比較分類與進度錯誤傳遞。 [正式驗收證據](leaderboard-audit.md#replay-v2-驗收紀錄)
+
+## 2026-12-08｜Official Metric Parity Audit
+
+獨立 CPU 評分與現行版本在 E1 的 5,337 張封存影像及兩種座標上完全一致，另逐項量測分數序列化、匹配、端點及分母。官方服務證據尚不足，判定 INCONCLUSIVE。正式評分器、E0～E4 產物與 E4 Bootstrap 保留原版。 [稽核細節](leaderboard-audit.md#official-metric-parity-audit)

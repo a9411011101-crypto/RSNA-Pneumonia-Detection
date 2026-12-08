@@ -1,5 +1,81 @@
 # E1 Stage 2 Late Submission｜Pipeline Audit
 
+## Official Metric Parity Audit
+
+**INCONCLUSIVE（2026-12-08）。** 兩套本機實作在已驗證的 E1 封存輸入與相同規則下逐框配對一致。公開說明足以核對評分的主要結構。官方服務程式、可餵相同輸入的官方測試入口、Hidden Test GT 均未取得，無法確認服務端的邊界實作與實際分母。
+
+### 官方規則與實作證據
+
+查閱日期為 2026-12-08。官方 Evaluation 直開未回傳可讀正文，搜尋索引與同一競賽的官方 Overview 版面提供可讀 Evaluation 段落。Stage 2 Data 明示沿用既有評分與格式。既有雙空討論連結本次未能讀取正文。沒有把第三方做法當作官方程式。 [Evaluation](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/evaluation) · [可讀官方 Overview](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/cvpr-26-and-clef-26-context) · [Stage 2 Data](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images) · [雙空討論](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64341)
+
+| 規則 | 證據等級 | 現行／參考實作 |
+| --- | --- | --- |
+| IoU 交集／聯集，框為左上 XY、寬、高 | 官方明確支持。內部像素端點與計算精度未公布 | 皆採連續面積、無額外加 1。另測端點加 1 的反事實版本。 |
+| IoU 0.40 至 0.75，間距 .05，嚴格越過門檻 | 官方明確支持 | 現行將門檻移至下一個浮點值再用 ≥，獨立實作直接用 >。 |
+| Confidence 由高至低 | 官方明確支持。相同信心值的排序尚未確認 | 兩者同分維持原順序。另測反轉同分順序。 |
+| 一個命中關聯一個預測與一個 GT | 官方 TP／FP／FN 定義支持一對一解讀。多可配 GT 的優先順序、同 IoU 決勝與重複框的精確服務端行為尚未確認 | 皆採預測優先、當下最高可用 IoU、同 IoU 取最後 GT。GT 不重用，多餘框計 FP。另測第一個合格 GT、GT 優先及同 IoU 取第一個。 |
+| 單影像分數 TP／(TP＋FP＋FN)，平均八門檻，再平均影像 | 官方明確支持 | 兩者皆同。另以全資料框數加總的 micro 平均作負對照。 |
+| 無 GT 有框、或有 GT 無框 | 官方明確支持背景誤判以 0 納入。有 GT 無框由公布公式可推導為 0 | 兩者皆計 0，皆納入分母。 |
+| 無 GT 又無框與分母 | 既有研究紀錄引用主辦討論支持排除，本次未獨立讀回正文。公開公式未定義 0／0，服務端分母尚未確認 | 兩者沿用雙空排除，另測納入雙空為 0。 |
+| PredictionString 五欄、空列、多框 | 官方格式明確支持。伺服器接受的小數精度、裁切、取整與解析邊界尚未確認 | 內部檢查實際 formatter 的數字往返。分離分數解析與整數座標效果。 |
+| 保存地板、confidence >0.10、NMS 0.70、max_det 300 | 專案固定 operating point | 沿用 E1 正式回執，未改候選或查找更有利設定。 |
+
+### 程式呼叫與比較範圍
+
+- E0 歷史與重現的原生 YOLO Validation 由 Ultralytics 評分。Historical Kaggle 分數屬外部歷史紀錄。E1／E2 也維持原生 YOLO mAP，另有固定診斷 TP／FP／FN 與封存 RSNA-style AP。
+- 現行 RSNA-style AP 由 `src/rsna_ap.py` 的 `score`／`image_precision` 經 `src/run.py:box_assignments`。E3 Confidence 與 NMS 掃描經 `src/e3.py:operation` 使用固定 **IoU ≥0.50**，優先比較背景 FP/image 並限制 Recall。E4 評估同時呼叫 `score` 與 `operation`，其配對 Bootstrap 直接用 `image_precision` 的逐影像貢獻。YOLO Native mAP 採另一套 PR 定義。
+- Leaderboard 的 `prediction_string` 負責裁切、取整與串列，Replay Audit 用正式 `score` 檢查序列化，未另定正式評分器。本次 [獨立參考實作](../src/rsna_reference.py) 自行計算 IoU 矩陣、匹配與影像平均。只有比較入口才呼叫現行分支；預先指定 AP 絕對容差 `1e-12`，框數及配對 ID 要求完全一致。 [正式評分器](../src/rsna_ap.py) · [E4 評估管線](../src/e4_eval.py) · [Submission 工具](../src/leaderboard.py)
+
+### E1 同資料評分與跨資料集分差
+
+5,337 張、1,203 陽性、4,134 背景、1,898 GT。嚴格操作點保留 3,121 框，含 355 張無預測陽性及 528 張有預測背景。兩套實作均以 1,731 張計分，排除 3,606 張雙空影像。兩套實作的逐影像分數、框級三計數及配對沒有差異，涵蓋八個門檻、浮點與整數兩份輸入。
+
+| 評分 | 資料／來源 | AP 或分數 |
+| --- | --- | ---: |
+| 現行 Floating | E1 Internal Validation 封存 | 0.18439967263624107 |
+| 現行 Submission Coordinates | 同資料，套用正式格式 | 0.18436648923000742 |
+| Independent Reference Floating | 同資料，實際 CPU 計算 | 0.18439967263624107 |
+| Independent Reference Submission Coordinates | 同資料，實際 CPU 計算 | 0.18436648923000742 |
+| Kaggle Private | 既有研究者正式提交回報 | 0.12297 |
+| Kaggle Public | 同次提交回報 | 0.07936 |
+
+Replay 回執核對了提交 CSV SHA-256，沒有包含 Kaggle 官方出分頁、Submission ID 或 Hidden Test GT。因此 Kaggle 分數的證據層級維持研究者回報。Internal AP 減 Private 為 **0.06142967（相對 Internal 低 33.31%）**，減 Public 為 **0.10503967（56.96%）**。Private 減 Public 為 **0.04361（Public 相對 Private 低 35.46%）**。即使用整數 Internal AP，兩道分差仍為 **0.06139649／0.10500649**。這些都是跨不同資料的觀察差距，未作因果分解。
+
+| IoU | 浮點 AP | 浮點 TP／FP／FN | 整數 AP | 整數 TP／FP／FN | 取整造成框計數變化的影像 |
+| --- | ---: | --- | ---: | --- | ---: |
+| 0.40 | 0.253775687 | 1107／2014／791 | 0.254401530 | 1108／2013／790 | 3 |
+| 0.45 | 0.238880636 | 1059／2062／839 | 0.237725235 | 1055／2066／843 | 4 |
+| 0.50 | 0.222257985 | 996／2125／902 | 0.221892108 | 994／2127／904 | 4 |
+| 0.55 | 0.202448351 | 929／2192／969 | 0.201601056 | 926／2195／972 | 5 |
+| 0.60 | 0.183885588 | 854／2267／1044 | 0.184232208 | 856／2265／1042 | 2 |
+| 0.65 | 0.159234271 | 752／2369／1146 | 0.158309950 | 749／2372／1149 | 7 |
+| 0.70 | 0.128755055 | 631／2490／1267 | 0.130424885 | 634／2487／1264 | 15 |
+| 0.75 | 0.085959809 | 445／2676／1453 | 0.086344942 | 446／2675／1452 | 9 |
+
+| 單項擾動 | 浮點 ΔAP | 整數 ΔAP | 實測差異 |
+| --- | ---: | ---: | --- |
+| Confidence 格式往返，保留浮點框 | 0 | 0 | 3,121 個分數完全往返。 |
+| 改用正式提交整數座標 | −0.0000331834 | — | 49 張在至少一個 IoU 門檻有計數變化。裁切取整造成框幾何差，部分 IoU 跨門檻或配對改變。相對浮點 AP 下降約 0.018%。 |
+| 現行換成獨立參考 | 0 | 0 | 0 張改變，配對完全相同。 |
+| 改成 ≥、第一個合格 GT、GT 優先、相同 confidence 反序、相同 IoU 改取第一個 | 0 | 0 | 五項各自測試，均無配對與框數變化。 |
+| IoU 面積端點加 1 | +0.0007081992 | +0.0007023534 | 18／23 張計數變化。浮點在 0.75 最多（4 張），整數在 0.65 最多（7 張）。 |
+| 雙空視為零並納入 | −0.1245915720 | −0.1245691512 | 框配對不變，分母由 1,731 改為 5,337。 |
+| 先全資料加總框再算 micro | +0.0215358338 | +0.0213571132 | 框配對不變，變動來自不同影像權重。官方文字支持逐影像平均。 |
+
+前兩項可用同資料量測；最後三項為各自獨立擾動，不能用來解釋 Kaggle 分數，也不可加總。各 IoU 的差異病例留在本機私有收件區。重算安全彙總可執行：
+
+```powershell
+python -m src.rsna_reference --archive _inbox/E1/evaluation-20261204T181422Z-1-001.zip --receipt _inbox/E1/evaluation_manifest.json
+```
+
+### 對既有研究與下一步的影響
+
+沒有觀察到現行與參考評分邏輯在 E1 的差異。取整造成極小的整體 ΔAP，仍可在固定 IoU 0.50 移動兩個淨 TP。端點、雙空分母及平均定義在不同資料或模型上可能有不同效應，E1 單臂不能用於認證 E0～E4 排序。E0／E1／E2 Native mAP 與 E3 固定操作點選擇不由本次 RSNA-style AP 比對重算。E4-R／H 以逐影像 AP 做比較，若未來有官方可執行證據證明計分改變，才應對齊各臂封存預測、重算正式結果及配對區間後更新 Forest Plot 與決策。
+
+已將 E4 原始 Summary 的 Bootstrap 與正式 CSV 核對一致。20,000 次配對重抽、seed 42、5,337 張驗證影像的既有區間為 H−R **+0.017609 [+0.012942, +0.022320]**、R−E1 **−0.029997 [−0.039318, −0.020815]**、H−E1 **−0.012388 [−0.020452, −0.004256]**。未重抽或改動圖表。 [正式 Bootstrap CSV](../results/E4/bootstrap.csv)
+
+目前沒有足夠證據校正正式評分器、正式重新評分、重跑推論或訓練。最小工作是取得可驗證的官方服務實作、官方可重算案例或主辦確認，先釐清雙空分母、多候選匹配及解析，再安排唯讀檢查已有 Hidden Test 端到端證據、標註／資料分布與 Validation 選模偏差。Hidden Test 分數不參與參數選擇。E5／E6 保持 Planned。
+
 ## Replay v2 驗收紀錄
 
 **正式驗收 PASS（2026-12-08）。** Colab Tesla T4 的 FINAL SUMMARY 為 `SUCCESS`。在候選門檻 0.001 與嚴格 confidence >0.10 下，Archive／PNG、Archive／DICOM、PNG／DICOM 各 **5,337／5,337** 同序精確一致。準備圖像素與 PredictionString 差異均為 **0**。本機核對四份私有收件並重跑 `--verify-run`，退出碼為 **0**。收件中的 Colab Verify 日誌輸出與 Summary 相同，錄得退出碼亦為 **0**。

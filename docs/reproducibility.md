@@ -85,7 +85,7 @@ Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray�
 | --- | --- |
 | 正式產物完整性 | E0～E4 沿用既有各 Run 的回執與證據界線。此次通過 E1 Replay 與正式 Evaluation 存檔交叉核對。 |
 | 資料品質與 Data Leakage | E1 Replay 核對既定 Validation 切分與來源，獨立資料品質與外洩稽核待辦。 |
-| Official Metric Parity Audit | 待指示後開始。已有本機 RSNA-style AP 實作，官方服務一致性仍待驗證。 |
+| Official Metric Parity Audit | INCONCLUSIVE。E1 封存資料上兩套本機實作逐影像及八個 IoU 門檻一致。官方服務的精確實作尚未確認。 [稽核結果](leaderboard-audit.md#official-metric-parity-audit) |
 | 推論與 Submission 流程 | E1 固定 Validation 的三方重播及實際提交 CSV 回執通過。Hidden Test 端到端流程仍待獨立查驗。 |
 | 實驗可重現性 | E1 固定權重及 Validation 推論已重現。全系列重現性彙整待辦。 |
 | 泛化能力與錯誤分析 | 保留既有內部錯誤分析與 E1 Kaggle 分數回報。跨實驗外部泛化未驗收。 |
