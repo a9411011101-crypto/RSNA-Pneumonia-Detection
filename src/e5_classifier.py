@@ -1,0 +1,340 @@
+"""Train-only E5 classifier and independent frozen-score export."""
+import csv
+import json
+import math
+import platform
+import random
+import time
+from collections import Counter
+
+from .analysis import read_csv, read_json
+from .dataset import LABEL_FILES, atomic_output, inspect_cache, sha256, stage_cache, write_json
+from .e1 import REPO, cache_paths, implementation_digest, layout, verified_split
+from .e2 import check_e1_cache
+
+CONFIG = {
+    "seed": 42, "development_fraction": 0.20, "input": 224, "batch": 64,
+    "epochs": 12, "patience": 3, "lr": 0.0003, "weight_decay": 0.0001,
+    "initializer": "IMAGENET1K_V1", "rotation": 7, "diagnostic_threshold": 0.5,
+    "preprocessing": "e5-png-square224-bilinear-imagenet-v1",
+}
+CLASSES = {"Normal": 0, "No Lung Opacity / Not Normal": 0, "Lung Opacity": 1}
+REPORT = REPO / "results/E1/report-manifest.json"
+
+
+def split_plan(groups, class_rows, label_rows):
+    from sklearn.model_selection import train_test_split
+
+    population = groups["train"] | groups["val"]
+    classes = {r["patientId"]: r["class"] for r in class_rows}
+    targets = {}
+    for row in label_rows:
+        pid, target = row["patientId"], int(row["Target"])
+        if target not in (0, 1) or (pid in targets and targets[pid] != target):
+            raise ValueError("Inconsistent Stage 2 targets")
+        targets[pid] = target
+    if (groups["train"] & groups["val"] or len(classes) != len(class_rows)
+            or classes.keys() != population or targets.keys() != population
+            or any(CLASSES.get(group) != targets[pid] for pid, group in classes.items())):
+        raise ValueError("Stage 2 labels or membership differ from the fixed split")
+    ordered = sorted(groups["train"])
+    train, dev = train_test_split(ordered, test_size=CONFIG["development_fraction"],
+                                  random_state=CONFIG["seed"], stratify=[targets[p] for p in ordered])
+    if set(train) & set(dev) or set(train) | set(dev) != groups["train"]:
+        raise ValueError("Classifier split does not partition Train")
+    return {role: [(pid, classes[pid], targets[pid]) for pid in ids]
+            for role, ids in (("training", sorted(train)), ("development", sorted(dev)))}
+
+
+def prepare(project, work, output):
+    _, split = layout(project)
+    raw = project / "stage_2"
+    groups, source = verified_split(split, read_json(REPO / "configs/E0.json")["rerun"], raw)
+    report = read_json(REPORT)
+    if source["splits"] != report["split_hashes"] or source["inputs"] != report["source_csv_hashes"]:
+        raise ValueError("Split or annotation digest differs from E1")
+    plan = split_plan(groups, read_csv(raw / LABEL_FILES[1]), read_csv(raw / LABEL_FILES[0]))
+    archive, sidecar = cache_paths(project)
+    _, provenance, _ = inspect_cache(archive, sidecar, split)
+    check_e1_cache(project, {"receipts": report["source_receipts_sha256"]}, provenance)
+    dataset = stage_cache(archive, sidecar, split, work / "dataset").parent
+    identity = {"configuration": CONFIG, "source": source, "cache": provenance,
+                "sidecar_sha256": sha256(sidecar),
+                "implementation": implementation_digest(REPO, ("src/e5_classifier.py",))}
+    roles = output / "classifier_split.json"
+    manifest = output / "split_manifest.json"
+    existing = roles.is_file()
+    if existing and read_json(roles) != json.loads(json.dumps(plan)):
+        raise ValueError("Existing classifier role lists differ")
+    if not existing:
+        if manifest.exists():
+            raise ValueError("Missing role lists for existing split manifest")
+        write_json(roles, plan)
+    receipt = {**identity, "roles_sha256": sha256(roles),
+               "counts": {k: dict(Counter(r[1] for r in v)) for k, v in plan.items()}}
+    if manifest.exists() and read_json(manifest) != receipt:
+        raise ValueError("Existing E5 run has different source or configuration")
+    if not manifest.exists():
+        write_json(manifest, receipt)
+    print("Verified classifier role counts:", receipt["counts"], flush=True)
+    return dataset, plan, groups
+
+
+def model_and_loader(dataset, rows, partition, *, augment=False, weights=False, make_model=True):
+    import torch
+    from PIL import Image
+    from torchvision import transforms as T
+    from torchvision.models import ResNet18_Weights, resnet18
+
+    transforms = [T.Resize((CONFIG["input"], CONFIG["input"]), antialias=True)]
+    if augment:
+        transforms.append(T.RandomRotation(CONFIG["rotation"], interpolation=T.InterpolationMode.BILINEAR))
+    transform = T.Compose([*transforms, T.ToTensor(),
+                           T.Normalize([.485, .456, .406], [.229, .224, .225])])
+
+    class Images(torch.utils.data.Dataset):
+        def __len__(self):
+            return len(rows)
+
+        def __getitem__(self, i):
+            pid, _, label = rows[i]
+            with Image.open(dataset / "images" / partition / f"{pid}.png") as image:
+                return transform(image.convert("RGB")), float(label), pid
+
+    loader = torch.utils.data.DataLoader(Images(), batch_size=CONFIG["batch"], shuffle=augment,
+                                        num_workers=0, pin_memory=torch.cuda.is_available())
+    model = None
+    if make_model:
+        model = resnet18(weights=ResNet18_Weights[CONFIG["initializer"]] if weights else None)
+        model.fc = torch.nn.Linear(model.fc.in_features, 1)
+    return model, loader
+
+
+def evaluate_model(model, loader, device, loss=None):
+    import torch
+
+    model.eval()
+    rows, total = [], 0.0
+    with torch.inference_mode():
+        for images, targets, ids in loader:
+            logits = model(images.to(device)).flatten().float()
+            if loss is not None:
+                total += loss(logits, targets.to(device=device, dtype=torch.float32)).item() * len(ids)
+            rows.extend(zip(ids, targets.tolist(), logits.cpu().tolist(), logits.sigmoid().cpu().tolist()))
+    return rows, total / len(rows)
+
+
+def metrics(rows):
+    from sklearn.metrics import (average_precision_score, brier_score_loss, confusion_matrix,
+                                 f1_score, precision_score, recall_score, roc_auc_score)
+
+    _, truth, logits, scores = zip(*rows)
+    if not all(math.isfinite(v) for v in logits) or not all(0 <= v <= 1 for v in scores):
+        raise ValueError("Invalid classifier scores")
+    predicted = [p >= CONFIG["diagnostic_threshold"] for p in scores]
+    tn, fp, fn, tp = confusion_matrix(truth, predicted, labels=[0, 1]).ravel()
+    return {"roc_auc": roc_auc_score(truth, scores), "pr_auc": average_precision_score(truth, scores),
+            "precision": precision_score(truth, predicted, zero_division=0),
+            "recall": recall_score(truth, predicted), "specificity": float(tn / (tn + fp)),
+            "f1": f1_score(truth, predicted), "brier": brier_score_loss(truth, scores),
+            "confusion": [[int(tn), int(fp)], [int(fn), int(tp)]]}
+
+
+def plot_development(output, rows, history):
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from sklearn.calibration import calibration_curve
+    from sklearn.metrics import precision_recall_curve, roc_curve
+
+    _, truth, _, scores = zip(*rows)
+    fpr, tpr, _ = roc_curve(truth, scores)
+    precision, recall, _ = precision_recall_curve(truth, scores)
+    observed, predicted = calibration_curve(truth, scores, n_bins=10)
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8), layout="constrained")
+    for ax, x, y, title, xl, yl in (
+        (axes[0, 0], fpr, tpr, "ROC", "FPR", "TPR"),
+        (axes[0, 1], recall, precision, "Precision–Recall", "Recall", "Precision"),
+        (axes[1, 0], predicted, observed, "Reliability", "Mean sigmoid score", "Observed fraction"),
+    ):
+        ax.plot(x, y)
+        ax.set(title=title, xlabel=xl, ylabel=yl)
+    axes[1, 0].plot([0, 1], [0, 1], "--", color="gray")
+    for field in ("train_loss", "development_loss"):
+        axes[1, 1].plot([r["epoch"] for r in history], [r[field] for r in history], label=field)
+    axes[1, 1].set(xlabel="Epoch", ylabel="Weighted BCE")
+    axes[1, 1].legend()
+    fig.suptitle("E5-B · Train-only Development")
+    fig.savefig(output / "development_curves.png", dpi=180)
+    plt.close(fig)
+
+
+def save_checkpoint(torch, path, data):
+    with atomic_output(path) as pending:
+        torch.save(data, pending)
+
+
+def verify_frozen(output):
+    receipt = read_json(output / "training_manifest.json")
+    if receipt["status"] != "FROZEN" or receipt["configuration"] != CONFIG:
+        raise ValueError("Training is not frozen under the current protocol")
+    if not {"best.pt", "classifier_split.json", "split_manifest.json"} <= receipt["files"].keys():
+        raise ValueError("Incomplete frozen classifier receipt")
+    for name, expected in receipt["files"].items():
+        if sha256(output / name) != expected:
+            raise ValueError(f"Frozen artifact does not match its receipt: {name}")
+    return receipt
+
+
+def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False):
+    import sklearn
+    import torch
+    import torchvision
+    from torchvision.models import ResNet18_Weights
+
+    if not smoke and (device != "cuda" or not torch.cuda.is_available() or not pretrained):
+        raise RuntimeError("Formal E5-B requires CUDA and ImageNet initialization")
+    if (output / "training_manifest.json").exists():
+        return verify_frozen(output)
+    random.seed(CONFIG["seed"])
+    torch.manual_seed(CONFIG["seed"])
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    resume = output / "resume.pt"
+    model, training = model_and_loader(dataset, plan["training"], "train", augment=True,
+                                       weights=pretrained and not resume.exists())
+    _, development = model_and_loader(dataset, plan["development"], "train", make_model=False)
+    model.to(device)
+    positive = sum(r[2] for r in plan["training"])
+    loss = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor((len(plan["training"]) - positive) / positive,
+                                                            device=device))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=CONFIG["lr"], weight_decay=CONFIG["weight_decay"])
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=CONFIG["epochs"])
+    scaler = torch.amp.GradScaler(device, enabled=device == "cuda")
+    protocol = {"split_sha256": sha256(output / "split_manifest.json"), "device": device,
+                "python": platform.python_version(), "torch": str(torch.__version__),
+                "torchvision": torchvision.__version__, "sklearn": sklearn.__version__, "cuda": torch.version.cuda,
+                "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
+                "initialization": CONFIG["initializer"] if pretrained else "random-smoke",
+                "smoke": smoke}
+    history, best, best_epoch, stale = [], None, 0, 0
+    if resume.exists():
+        state = torch.load(resume, map_location="cpu", weights_only=True)
+        protocol["initializer_sha256"] = state["protocol"]["initializer_sha256"]
+        if state["protocol"] != protocol:
+            raise ValueError("Resume protocol differs from the original run")
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(state["optimizer"])
+        scheduler.load_state_dict(state["scheduler"])
+        scaler.load_state_dict(state["scaler"])
+        history, best, best_epoch, stale = (state[k] for k in ("history", "best", "best_epoch", "stale"))
+        random.setstate(state["python_rng"])
+        torch.set_rng_state(state["cpu_rng"])
+        if device == "cuda":
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
+    else:
+        from pathlib import Path
+        url = ResNet18_Weights[CONFIG["initializer"]].url
+        initial_weights = Path(torch.hub.get_dir()) / "checkpoints" / url.rsplit("/", 1)[-1]
+        protocol["initializer_sha256"] = sha256(initial_weights) if pretrained else None
+    epochs = 1 if smoke else CONFIG["epochs"]
+    for epoch in range(len(history) + 1, epochs + 1):
+        if stale >= CONFIG["patience"]:
+            break
+        start = time.perf_counter()
+        if device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        model.train()
+        total = 0.0
+        lr = optimizer.param_groups[0]["lr"]
+        for images, targets, _ in training:
+            optimizer.zero_grad(set_to_none=True)
+            images = images.to(device)
+            targets = targets.to(device=device, dtype=torch.float32)
+            with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
+                error = loss(model(images).flatten(), targets)
+            scaler.scale(error).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            total += error.item() * len(images)
+        if not math.isfinite(total):
+            raise ValueError("Nonfinite training loss")
+        scheduler.step()
+        rows, dev_loss = evaluate_model(model, development, device, loss)
+        result = metrics(rows)
+        seconds = time.perf_counter() - start
+        history.append({"epoch": epoch, "train_loss": total / len(training.dataset), "lr": lr,
+                        "development_loss": dev_loss, "seconds": seconds, **result,
+                        "peak_gpu_bytes": torch.cuda.max_memory_allocated() if device == "cuda" else 0})
+        if best is None or result["pr_auc"] > history[best_epoch - 1]["pr_auc"]:
+            best, best_epoch, stale = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}, epoch, 0
+        else:
+            stale += 1
+        save_checkpoint(torch, resume, {"protocol": protocol, "model": model.state_dict(), "best": best,
+                        "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
+                        "scaler": scaler.state_dict(), "history": history, "best_epoch": best_epoch,
+                        "stale": stale, "cpu_rng": torch.get_rng_state(), "python_rng": random.getstate(),
+                        "cuda_rng": torch.cuda.get_rng_state_all() if device == "cuda" else []})
+        eta = sum(r["seconds"] for r in history) / len(history) * (epochs - epoch)
+        print(f"{history[-1]} | patience {stale}/{CONFIG['patience']} | max ETA {eta:.0f}s", flush=True)
+    save_checkpoint(torch, output / "best.pt", best)
+    write_json(output / "training_history.json", history)
+    model.load_state_dict(best)
+    rows, _ = evaluate_model(model, development, device)
+    write_json(output / "development_metrics.json", metrics(rows))
+    plot_development(output, rows, history)
+    names = ("best.pt", "resume.pt", "split_manifest.json", "classifier_split.json",
+             "training_history.json", "development_metrics.json", "development_curves.png")
+    receipt = {"status": "SMOKE" if smoke else "FROZEN", "configuration": CONFIG,
+               "best_epoch": best_epoch, "epochs": len(history), "protocol": protocol,
+               "files": {name: sha256(output / name) for name in names}}
+    write_json(output / "training_manifest.json", receipt)
+    return receipt
+
+
+def predict(project, dataset, groups, output, *, archive=None, receipt=None):
+    import torch
+    from .leaderboard_audit import load_reference
+    from .s2_scaling import split_rows
+
+    frozen = verify_frozen(output)
+    split_manifest = read_json(output / "split_manifest.json")
+    if split_manifest["implementation"] != implementation_digest(REPO, ("src/e5_classifier.py",)):
+        raise ValueError("Inference code differs from the frozen classifier protocol")
+    model_run, _ = layout(project)
+    upper = receipt if archive is not None else model_run / "evaluation_manifest.json"
+    reference, best = load_reference(project, archive, upper)
+    if {r["patientId"] for r in reference} != groups["val"]:
+        raise ValueError("E1 candidate archive does not match Validation")
+    split = project / "E3/runs/e3_confidence_phase1_v1/private_split.json"
+    calibration, holdout = split_rows(reference, split, upper, best)
+    roles = {r["patientId"]: role for role, rows in (("calibration", calibration), ("holdout", holdout))
+             for r in rows}
+    scores = output / "classification_scores.csv"
+    marker = output / "prediction_manifest.json"
+    provenance = {"checkpoint_sha256": frozen["files"]["best.pt"], "preprocessing": CONFIG["preprocessing"],
+                  "training_manifest_sha256": sha256(output / "training_manifest.json"),
+                  "e1_evaluation_manifest_sha256": sha256(upper), "e3_split_sha256": sha256(split),
+                  "rows": len(roles), "inference": "FP32", "torch": str(torch.__version__),
+                  "gpu": torch.cuda.get_device_name()}
+    if marker.exists():
+        if read_json(marker) != {**provenance, "scores_sha256": sha256(scores)}:
+            raise ValueError("Existing scores fail provenance verification")
+        return read_json(marker)
+    if scores.exists():
+        raise FileExistsError("Unreceipted score file requires private inspection")
+    model, loader = model_and_loader(dataset, [(pid, "", 0) for pid in sorted(roles)], "val")
+    model.load_state_dict(torch.load(output / "best.pt", map_location="cpu", weights_only=True))
+    rows, _ = evaluate_model(model.cuda(), loader, "cuda")
+    if len(rows) != len(roles) or {r[0] for r in rows} != roles.keys() or any(
+            not math.isfinite(logit) or not 0 <= prob <= 1 for _, _, logit, prob in rows):
+        raise ValueError("Invalid final score membership or values")
+    with atomic_output(scores) as path, path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["patientId", "logit", "lung_opacity_score", "split",
+                         "checkpoint_sha256", "preprocessing_id"])
+        writer.writerows((pid, logit, prob, roles[pid], provenance["checkpoint_sha256"],
+                          CONFIG["preprocessing"]) for pid, _, logit, prob in rows)
+    result = {**provenance, "scores_sha256": sha256(scores)}
+    write_json(marker, result)
+    return result
