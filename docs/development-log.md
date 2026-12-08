@@ -51,3 +51,7 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 ## 2026-12-08｜Official Metric Parity Audit
 
 獨立 CPU 評分與現行版本在 E1 的 5,337 張封存影像及兩種座標上完全一致，另逐項量測分數序列化、匹配、端點及分母。官方服務證據尚不足，判定 INCONCLUSIVE。正式評分器、E0～E4 產物與 E4 Bootstrap 保留原版。 [稽核細節](leaderboard-audit.md#official-metric-parity-audit)
+
+## 2026-12-08｜官方證據補強與 Hidden Test 產物盤點
+
+查到主辦團隊對 Test 三讀、裁決與 GT 面積差異的記錄，仍缺雙空分母、決勝及解析的一手執行證據。用封存框完成 Validation 的無標註分布統計，Hidden Test 原件待私有 Colab 查核。建立唯讀檢查工具，未重訓、重推論、重評或送件。 [盤點及操作](leaderboard-audit.md#官方證據補強與-hidden-test-稽核)

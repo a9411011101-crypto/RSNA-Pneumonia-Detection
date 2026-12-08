@@ -1,5 +1,80 @@
 # E1 Stage 2 Late Submission｜Pipeline Audit
 
+## 官方證據補強與 Hidden Test 稽核
+
+### 官方證據補強
+
+2026-12-08 補查官方 Evaluation、主辦討論、Starter Code 入口及歷史存檔。沒有取得可獨立核驗的官方服務程式或標準測試案例，**Official Metric Parity 維持 INCONCLUSIVE**。新增的一手證據補強的是 Test 標註流程，已停止反覆搜尋服務端規則。
+
+| 來源、角色與日期 | 原文可讀範圍及證據 |
+| --- | --- |
+| RSNA／Kaggle 官方 Evaluation，2018 | 公布八個 IoU 門檻、嚴格 >、信心高者先配對、背景有預測以零分納入及逐影像平均。雙空分母、同信心或同 IoU 決勝與服務端數字精度仍未確認。 [Evaluation](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/evaluation) · [可讀官方說明](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/cvpr-26-and-clef-26-context) |
+| RSNA／Kaggle 官方 Stage 2 Data、Overview，2018 | 可讀規格支持 confidence 加 XYWH、空列及 Stage 2 延用格式。官方列有 Starter Code 入口，未確認有與服務端相同的評分器或預期答案案例。 [Stage 2 Data](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images) · [官方 Overview](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/description) |
+| 既有 Kaggle 討論 #64341 與歷史存檔入口 | 仍無可讀正文或可驗證的歷史副本，原文、作者、日期與對雙空規則的支持均未獨立確認。 [既有討論](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64341) |
+| Anouk Stein、George Shih 等主辦標註團隊，2018 主辦討論、2019 論文 | 競賽 Test 3,000 張由三讀病例選出。標註採讀者共識及必要裁決，部分重疊框取交集。論文報告 Test 平均 GT 面積 51,063 px²，Train 為 77,663 px²。這支持標註程序與框面積差異值得調查。 [主辦討論](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64723) · [標註論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/) |
+| Yicheng Chen 參賽者 Notebook、Phillip Cheng 第三名報告，2018 | 第三名報告明示使用 Chen Notebook 的本機指標。此為社群實作及使用紀錄，無法代表官方服務端。 [Notebook](https://www.kaggle.com/code/chenyc15/mean-average-precision-metric) · [第三名報告](https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/discussion/70632) |
+
+雙空分母仍是優先證據缺口。既有 E1 敏感度顯示，改納 3,606 張雙空影像為零可使 Internal AP 下降 0.12459。匹配決勝與數字解析仍缺同輸入一手證據。官方的 3,000 張是競賽設計數，專案送件成員的實際數量須另讀 sample、ZIP 與 CSV。
+
+### Hidden Test 產物盤點
+
+| 項目 | 證據及狀態 |
+| --- | --- |
+| 權重、CSV 身分 | 已有 Colab 私有查核回執。E1 正式 best.pt 與實際 CSV 的雜湊符合 Replay v2，提交工具程式雜湊亦已驗證。 |
+| 推論設定與環境 | 既有提交回執經 Replay 鏈核對，512、batch 16、候選地板 0.001、嚴格 >0.10、NMS 0.70、max_det 300。記錄 T4、Ultralytics 8.3.40、Python 3.13.16、Torch 2.14.1+cu130、CUDA 13.0、NumPy 2.4.6、Pillow 11.3.0、pydicom 3.0.1。 |
+| 前處理與座標 | 提交程式身分、原始尺寸縮放、裁切及向外取整邏輯可追溯。固定 Validation 的 PNG／DICOM 像素、預測與序列化已驗收。Hidden Test 實際尺寸與框邊界待讀取原件。 |
+| 實際 DICOM 數、唯一 ID、sample、CSV 欄位與框有效性 | 本機未找到官方 Test ZIP、Sample CSV 或提交 CSV 原件。本次未獨立核對缺少、重複、額外 ID 或座標。 |
+| Kaggle 分數與檔案連結 | Public 0.07936／Private 0.12297 仍是研究者回報。需要 Kaggle Submission ID、官方結果及可連結到此次 CSV 的送件證據。私有 CSV 雜湊可識別檔案，官方出分紀錄需另行取得。 |
+
+固定 Validation Replay 已排除該批影像上的 PNG／DICOM 路徑差異，以及提交序列化未能重現。Internal 浮點 AP 0.18439967263624107 較回報的 Private 高 0.06142967、較 Public 高 0.10503967。同資料取整 ΔAP 約 −0.00003318，兩套本機評分邏輯差為零。主辦標註流程及框面積差異支持繼續查核資料與標註差異。有效分母、Test 端到端差異、泛化與 Validation 選模偏差仍屬待檢假設，不能由兩個分數定量分解。
+
+### Label-free 預測分布
+
+只對 E1 封存預測做新的分布統計。兩端口徑為嚴格 >0.10、原圖整數 XYWH。分位數按框計算，位置為以原始影像寬高正規化後的框中心。
+
+| 指標 | Validation | Hidden Test |
+| --- | --- | --- |
+| 有框／無框影像 | 1,376／3,961（25.78%／74.22%） | 待原件 |
+| 框數／每張平均 | 3,121／0.58479 | 待原件 |
+| Confidence P05／P50／P95 | 0.10477／0.17845／0.40711 | 待原件 |
+| 框面積比例 P05／P50／P95 | 0.03319／0.08181／0.17301 | 待原件 |
+| 寬高比 P05／P50／P95 | 0.42301／0.60061／1.13761 | 待原件 |
+| 正規化中心 P05／P50／P95 | X 0.24121／0.38184／0.76270，Y 0.32568／0.49707／0.67529 | 待原件 |
+| 極小框面積比例 <0.0001；觸邊 | 0；1 框（0.0320%） | 待原件 |
+
+Hidden Test 無 GT。此比較只能提供預測與幾何分布及完整性統計，有框比例不能當作疾病盛行率，也無法計算真正的 Precision、Recall、FP、FN 或官方 AP。即使觀察到分布差異，仍需獨立資料與標註證據判斷其成因。
+
+### 最小唯讀 Colab 查核
+
+使用 CPU runtime，從含本次工具的工作分支 ZIP 解壓，安裝現有 requirements.txt。所需原件均從現有私有 Drive 讀取，無需重下載資料集：
+
+- leaderboard/input/stage_2_test_images.zip 提供正式成員及 DICOM headers。
+- leaderboard/input/stage_2_sample_submission.csv 提供正式 ID 和順序。
+- leaderboard/e1-stage2-v1/submission.csv 與同資料夾 manifest.json 提供提交框與來源。
+- E1/runs/e1_yolov8n_30ep_v1/ 下的 Evaluation、上層 Manifest 及 weights/best.pt，和 E0_rerun/splits/stage2_seed42_v1/，核對權重、Validation 與切分。
+- Kaggle 成績另補具 Submission ID、日期、檔名及 Public／Private 的私有結果紀錄。若無 CSV 雜湊，再用官方下載的同一送件（若可取得）或既有上傳回執連接檔案身分。
+
+```python
+from google.colab import drive
+import subprocess, sys
+drive.mount("/content/drive")
+root = "/content/drive/MyDrive/RSNA_Project"
+subprocess.run([sys.executable, "-u", "-m", "src.hidden_test_audit",
+                "--project", root,
+                "--archive", f"{root}/leaderboard/input/stage_2_test_images.zip",
+                "--sample", f"{root}/leaderboard/input/stage_2_sample_submission.csv",
+                "--submission", f"{root}/leaderboard/e1-stage2-v1"], check=True)
+```
+
+工具按 ZIP 物理順序讀取 DICOM headers，無須解壓、解碼像素或推論。預設核對成員及 CSV，輸出 INVENTORY_AND_CSV_VERIFIED。若同意一次完整 ZIP 順序讀取，才加 --verify-zip-sha256 比對提交 Manifest，通過後輸出 ZIP_AND_CSV_VERIFIED。兩者均只驗收既有產物，stdout 為去除 ID 的彙總。
+
+### 資料品質與外洩盤點
+
+- 固定切分工具核對 Train／Validation 清單雜湊、數量、ID 唯一性、互斥與來源 CSV 覆蓋。E0 歷史切分與重建清單尚未比對。E1／E2 回執支持共用切分與正式快取。快取程式有成員與標註對應檢查。異 ID 的相同或近似像素、同一自然人的多影像及人工標註品質仍待查。 [E0 紀錄](../experiments/E0.md) · [E2 來源](../results/E2/report-manifest.json) · [資料檢查](../src/dataset.py)
+- E3 以固定 Validation 做分層患者校準／保留，候選僅以校準端挑選，保留端評估凍結點。因母體仍為既有 Validation，跨階段選模獨立性有限。 [E3 結果](../results/E3/README.md)
+- E4 原有來源與訓練計畫檢查限定從原始 Training Split 挖掘及取樣，評估保留第 5 輪。E1／E2 用各自正式 best.pt，E0 歷史選模證據有限。重用 Validation 可能引入跨實驗選模偏差，未估得其大小。 [E4 正式報告](../results/E4/README.md) · [Mining](../src/e4.py) · [訓練](../src/e4_train.py)
+- 取得同意後，優先以現有 split、標註 CSV、快取 Manifest、訓練／Mining／E3 分割回執做鍵和集合比對。只有需核對異 ID 重複時，才另提分批像素雜湊或近似比對。此次未開始此類 DICOM 分析。
+
 ## Official Metric Parity Audit
 
 **INCONCLUSIVE（2026-12-08）。** 兩套本機實作在已驗證的 E1 封存輸入與相同規則下逐框配對一致。公開說明足以核對評分的主要結構。官方服務程式、可餵相同輸入的官方測試入口、Hidden Test GT 均未取得，無法確認服務端的邊界實作與實際分母。

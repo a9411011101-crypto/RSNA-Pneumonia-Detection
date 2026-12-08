@@ -21,6 +21,8 @@ E0 SSD／E1 比較見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E1�
 
 E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。E5／E6 等待 E0～E4 Research Audit Gate 完成。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
 
+Hidden Test 已完成既有產物盤點與 Validation 預測分布統計。實際 Test 成員、CSV 與出分關聯待私有原件查核。 [證據及唯讀流程](docs/leaderboard-audit.md#官方證據補強與-hidden-test-稽核)
+
 ## 組員報告入口
 
 - [組員報告指南](docs/report-guide.md) 提供研究總覽、E0～E6 的方法與結果索引、圖表讀法及簡報架構。
