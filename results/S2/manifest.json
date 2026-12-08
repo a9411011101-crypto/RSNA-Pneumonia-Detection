@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "run_id": "e1_yolov8n_30ep_v1_s2",
+    "sources": {
+      "evaluation_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+      "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+      "e3_receipt_sha256": "201cc1955e1ebf491ec09b3bb3621a163b62a175f035db5f0ec1ae3d80c7c40e",
+      "private_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+      "s1_summary_sha256": "51f4052e370d3cce50dd1835178d11ed64f4d19c3db7026447806224642c5a0a"
+    },
+    "audit_code_sha256": "27e1a8441774989f789c4e7aaf41e22ed3a82cbbbe9cb87fe537424c366dc447"
+  },
+  "files": {
+    "calibration_ap_by_factor.png": {
+      "sha256": "6ad1e58096a3f154f5d1159780b53d056cbc1171024eb3058d82550763c371be",
+      "bytes": 74200,
+      "generated_at": "2026-12-08T13:35:06.043423+00:00"
+    },
+    "holdout_baseline_vs_selected.png": {
+      "sha256": "2decf52cbe4705d8e7743f59226de81bbff7faab76f9a8d6bdad615244aedcee",
+      "bytes": 53602,
+      "generated_at": "2026-12-08T13:35:06.240885+00:00"
+    },
+    "recall_change_by_gt_size.png": {
+      "sha256": "cd07bcaac05a026b82d54bca50f0281bb87b4ce00e0a511309b19a929f6b874e",
+      "bytes": 54578,
+      "generated_at": "2026-12-08T13:35:06.445985+00:00"
+    },
+    "selection.json": {
+      "sha256": "9e764da9a7213806b6e5af8d19aebf1e282ac96e53f21d0f189894ad37992907",
+      "bytes": 392,
+      "generated_at": "2026-12-08T13:35:05.136104+00:00"
+    },
+    "summary.json": {
+      "sha256": "d2603e19aa0c674c9b563956b7688e60a7abae47f7c7e87d1ecb878a91433192",
+      "bytes": 8660,
+      "generated_at": "2026-12-08T13:35:06.447983+00:00"
+    }
+  }
+}

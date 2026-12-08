@@ -1,5 +1,11 @@
 # 開發日誌
 
+## 2026-12-08｜Research Roadmap v2
+
+- 以 `bcd940940caa29b9014882a77abcab876d6a8891` 的正式成果為基礎，同步研究問題、報告入口與 E0～E4、S1／S2 的狀態。課堂 Checkpoint 2 以 E0～E4 為範圍。
+- S1 的低信心定位候選及小病灶 Recall 缺口促成 E5 新假設。S2 未在預設網格找到優於原框的設定，因此 E6 暫不納入全局縮框。E5 分類器來源仍待確認，E6 的策略納入依實驗證據決定。
+- 本次僅更新文件。保留 E1 Replay PASS、Official Metric Parity INCONCLUSIVE、Hidden Test 私有原件待核對與完整 Audit Gate 未結案。 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
+
 ## 2026-12-02
 
 - 建立研究目錄、E0～E6 紀錄與設定草稿。
@@ -43,3 +49,23 @@
 ## 2026-12-06｜E4 正式摘要匯入
 
 核對私有結案附件的摘要及來源回執，產製公開彙總、圖表及報告。用 Colab 匯出重算逐患者配對，驗證診斷統計及六張私有病例圖。完整候選、快取及 checkpoint 原件仍留在私有儲存。 [E4 報告](../results/E4/README.md)
+
+## 2026-12-08｜E1 Validation Replay v2 驗收
+
+v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 CUDA 預檢、階段耗時、心跳與兩路吞吐量。Tesla T4 重播 `SUCCESS`，三組比較各 5,337 張同序一致。已核對 Replay Summary 與回執，Colab 及本機獨立 `--verify-run` 退出碼均為 0。71 項 CPU 測試通過，涵蓋回執竄改、輸出保護、比較分類與進度錯誤傳遞。 [正式驗收證據](leaderboard-audit.md#replay-v2-驗收紀錄)
+
+## 2026-12-08｜Official Metric Parity Audit
+
+獨立 CPU 評分與現行版本在 E1 的 5,337 張封存影像及兩種座標上完全一致，另逐項量測分數序列化、匹配、端點及分母。官方服務證據尚不足，判定 INCONCLUSIVE。正式評分器、E0～E4 產物與 E4 Bootstrap 保留原版。 [稽核細節](leaderboard-audit.md#official-metric-parity-audit)
+
+## 2026-12-08｜官方證據補強與 Hidden Test 產物盤點
+
+查到主辦團隊對 Test 三讀、裁決與 GT 面積差異的記錄，仍缺雙空分母、決勝及解析的一手執行證據。用封存框完成 Validation 的無標註分布統計，Hidden Test 原件待私有 Colab 查核。建立唯讀檢查工具，未重訓、重推論、重評或送件。 [盤點及操作](leaderboard-audit.md#官方證據補強與-hidden-test-稽核)
+
+## 2026-12-08｜Sprint 最低資料 Gate 與 S1
+
+保留固定切分與 E4 train-only 的既有證據，E5 分類器來源仍待查。S1 以封存框完成尺寸、中心、候選分解及 GT 大小分析。保留四張報告圖與去識別彙總，S2 尚未執行。 [最低資料檢查](reproducibility.md#research-sprint最低資料完整性檢查) · [S1 報告](../results/S1/README.md)
+
+## 2026-12-08｜Sprint S2 固定倍率縮框
+
+在 E3 的 Calibration 比較五組固定倍率，主 AP 選回 1.00，凍結後才讀取 Holdout 評分。三張公開圖、彙總與回執已保存。全局縮框暫不納入 E6，E5 維持 Planned。 [S2 報告](../results/S2/README.md)

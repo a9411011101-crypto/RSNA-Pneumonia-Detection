@@ -7,22 +7,34 @@
 | 實驗 | 狀態 | 成果或後續工作 |
 | --- | --- | --- |
 | [E0](experiments/E0.md) | Completed | Historical E0。Kaggle Late Submission Private **0.11762**、Public **0.05952**。 |
-| [E0 Rerun](experiments/E0.md#e0-rerun) | Notebook 有完成證據，原件待匯出 | SSD run 的 YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
+| [E0 Rerun](experiments/E0.md#e0-rerun) | SSD 獨立驗證已核對 | YOLO mAP50 **0.348584**，mAP50–95 **0.138118** |
 | [E1](experiments/E1.md) | 已完成（Run Manifest 47／47 項已核對） | YOLOv8n，30 epochs。mAP50 **0.378120**，mAP50–95 **0.155125** |
 | [E2](experiments/E2.md) | 正式產物與跨 Run 回執已驗證，研究結案 | YOLOv8s，30 epochs。mAP50 **0.382356**，mAP50–95 **0.156553** |
 | [E3](experiments/E3.md) | Phase 1／2 完成 | 兩模型均選回 confidence 0.10／NMS 0.70，保留集 Recall 達標 |
 | [E4](experiments/E4.md) | 正式摘要已核對 | E4-H 主 AP 0.172011，高於 E4-R、低於 E1 |
-| [E5](experiments/E5.md) | Planned | ResNet18＋YOLOv8 分類融合 |
-| [E6](experiments/E6.md) | Planned | 有效策略整合＋Ablation Study |
+| [S1 正式結果](results/S1/README.md#主要結果) | Completed | 錯誤與定位分析。902 個 FN 中，839 個存在低信心且 IoU ≥ 0.50 的封存候選，實際可救回數量仍待驗證。 [S1 分析報告](results/S1/README.md) |
+| [S2 正式結果](results/S2/README.md#calibration) | Completed | 框體縮放驗證。在預設網格內，全局縮框未改善校準 AP，最終保留原框倍率 1.00。Holdout 確認原框與選定設定一致。 [S2 分析報告](results/S2/README.md) |
+| [E5](experiments/E5.md) | Planned，分類器來源待驗收 | ResNet18＋YOLOv8 分類融合，對照門檻並追蹤背景 FP、低信心候選及小病灶 Recall |
+| [E6](experiments/E6.md) | Planned，依證據選元件 | 有效策略整合＋Ablation Study，全局縮框暫不納入 |
 
-[ResNet18 分類器](results/resnet18/README.md)已完成，Validation AUC 為 **0.8852**。其實驗編號與原始產物待確認。
+[ResNet18 分類器](results/resnet18/README.md)的 Validation AUC **0.8852** 為歷史回報值。分類器來源及訓練、選模資料隔離仍為 **INCONCLUSIVE**。
 
-E0 SSD／E1 比較見 [E1 分析摘要](results/E1/E1_analysis_summary.md)。E1／E2 指標、錯誤與成本見 [E2 分析摘要](results/E2/E2_analysis_summary.md)。[E3 正式結果](results/E3/README.md)已核對。[E4 正式報告與圖表](results/E4/README.md)已整理。E5～E6 維持 Planned，後續比較順序見 [研究決策](docs/E3-E6-research-decision-review.md)。
+- **主實驗** E0～E4 已完成。
+- **補充研究** S1／S2 已完成，正式結果已歸檔。
+- **後續研究** E5／E6 維持 Planned。
+- **Checkpoint 2 課堂報告** 範圍維持 E0～E4。
+
+研究問題、流程圖、後續假設及條件式延伸見 [Research Roadmap v2](docs/E3-E6-research-decision-review.md#research-roadmap-v2)。正式數據、圖表與來源見 [結果總覽](results/README.md)。
+
+E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。E5／E6 等待 E0～E4 Research Audit Gate 完成。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
+
+Hidden Test 已完成既有產物盤點與 Validation 預測分布統計。實際 Test 成員、CSV 與出分關聯待私有原件查核。 [證據及唯讀流程](docs/leaderboard-audit.md#官方證據補強與-hidden-test-稽核)
 
 ## 組員報告入口
 
 - [組員報告指南](docs/report-guide.md) 提供研究總覽、E0～E6 的方法與結果索引、圖表讀法及簡報架構。
 - [報告持續更新規範](docs/reporting-workflow.md) 說明每組成果的資料來源、同步清單與公開檢查。
+- [Kaggle Stage 2 外部驗證](docs/leaderboard-submission.md) 提供 E1 提交準備、CSV 驗證、Colab 與成績追蹤流程。
 
 ## 正式 Notebook 入口
 

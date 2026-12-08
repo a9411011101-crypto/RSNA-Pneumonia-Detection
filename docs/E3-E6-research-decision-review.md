@@ -1,5 +1,58 @@
 # E3～E6 研究決策
 
+## Research Roadmap v2
+
+以 `bcd940940caa29b9014882a77abcab876d6a8891` 為證據基準。E0～E6 的正式實驗名稱與主軸沿用原計畫。下列 RQ 是現行路線圖的索引，整理各組原有問題、補入 S1／S2 與外部驗證議題。原始實驗假設保留在個別紀錄，E5／E6 新假設形成於觀察 S1／S2 之後，尚待驗證。課程階段報告主線到 E4，Repository 另保存已完成的 S1／S2。 [正式實驗總表](experiment-matrix.md) · [報告素材](report-guide.md)
+
+### 研究問題與證據
+
+| 問題 | 已有實驗證據 | 下一個可驗證的問題 |
+| --- | --- | --- |
+| **RQ1 訓練策略與模型規模如何影響偵測？** | E0 建立 YOLOv8n 基準。E1 在同切分與模型下延長訓練，mAP 與 Recall 上升，FP 也上升。E2 固定 30 輪、影像尺寸與切分，v8s 的原生 mAP 略升但固定診斷 Recall 下降，成本較高。 | 以 E1 作低成本參照。E0 歷史切分仍未與重現版對齊，E1 時長和排程一起變動。單次 seed 的比較無法分離訓練變異。 [E0](../results/E0/README.md) · [E1](../results/E1/E1_analysis_summary.md) · [E2](../results/E2/E2_analysis_summary.md) |
+| **RQ2 後處理與難負例如何影響誤報及漏檢？** | E3 在 Recall 約束與預先指定網格內選回原操作點。E4 固定 E1 起點、配額與更新預算，H 優於 R，但主 AP 未超越 E1。H 減少 FP 的同時增加 FN。 | E4 的難度與跨輪取樣多樣性同時改變。若採樣策略值得投入，應用固定／重抽對照拆解。E3 結論限於已測網格。 [E3](../results/E3/README.md) · [E4](../results/E4/README.md) |
+| **RQ3 定位、信心與病灶大小如何影響結果？** | S1 顯示低信心候選及小病灶是主要線索。S2 固定 E1 封存候選、門檻與 NMS，五倍率中原框主 AP 最佳。 | 先追蹤低信心回收與小病灶 Recall。全局縮框暫不納入 E6，尺寸感知定位仍可在符合條件時探索。 [S1](../results/S1/README.md) · [S2](../results/S2/README.md) |
+| **RQ4 分類資訊能否在控制誤報下改善低信心漏檢？** | S1 證明封存內有低信心重疊候選，也存在大量背景 FP。 | **E5 假設**：在相同偵測候選、Recall 約束和門檻搜尋資源下，分類訊號相對 detector-only 可降低背景 FP 或回收低信心 TP，且小病灶 Recall 不受不可接受的損失。 [E5 設計](../experiments/E5.md) |
+| **RQ5 各策略是否有獨立或互補貢獻？** | E4 有有效對照但同時改變取樣難度與多樣性，S2 無 AP 增益。 | **E6 假設**：有個別證據的策略可能互補。單項、組合與移除對照須能辨認貢獻，並允許組合沒有增益或出現負交互作用。 [E6 設計](../experiments/E6.md) |
+| **RQ6 Internal Validation 與 Hidden Test 分數差異受到哪些因素影響？** | E1 Validation Replay PASS。兩個本機評分器一致且取整效應小；主辦標註程序差異可追查。 | 匹配與雙空等服務端細節、實際 Test 送件鏈、標註分佈與反覆使用 Validation 的偏差待查。Official Metric Parity INCONCLUSIVE。 [Leaderboard Audit](leaderboard-audit.md) |
+
+S1 對 5,337 張影像、1,898 個 GT，得到 902 個正式 FN。其中 839 個有 IoU ≥0.50 的低信心封存候選，是否能成為正式 TP 仍取決於門檻、FP 與一對一匹配。Small／Medium／Large Recall 為 23.06%／52.69%／81.67%。2,125 個 FP 分為背景 926、重複 437、其他陽性影像 FP 762。正式 TP 面積比中位數 1.079。分析限定 Internal Validation 與 NMS 後候選。 [S1 正式診斷](../results/S1/README.md)
+
+S2 僅在 Calibration 比較 1.00、0.96、0.90、0.875、0.81。原框主 AP 0.176668 最佳。0.96 改善部分小病灶 Recall，但整體 AP 降低。凍結 1.00，Holdout 只確認原框與選定設定一致。結論限定於本次固定網格。 [S2 正式對照](../results/S2/README.md)
+
+### 研究流程與狀態
+
+```mermaid
+flowchart TD
+    A["E0 固定基準"] --> B["E1 時長與 E2 容量"]
+    B --> C["E3 後處理與 E4 難負例"]
+    C --> D["S1 定位診斷與 S2 縮框對照：完成"]
+    D --> P["E5：Planned，先核對分類器來源"]
+    P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
+    Q --> R["E6：Planned，依證據選擇元件並消融"]
+    B --> V["E1 Replay PASS"]
+    V --> W["Official Metric Parity INCONCLUSIVE"]
+    W --> X["Hidden Test 已盤點，私有原件待查"]
+```
+
+- **完成**：E0～E4、S1／S2 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
+- **待執行**：E5 分類器來源驗收、預先登記公平對照，再等研究者核准；E6 依可驗證策略規劃。
+- **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
+
+### 條件式延伸
+
+| 方向 | 動機與現有證據 | 尚待驗證及啟動條件 | 預期資源 |
+| --- | --- | --- | --- |
+| P2 Detection Head、高解析度、多尺度特徵 | S1 小 GT Recall 最低 | 先確認 E5 對小病灶的影響。若仍是缺口，固定資料及訓練預算，逐一比較尺度或架構。 | 高。GPU 訓練及較高記憶體。 |
+| Confidence Calibration、自適應融合 | 839 個 FN 有低信心重疊候選 | 核對分類器來源與同圖分數，再對照簡單固定門檻。其他分布上的校準穩定性待驗證。 | 低至中。封存分數可用 CPU，缺分數才需分類推論。 |
+| Size-aware Bounding Box Refinement | S1 尺寸效應分層不同，S2 原框最佳 | 推論端須有可用的尺寸代理，GT 大小只供驗證分層。需預先凍結資料及範圍。 | 低至中。封存後處理可用 CPU，學習式修框需額外訓練。 |
+| 重複框抑制、Loss 與樣本學習 | S1 有 437 個重複 FP，E4-H 背景 FP 少但 FN 增 | 先量化可得候選與新增 FN。若需比較 NMS 前策略，要有 NMS 前候選。若要辨識 HNM 機制，先設同曝光對照。 | 後處理低至中，原候選補推論或 Loss／採樣重訓較高。 |
+| Multi-task Learning | 分類與定位可能互補，目前尚無 E5 結果 | 先完成 E5。只有簡單融合有可信訊號且需共訓才能回答時，才立獨立對照。 | 高。GPU 訓練、分類及定位消融。 |
+| Hidden Test、資料／標註差異、重複影像、不同切分和 seed | 外部分差存在，固定 Replay 已一致，標註流程有差異證據 | 先核對既有 Test／提交回執與研究資料隔離。跨 ID 去重及不同 seed 須另行核准。Kaggle 不用於選參數。 | 回執與集合比較低，像素去重需 I/O，新切分及多 seed 訓練高。 |
+
+條件式方向待證據與資源確認，未分配正式實驗編號。
+
+## 先前決策與研究演變
+
 同圖配對顯示背景誤判率下降，但陽性完全無 TP 的比例上升，主要來自無門檻以上預測。E3 應先設最低 Recall，並把完全無預測、有預測但未配對分開追蹤，觀察降低 Confidence 能否補回漏檢及其背景 FP 代價。E4 可先私下審閱異常無陰影候選，訓練負例仍從訓練分割選取。E5 同樣應檢查分類閘門新增的完全漏檢。 [配對證據與區間](../results/E2/E2_analysis_summary.md#e1e2-同圖配對)
 
 以 E1 作低成本主基準，E2 保留容量對照。E2 的 mAP50–95 提高 0.143 個百分點、Recall 下降 1.689 個百分點，固定診斷門檻下少 85 個背景 FP 框而多 28 個 FN 框。優先檢驗決策門檻能否改善取捨。 [E2 正式比較](../results/E2/E2_analysis_summary.md)

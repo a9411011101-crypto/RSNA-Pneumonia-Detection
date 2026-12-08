@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "run_id": "e1_yolov8n_30ep_v1",
+    "audit_code_sha256": "552b0e9c0bd3127d954cec7692b91c8a3b10a3b337259326a688c2fc00729b61",
+    "sources": {
+      "evaluation_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+      "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+      "predictions.jsonl_sha256": "154ea7fef1ed2162f479221013d34a366296e5f8ca509eba50b81ace2e9a44b5",
+      "predictions_manifest.json_sha256": "86dd566ad74f554b9ccea7db52c69506718297a3d0931f24ab460ca84046afa5",
+      "per_image.csv_sha256": "7dc68737e3698982dcc0f7568a8fc1c6bbdfe74657132bc60caaf24633c09ce0",
+      "plot_data.json_sha256": "2d36480323d69c0bb5172813a27328f98cbefcd7da4e7bfc0159eaddc0df7be8"
+    }
+  },
+  "files": {
+    "area_ratio_distribution.png": {
+      "sha256": "f2b5faad3353eb01be07cef83e8c0d306d13cdeb365a90ee8b243496b125ad21",
+      "bytes": 47335,
+      "generated_at": "2026-12-08T13:09:21.567136+00:00"
+    },
+    "localization_by_gt_size.png": {
+      "sha256": "89f7c26a08f96aa984410d6f5b41fc3f149fda8193ae58d043aedaebe1ba0c64",
+      "bytes": 49993,
+      "generated_at": "2026-12-08T13:09:21.817825+00:00"
+    },
+    "localization_failure_breakdown.png": {
+      "sha256": "f927f5c4ae3fb039534f7bb16baa1b2a8669153ead7053c76397f67ff810319b",
+      "bytes": 50666,
+      "generated_at": "2026-12-08T13:09:21.922378+00:00"
+    },
+    "normalized_center_offset.png": {
+      "sha256": "2c99f53f0bc08add8bf836441b658ee6a8775fb5c3b0fe5fe7cd234065df2fde",
+      "bytes": 63070,
+      "generated_at": "2026-12-08T13:09:21.711434+00:00"
+    },
+    "summary.json": {
+      "sha256": "51f4052e370d3cce50dd1835178d11ed64f4d19c3db7026447806224642c5a0a",
+      "bytes": 48493,
+      "generated_at": "2026-12-08T13:09:21.926802+00:00"
+    }
+  }
+}

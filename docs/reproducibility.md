@@ -20,7 +20,7 @@
 
 ## E1 Colab 執行入口
 
-E1 維持 Planned，直到使用者正式執行。先在 Colab 開啟 GPU、掛載 Drive，並將審查後含 E1 程式的 repo 取得到 `/content/RSNA-Pneumonia-Detection`。未推送前請上傳本機審查版的程式與設定，GitHub 目前的 main 不含本次未提交變更。
+E1 正式訓練、Validation 與 Replay 已完成。下列命令保留為原有重現入口，執行須沿用記錄的程式版本、固定切分與獨立 Run 路徑。需要查核正式結果時，優先讀回執與封存產物。 [正式 E1 紀錄](../results/E1/E1_analysis_summary.md) · [Replay](leaderboard-audit.md#replay-v2-驗收紀錄)
 
 ```python
 from google.colab import drive
@@ -63,13 +63,13 @@ SSD 工作目錄為 `/content/rsna_e1`，Drive 產物目錄為 `E1/runs/e1_yolov
 | evaluation/plots/ | 26 張 PNG 與獨立圖檔驗證紀錄 |
 | evaluation/prediction_batches/ | 中斷恢復用私有批次預測與雜湊 |
 
-26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。官方 RSNA Score 尚無已驗證的本地評分器。
+26 張報告圖都可離線重畫。診斷曲線只代表保存的 NMS 後候選。改 NMS IoU、提高候選上限或降到保存信心門檻以下，需載入同一 best.pt 重新推論。不需要重新訓練。YOLO 原生分數與診斷固定 IoU 的曲線各自解讀。本機 RSNA-style AP 可重現，與 Kaggle 官方評分的一致性仍為 INCONCLUSIVE。
 
 Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影像數及報告圖數。Ultralytics 的 Epoch／Batch、GPU 記憶體、loss 及每輪驗證仍直接輸出到儲存格。日誌按每次呼叫分檔，正式模式寫入 `E1/run_logs/e1_yolov8n_30ep_v1/`，Smoke 寫入 `E1/smoke/run_logs/e1_smoke_yolov8n_1ep_v2/`。這些是帶 UTC 時間的階段事件與每 epoch 摘要。批次進度只顯示在儲存格，Drive 日誌不逐 batch 寫入。Colab 若被強制回收，最後一筆記錄可能是中斷階段的 START。
 
 已有未完成的 run 應沿用建立它時的程式版本。續跑會核對原始程式摘要，包含本次進度顯示更新前後的版本差異。
 
-本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。真實 Colab GPU Smoke、完整 Cache 實際執行與正式 E1 指標皆待驗證。
+本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。正式 E1 的訓練與評估證據見 [E1 結果索引](../results/E1/E1_analysis_summary.md)。固定 Validation 已完成 T4 Replay v2，可用正式存檔、快取 PNG 與原始 DICOM 對照。
 
 ## Python 3.13 與評估相容性
 
@@ -78,3 +78,39 @@ Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影
 Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray、CLAHE 及 E0 日誌記錄的機率與參數。原 E0 的 Albumentations 確切版本未知。舊 ImageCompression 的 quality_lower 警告出現在 E0 日誌，該操作在相容性檢查中必須維持 p=0。這項核對可攔截可見增強設定差異，各版本或硬體的逐像素輸出仍可能不同。
 
 更新分支與安裝依賴後重新啟動 Colab，再掛載 Drive。新版 GPU Smoke 使用 v2，保留 v1 的訓練暫存、權重或日誌。正式訓練前先讓 preflight、smoke-e2e 和 verify-smoke 通過。
+
+## Research Audit Gate
+
+| 稽核 | 目前證據及範圍 |
+| --- | --- |
+| 正式產物完整性 | E0～E4 沿用既有各 Run 的回執與證據界線。此次通過 E1 Replay 與正式 Evaluation 存檔交叉核對。 |
+| 資料品質與 Data Leakage | 已盤點固定切分、標註關聯、E3 校準與 E4 train-only 回執。跨 ID 重複或近似重複、標註品質及跨階段選模偏差的獨立查核待辦。 |
+| Official Metric Parity Audit | INCONCLUSIVE。E1 封存資料上兩套本機實作逐影像及八個 IoU 門檻一致。官方服務的精確實作尚未確認。 [稽核結果](leaderboard-audit.md#official-metric-parity-audit) |
+| 推論與 Submission 流程 | E1 固定 Validation 三方重播及提交雜湊回執通過。Hidden Test 已盤點，原件完整性、分布與官方出分關聯待查，端到端未驗收。 [唯讀查核](leaderboard-audit.md#官方證據補強與-hidden-test-稽核) |
+| 實驗可重現性 | E1 固定權重及 Validation 推論已重現。全系列重現性彙整待辦。 |
+| 泛化能力與錯誤分析 | 保留既有內部錯誤分析與 E1 Kaggle 分數回報。跨實驗外部泛化未驗收。 |
+| E0～E4 統一重新評分與結果確認 | 尚未執行。 |
+
+E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。 [E1 Replay 重播及獨立回執驗證指令](leaderboard-audit.md#私有-colab-重播與判讀)
+
+### Research Sprint｜最低資料完整性檢查
+
+2026-12-08，以 `7772fb47e1a1420675f13e07f70846aa8a9117d6` 為基準，只查閱既有歸檔、程式與回執。以下判定適用於 Sprint 的最低條件，完整 Research Audit Gate 仍未結案。
+
+| 檢查 | 判定 | 證據及界線 |
+| --- | --- | --- |
+| Train／Validation Integrity | **PASS（固定切分與快取的既有證據）** | `stage2_seed42_v1` 為 21,347 Train、5,337 Validation。正式 E1／E2 公開回執與 E4-R／H 私有訓練 Protocol 的 Train／Validation 及來源 CSV SHA-256 相同。E3 從同一 E1／E2 Validation 按 ID 分為 2,668 校準及 2,669 保留，Phase 2 既有 Verify 已核對兩階段的 ID、分組與 GT。既有切分程式檢查重複及互斥，快取檢查成員集合，E1 Replay v2 已通過。E0 Historical 原始切分、異 ID 重複／近似影像與自然人層級消歧維持未確認。 [E1 回執](../results/E1/report-manifest.json) · [E2 回執](../results/E2/report-manifest.json) · [E3 結案](../results/E3/README.md) · [切分與快取檢查](../src/dataset.py) |
+| E4 HNM Integrity | **PASS（既有 train-only 流程與回執）** | Teacher 為 E1 best.pt。Mining 來源限定原始 Train 陰性，採樣及 Trainer 驗證依 Train pool，Validation 保留給後續評估。私有收件 `_inbox/E4_Research_Results.zip` 的兩臂 Protocol 具有相同切分、Mining、合併計畫及預算摘要。初始權重、正例、類別位置與配額、5 輪／1,280 更新一致。R 跨輪重抽、H 固定排名池，因此難度與跨輪多樣性並未分離。原始排名、逐患者 Private Plan 與醫療影像未重新覆核。 [正式報告與來源](../results/E4/README.md) · [Mining 檢查](../src/e4.py) · [Trainer 計畫驗證](../src/e4_train.py) |
+| E5 Data Isolation Readiness | **INCONCLUSIVE（分類器權重來源）** | 可用固定 Train ID 篩選 Stage 2 影像與 `Target`，同影像多框聚合為單一影像標籤。有框的 Lung Opacity 當正例，Normal 與 No Lung Opacity／Not Normal 當負例並保留群組。分類器的訓練、增強、早停與 checkpoint 選擇均應限於 Train 或其內部子切分。既有 ResNet18 只知回報 AUC 0.8852，缺實際訓練／選模 ID、切分及程式來源。確認與 Validation／Test 無交集前，不得以該權重產生正式 E5 結論。 [ResNet18 紀錄](../results/resnet18/README.md) · [E5 草案](../experiments/E5.md) |
+| S1 Localization Analysis Readiness | **PASS（封存框與 GT 的 CPU 診斷）** | 本機 `_inbox/E1/evaluation-20261204T181422Z-1-001.zip` 內有正式 `evaluation/predictions.jsonl`、`predictions_manifest.json`、`per_image.csv`、`plot_data.json`。上層 `_inbox/E1/evaluation_manifest.json` 已在 E1 驗收核對。封存有相同 5,337 影像、1,898 GT 框、原圖 1024px XYWH、confidence 與已 NMS 的候選。另一來源在私有 Drive 的 `E1/runs/e1_yolov8n_30ep_v1/evaluation/` 及上層 Manifest。框級 S1 暫無資料阻礙。 [E1 正式摘要](../results/E1/E1_analysis_summary.md) · [Replay 回執](leaderboard-audit.md#replay-v2-驗收紀錄) |
+| S2 | **INCONCLUSIVE（尚未提供資料範圍）** | 可沿用上述固定切分與來源回執。S2 的輸入、選擇規則及資料隔離要求需依其已有方案核對，未納入本次啟動判定。 |
+
+**E5 最小隔離方案。** 在確認分類器 Train-only 來源及逐影像分數可按同一 ID 對齊後，重用 E3 已凍結的 2,668／2,669 分割。以相同 E1 detector-only 作對照，先凍結搜尋網格、主要指標和 Recall 約束。融合強度與門檻只用校準集挑選。保留集一次性測試凍結方法，並報背景 FP、漏檢及 AP。該保留集已用於先前報告，屬內部確認，無法提供全新獨立測試證據。若確認保有任何 Test 資料，也不得在 E5 中用作訓練、校準或選模。
+
+**S1 已有與待做。** 正式 E1 已有 IoU by threshold、TP IoU 分布及分組誤差，S1 可補同一 GT 的框面積比、寬高比及中心偏移，按 GT 大小分層，區分有候選但定位不足與無門檻以上候選。封存限制於既有後 NMS 座標與候選地板，無法揭示被抑制框、像素成因或 Hidden Test 真實 GT。若要正式推斷重縮框的效果，須先凍結校準與報告分割，另行核准。現有資料只需讀取正式 ZIP 與上層 Manifest，估計單機 CPU **1～5 分鐘**可做基本框級統計，**10～20 分鐘**含核對及報告整理，未實測，視 I/O、分層及輸出量而異。
+
+**官方證據界線。** E1 Validation Replay 保持 **PASS**，Official Metric Parity 保持 **INCONCLUSIVE**。主辦團隊論文報告 Train／Test 平均 GT 面積約 77,663／51,063 px²。假設各向同性縮放，兩組平均面積比的平方根約為 81.09%，僅是群體平均數的換算，沒有驗證為本模型的最佳 Bounding Box Scaling 比例，也不能用於 Hidden Test 調參。 [主辦標註論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/)
+
+**Sprint Step 2。** S1 已完成固定 Validation 的探索性診斷，保留正式與診斷配對的區別。S2 尚未執行，E5 仍待分類器來源。完整 Audit Gate 維持未結案。 [S1 報告與重現](../results/S1/README.md)
+
+**Sprint Step 3。** S2 完成 E3 凍結切分上的固定網格比較，Calibration 選回 1.00，Holdout 為恆等對照。E5 仍待分類器來源，完整 Audit Gate 維持未結案。 [S2 回執與重現](../results/S2/README.md)
