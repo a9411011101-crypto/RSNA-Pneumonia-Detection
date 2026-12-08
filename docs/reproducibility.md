@@ -112,3 +112,5 @@ E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。
 **官方證據界線。** E1 Validation Replay 保持 **PASS**，Official Metric Parity 保持 **INCONCLUSIVE**。主辦團隊論文報告 Train／Test 平均 GT 面積約 77,663／51,063 px²。假設各向同性縮放，兩組平均面積比的平方根約為 81.09%，僅是群體平均數的換算，沒有驗證為本模型的最佳 Bounding Box Scaling 比例，也不能用於 Hidden Test 調參。 [主辦標註論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/)
 
 **Sprint Step 2。** S1 已完成固定 Validation 的探索性診斷，保留正式與診斷配對的區別。S2 尚未執行，E5 仍待分類器來源。完整 Audit Gate 維持未結案。 [S1 報告與重現](../results/S1/README.md)
+
+**Sprint Step 3。** S2 完成 E3 凍結切分上的固定網格比較，Calibration 選回 1.00，Holdout 為恆等對照。E5 仍待分類器來源，完整 Audit Gate 維持未結案。 [S2 回執與重現](../results/S2/README.md)

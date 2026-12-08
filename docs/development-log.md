@@ -59,3 +59,7 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 ## 2026-12-08｜Sprint 最低資料 Gate 與 S1
 
 保留固定切分與 E4 train-only 的既有證據，E5 分類器來源仍待查。S1 以封存框完成尺寸、中心、候選分解及 GT 大小分析。保留四張報告圖與去識別彙總，S2 尚未執行。 [最低資料檢查](reproducibility.md#research-sprint最低資料完整性檢查) · [S1 報告](../results/S1/README.md)
+
+## 2026-12-08｜Sprint S2 固定倍率縮框
+
+在 E3 的 Calibration 比較五組固定倍率，主 AP 選回 1.00，凍結後才讀取 Holdout 評分。三張公開圖、彙總與回執已保存。全局縮框暫不納入 E6，E5 維持 Planned。 [S2 報告](../results/S2/README.md)
