@@ -55,3 +55,7 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 ## 2026-12-08｜官方證據補強與 Hidden Test 產物盤點
 
 查到主辦團隊對 Test 三讀、裁決與 GT 面積差異的記錄，仍缺雙空分母、決勝及解析的一手執行證據。用封存框完成 Validation 的無標註分布統計，Hidden Test 原件待私有 Colab 查核。建立唯讀檢查工具，未重訓、重推論、重評或送件。 [盤點及操作](leaderboard-audit.md#官方證據補強與-hidden-test-稽核)
+
+## 2026-12-08｜Sprint 最低資料 Gate 與 S1
+
+保留固定切分與 E4 train-only 的既有證據，E5 分類器來源仍待查。S1 以封存框完成尺寸、中心、候選分解及 GT 大小分析。保留四張報告圖與去識別彙總，S2 尚未執行。 [最低資料檢查](reproducibility.md#research-sprint最低資料完整性檢查) · [S1 報告](../results/S1/README.md)

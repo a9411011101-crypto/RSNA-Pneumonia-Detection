@@ -1,0 +1,2 @@
+# Keep receipt-covered JSON bytes stable across platforms.
+*.json -text whitespace=cr-at-eol
