@@ -5,13 +5,54 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from io import BytesIO
 from unittest.mock import patch
 
 from src import e5_classifier as e5
-from src.dataset import write_json
+from src.dataset import sha256, write_json
 
 
 class ClassifierTest(unittest.TestCase):
+    def test_original_run_is_read_only_and_receipt_remains_compatible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / e5.ORIGINAL_RUN
+            output.mkdir()
+            (output / "best.pt").write_bytes(b"synthetic receipt member")
+            write_json(output / "split_manifest.json", {"implementation": "older-digest"})
+            write_json(output / "classifier_split.json", {})
+            names = ("best.pt", "split_manifest.json", "classifier_split.json")
+            write_json(output / "training_manifest.json",
+                       {"status": "FROZEN", "configuration": e5.CONFIG, "best_epoch": 2,
+                        "protocol": {"split_sha256": sha256(output / "split_manifest.json")},
+                        "files": {name: sha256(output / name) for name in names}})
+            split = output.parent / "private_split.json"
+            sets = {"calibration": [f"fixture-{i}" for i in range(2668)],
+                    "held_out": [f"fixture-{i}" for i in range(2668, 5337)]}
+            write_json(split, sets)
+            roles = {pid: key for key, members in (("calibration", sets["calibration"]),
+                                                   ("holdout", sets["held_out"])) for pid in members}
+            e5.publish_scores(output, [(pid, None, 0., .5) for pid in roles], roles, {
+                "checkpoint_sha256": sha256(output / "best.pt"),
+                "preprocessing": e5.CONFIG["preprocessing"], "rows": 5337, "inference": "FP32",
+                "training_manifest_sha256": sha256(output / "training_manifest.json"),
+                "e1_evaluation_manifest_sha256": e5.read_json(e5.REPORT)["source_receipts_sha256"]["evaluation_manifest.json"],
+                "e3_split_sha256": sha256(split),
+            })
+            read_json = e5.read_json
+
+            def fixture_json(path):
+                if path == e5.REPO / "results/E3/manifest.json":
+                    return {"settings": {"private_split_sha256": sha256(split)}}
+                return read_json(path)
+
+            before = {p.name: sha256(p) for p in output.iterdir()}
+            self.assertEqual(e5.verify_run(output)["implementation"], "older-digest")
+            with patch.object(e5, "read_json", side_effect=fixture_json):
+                self.assertEqual(e5.verify_run(output, split)["validation_images"], 5337)
+            with self.assertRaisesRegex(ValueError, "reserved"):
+                e5.require_current_run(output)
+            self.assertEqual(before, {p.name: sha256(p) for p in output.iterdir()})
+
     def test_notebook_order_and_source_hash(self):
         path = e5.REPO / "notebooks/E5_B_Train_Only_ResNet18.ipynb"
         cells = [c for c in json.loads(path.read_text(encoding="utf8"))["cells"] if c["cell_type"] == "code"]
@@ -119,9 +160,18 @@ class ClassifierTest(unittest.TestCase):
             self.assertAlmostEqual(value.item(), 1.38629436, places=6)
             write_json(work / "classifier_split.json", plan)
             write_json(work / "split_manifest.json", {})
-            with patch.object(e5, "plot_development", side_effect=RuntimeError("plot interruption")):
+            trends = []
+            with patch.object(e5, "plot_development", side_effect=RuntimeError("plot interruption")), \
+                    patch("tqdm.auto.tqdm") as bar:
                 with self.assertRaisesRegex(RuntimeError, "interruption"):
-                    e5.train(work, plan, work, device="cpu", pretrained=False, smoke=True)
+                    e5.train(work, plan, work, device="cpu", pretrained=False, smoke=True,
+                             on_epoch=lambda history: trends.append(e5.epoch_trend(history)))
+                self.assertTrue(bar.return_value.__enter__.return_value.update.called)
+                self.assertEqual([c.kwargs["desc"] for c in bar.call_args_list], ["Training 1/1", "Development 1/1"])
+            self.assertEqual(len(trends), 1)
+            with Image.open(BytesIO(trends[0])) as trend:
+                trend.load()
+                self.assertEqual(trend.format, "PNG")
             saved = torch.load(work / "resume.pt", weights_only=True)
             write_json(work / "split_manifest.json", {"changed": True})
             with self.assertRaisesRegex(ValueError, "Resume protocol"):

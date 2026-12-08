@@ -6,11 +6,13 @@ import platform
 import random
 import time
 from collections import Counter
+from pathlib import Path
 
 from .analysis import read_csv, read_json
 from .dataset import LABEL_FILES, atomic_output, inspect_cache, sha256, stage_cache, write_json
 from .e1 import REPO, cache_paths, implementation_digest, layout, verified_split
 from .e2 import check_e1_cache
+from .progress import event, remaining_time, work_progress
 
 CONFIG = {
     "seed": 42, "development_fraction": 0.20, "input": 224, "batch": 64,
@@ -20,6 +22,19 @@ CONFIG = {
 }
 CLASSES = {"Normal": 0, "No Lung Opacity / Not Normal": 0, "Lung Opacity": 1}
 REPORT = REPO / "results/E1/report-manifest.json"
+ORIGINAL_RUN = "resnet18-train-only-v1"
+
+
+def implementation():
+    return implementation_digest(REPO, ("src/e5_classifier.py", "src/progress.py"))
+
+
+def require_current_run(output):
+    if output.name == ORIGINAL_RUN:
+        raise ValueError("Original E5-B run is reserved for e543a34; use that version or read-only verify_run")
+    manifest = output / "split_manifest.json"
+    if manifest.exists() and read_json(manifest).get("implementation") != implementation():
+        raise ValueError("E5-B run uses a different implementation; resume with its original ZIP")
 
 
 def split_plan(groups, class_rows, label_rows, *, diagnostics=None):
@@ -68,6 +83,7 @@ def annotation_index(rows, field, allowed, population, diagnostics):
 
 
 def prepare(project, work, output):
+    require_current_run(output)
     _, split = layout(project)
     raw = project / "stage_2"
     groups, source = verified_split(split, read_json(REPO / "configs/E0.json")["rerun"], raw)
@@ -94,7 +110,7 @@ def prepare(project, work, output):
                 raise ValueError(f"Unreadable or invalid SSD PNG in {partition}; check the verified cache") from error
     identity = {"configuration": CONFIG, "source": source, "cache": provenance,
                 "sidecar_sha256": sha256(sidecar),
-                "implementation": implementation_digest(REPO, ("src/e5_classifier.py",))}
+                "implementation": implementation()}
     roles = output / "classifier_split.json"
     manifest = output / "split_manifest.json"
     existing = roles.is_file()
@@ -144,17 +160,19 @@ def model_and_loader(dataset, rows, partition, *, augment=False, weights=False, 
     return model, loader
 
 
-def evaluate_model(model, loader, device, loss=None):
+def evaluate_model(model, loader, device, loss=None, *, progress_label=None):
     import torch
 
     model.eval()
     rows, total = [], 0.0
     with torch.inference_mode():
-        for images, targets, ids in loader:
-            logits = model(images.to(device)).flatten().float()
-            if loss is not None:
-                total += loss(logits, targets.to(device=device, dtype=torch.float32)).item() * len(ids)
-            rows.extend(zip(ids, targets.tolist(), logits.cpu().tolist(), logits.sigmoid().cpu().tolist()))
+        with work_progress(progress_label, len(loader), enabled=progress_label is not None) as advance:
+            for images, targets, ids in loader:
+                logits = model(images.to(device)).flatten().float()
+                if loss is not None:
+                    total += loss(logits, targets.to(device=device, dtype=torch.float32)).item() * len(ids)
+                rows.extend(zip(ids, targets.tolist(), logits.cpu().tolist(), logits.sigmoid().cpu().tolist()))
+                advance(images=f"{len(rows)}/{len(loader.dataset)}")
     return rows, total / len(rows)
 
 
@@ -219,6 +237,30 @@ def save_checkpoint(torch, path, data):
         torch.save(data, pending)
 
 
+def epoch_trend(history):
+    """Return an in-memory PNG for notebook display without touching run artifacts."""
+    from io import BytesIO
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(8, 3), layout="constrained")
+    loss, scores = figure.subplots(1, 2)
+    epoch = [r["epoch"] for r in history]
+    for axis, fields in (
+        (loss, (("train_loss", "Training"), ("development_loss", "Development"))),
+        (scores, (("roc_auc", "ROC-AUC"), ("pr_auc", "Average precision"))),
+    ):
+        for key, label in fields:
+            axis.plot(epoch, [row[key] for row in history], "o-", label=label)
+        axis.set(xlabel="Epoch", xticks=epoch)
+        axis.legend()
+    loss.set_ylabel("Weighted BCE")
+    scores.set_ylim(0, 1.05)
+    buffer = BytesIO()
+    FigureCanvasAgg(figure).print_png(buffer)
+    return buffer.getvalue()
+
+
 def selection(history, best_epoch, stale):
     if not best_epoch or history[-1]["pr_auc"] > history[best_epoch - 1]["pr_auc"]:
         return history[-1]["epoch"], 0
@@ -232,19 +274,58 @@ def verify_frozen(output):
     if not {"best.pt", "classifier_split.json", "split_manifest.json"} <= receipt["files"].keys():
         raise ValueError("Incomplete frozen classifier receipt")
     for name, expected in receipt["files"].items():
+        if Path(name).name != name or name in (".", ".."):
+            raise ValueError("Invalid frozen artifact name")
         if sha256(output / name) != expected:
             raise ValueError(f"Frozen artifact does not match its receipt: {name}")
     return receipt
 
 
-def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False):
+def verify_run(output, private_split=None):
+    """Read either E5-B receipt generation without loading checkpoints or writing files."""
+    frozen = verify_frozen(output)
+    source = output / "split_manifest.json"
+    if sha256(source) != frozen["protocol"]["split_sha256"]:
+        raise ValueError("Frozen protocol is not bound to this split manifest")
+    result = {"training": "VERIFIED", "implementation": read_json(source)["implementation"],
+              "best_epoch": frozen["best_epoch"], "scores": "NOT CHECKED"}
+    if private_split is None:
+        return result
+    expected_split = read_json(REPO / "results/E3/manifest.json")["settings"]["private_split_sha256"]
+    if sha256(private_split) != expected_split:
+        raise ValueError("Private E3 split differs from the official receipt")
+    split = read_json(private_split)
+    roles = {pid: role for key, role in (("calibration", "calibration"), ("held_out", "holdout"))
+             for pid in split[key]}
+    scores = output / "classification_scores.csv"
+    receipt = read_json(output / "prediction_manifest.json")
+    expected = {"checkpoint_sha256": frozen["files"]["best.pt"], "preprocessing": CONFIG["preprocessing"],
+                "training_manifest_sha256": sha256(output / "training_manifest.json"),
+                "e1_evaluation_manifest_sha256": read_json(REPORT)["source_receipts_sha256"]["evaluation_manifest.json"],
+                "e3_split_sha256": expected_split, "rows": 5337, "inference": "FP32",
+                "scores_sha256": sha256(scores)}
+    if len(roles) != 5337 or any(receipt.get(key) != value for key, value in expected.items()):
+        raise ValueError("Prediction provenance differs from the frozen classifier or official split")
+    rows = read_csv(scores)
+    if any(row["split"] != roles.get(row["patientId"])
+           or row["checkpoint_sha256"] != expected["checkpoint_sha256"]
+           or row["preprocessing_id"] != expected["preprocessing"] for row in rows):
+        raise ValueError("Prediction rows differ from the frozen provenance")
+    validate_scores([(row["patientId"], None, float(row["logit"]), float(row["lung_opacity_score"]))
+                     for row in rows], roles)
+    return {**result, "scores": "VERIFIED", "validation_images": len(rows)}
+
+
+def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False, on_epoch=None):
     import sklearn
     import torch
     import torchvision
     from torchvision.models import ResNet18_Weights
 
-    if not smoke and (device != "cuda" or not torch.cuda.is_available() or not pretrained):
-        raise RuntimeError("Formal E5-B requires CUDA and ImageNet initialization")
+    if not smoke:
+        require_current_run(output)
+        if device != "cuda" or not torch.cuda.is_available() or not pretrained:
+            raise RuntimeError("Formal E5-B requires CUDA and ImageNet initialization")
     if (output / "training_manifest.json").exists():
         return verify_frozen(output)
     random.seed(CONFIG["seed"])
@@ -284,7 +365,6 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
         if device == "cuda":
             torch.cuda.set_rng_state_all(state["cuda_rng"])
     else:
-        from pathlib import Path
         url = ResNet18_Weights[CONFIG["initializer"]].url
         initial_weights = Path(torch.hub.get_dir()) / "checkpoints" / url.rsplit("/", 1)[-1]
         protocol["initializer_sha256"] = sha256(initial_weights) if pretrained else None
@@ -298,25 +378,29 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
         model.train()
         total = 0.0
         lr = optimizer.param_groups[0]["lr"]
-        for images, targets, _ in training:
-            optimizer.zero_grad(set_to_none=True)
-            images = images.to(device)
-            targets = targets.to(device=device, dtype=torch.float32)
-            with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
-                error = loss(model(images).flatten(), targets)
-            if not torch.isfinite(error).item():
-                raise ValueError(f"Nonfinite Training loss at epoch {epoch}")
-            scaler.scale(error).backward()
-            if not scaler.is_enabled() and not all(
-                    torch.isfinite(p.grad).all().item() for p in model.parameters() if p.grad is not None):
-                raise ValueError(f"Nonfinite gradients at epoch {epoch}")
-            scaler.step(optimizer)
-            scaler.update()
-            total += error.item() * len(images)
+        seen = 0
+        with work_progress(f"Training {epoch}/{epochs}", len(training)) as advance:
+            for images, targets, _ in training:
+                optimizer.zero_grad(set_to_none=True)
+                images = images.to(device)
+                targets = targets.to(device=device, dtype=torch.float32)
+                with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
+                    error = loss(model(images).flatten(), targets)
+                if not torch.isfinite(error).item():
+                    raise ValueError(f"Nonfinite Training loss at epoch {epoch}")
+                scaler.scale(error).backward()
+                if not scaler.is_enabled() and not all(
+                        torch.isfinite(p.grad).all().item() for p in model.parameters() if p.grad is not None):
+                    raise ValueError(f"Nonfinite gradients at epoch {epoch}")
+                scaler.step(optimizer)
+                scaler.update()
+                total += error.item() * len(images)
+                seen += len(images)
+                advance(loss=f"{total / seen:.4f}", lr=f"{lr:.2g}", images=f"{seen}/{len(training.dataset)}")
         if not math.isfinite(total):
             raise ValueError("Nonfinite training loss")
         scheduler.step()
-        rows, dev_loss = evaluate_model(model, development, device, loss)
+        rows, dev_loss = evaluate_model(model, development, device, loss, progress_label=f"Development {epoch}/{epochs}")
         if not math.isfinite(dev_loss):
             raise ValueError(f"Nonfinite Development loss at epoch {epoch}")
         result = metrics(rows)
@@ -327,13 +411,24 @@ def train(dataset, plan, output, *, device="cuda", pretrained=True, smoke=False)
         best_epoch, stale = selection(history, best_epoch, stale)
         if best_epoch == epoch:
             best = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        checkpoint_start = time.perf_counter()
         save_checkpoint(torch, resume, {"protocol": protocol, "model": model.state_dict(), "best": best,
                         "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
                         "scaler": scaler.state_dict(), "history": history, "best_epoch": best_epoch,
                         "stale": stale, "cpu_rng": torch.get_rng_state(), "python_rng": random.getstate(),
                         "cuda_rng": torch.cuda.get_rng_state_all() if device == "cuda" else []})
-        eta = sum(r["seconds"] for r in history) / len(history) * (epochs - epoch)
-        print(f"{history[-1]} | patience {stale}/{CONFIG['patience']} | max ETA {eta:.0f}s", flush=True)
+        backup = time.perf_counter() - checkpoint_start
+        eta = remaining_time([r["seconds"] for r in history], epochs - epoch)
+        event(f"[E5-B] epoch {epoch}/{epochs} | loss {total/seen:.4f}/{dev_loss:.4f} "
+              f"| ROC-AUC {result['roc_auc']:.4f} | AP {result['pr_auc']:.4f} "
+              f"| peak {history[-1]['peak_gpu_bytes']/2**30:.2f} GiB | best epoch {best_epoch} "
+              f"| patience {stale}/{CONFIG['patience']} | checkpoint saved in {backup:.1f}s "
+              f"| compute ETA to epoch cap {eta:.0f}s")
+        if on_epoch is not None:
+            try:
+                on_epoch(history)
+            except Exception as error:
+                event(f"[E5-B] Live trend unavailable: {error}")
     save_checkpoint(torch, output / "best.pt", best)
     write_json(output / "training_history.json", history)
     model.load_state_dict(best)
@@ -390,9 +485,10 @@ def predict(project, dataset, groups, output, *, archive=None, receipt=None):
     from .leaderboard_audit import load_reference
     from .s2_scaling import split_rows
 
+    require_current_run(output)
     frozen = verify_frozen(output)
     split_manifest = read_json(output / "split_manifest.json")
-    if split_manifest["implementation"] != implementation_digest(REPO, ("src/e5_classifier.py",)):
+    if split_manifest["implementation"] != implementation():
         raise ValueError("Inference code differs from the frozen classifier protocol")
     model_run, _ = layout(project)
     upper = receipt if archive is not None else model_run / "evaluation_manifest.json"
@@ -416,5 +512,5 @@ def predict(project, dataset, groups, output, *, archive=None, receipt=None):
         return read_json(marker)
     model, loader = model_and_loader(dataset, [(pid, "", 0) for pid in sorted(roles)], "val")
     model.load_state_dict(torch.load(output / "best.pt", map_location="cpu", weights_only=True))
-    rows, _ = evaluate_model(model.cuda(), loader, "cuda")
+    rows, _ = evaluate_model(model.cuda(), loader, "cuda", progress_label="Frozen Validation")
     return publish_scores(output, rows, roles, provenance)
