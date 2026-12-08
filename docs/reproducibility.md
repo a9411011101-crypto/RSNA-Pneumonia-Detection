@@ -69,7 +69,7 @@ Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影
 
 已有未完成的 run 應沿用建立它時的程式版本。續跑會核對原始程式摘要，包含本次進度顯示更新前後的版本差異。
 
-本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。真實 Colab GPU Smoke、完整 Cache 實際執行與正式 E1 指標皆待驗證。
+本機驗證涵蓋容量不夠時不複製、子集擷取不複製完整 ZIP、Smoke 產物隔離及 26 張圖。正式 E1 的訓練與評估證據見 [E1 結果索引](../results/E1/E1_analysis_summary.md)。固定 Validation 已完成 T4 Replay v2，可用正式存檔、快取 PNG 與原始 DICOM 對照。
 
 ## Python 3.13 與評估相容性
 
@@ -78,3 +78,17 @@ Colab 會即時顯示有實測分母的 ZIP 位元組、解壓檔數、診斷影
 Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray、CLAHE 及 E0 日誌記錄的機率與參數。原 E0 的 Albumentations 確切版本未知。舊 ImageCompression 的 quality_lower 警告出現在 E0 日誌，該操作在相容性檢查中必須維持 p=0。這項核對可攔截可見增強設定差異，各版本或硬體的逐像素輸出仍可能不同。
 
 更新分支與安裝依賴後重新啟動 Colab，再掛載 Drive。新版 GPU Smoke 使用 v2，保留 v1 的訓練暫存、權重或日誌。正式訓練前先讓 preflight、smoke-e2e 和 verify-smoke 通過。
+
+## Research Audit Gate
+
+| 稽核 | 目前證據及範圍 |
+| --- | --- |
+| 正式產物完整性 | E0～E4 沿用既有各 Run 的回執與證據界線。此次通過 E1 Replay 與正式 Evaluation 存檔交叉核對。 |
+| 資料品質與 Data Leakage | E1 Replay 核對既定 Validation 切分與來源，獨立資料品質與外洩稽核待辦。 |
+| Official Metric Parity Audit | 待指示後開始。已有本機 RSNA-style AP 實作，官方服務一致性仍待驗證。 |
+| 推論與 Submission 流程 | E1 固定 Validation 的三方重播及實際提交 CSV 回執通過。Hidden Test 端到端流程仍待獨立查驗。 |
+| 實驗可重現性 | E1 固定權重及 Validation 推論已重現。全系列重現性彙整待辦。 |
+| 泛化能力與錯誤分析 | 保留既有內部錯誤分析與 E1 Kaggle 分數回報。跨實驗外部泛化未驗收。 |
+| E0～E4 統一重新評分與結果確認 | 尚未執行。 |
+
+E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。 [E1 Replay 重播及獨立回執驗證指令](leaderboard-audit.md#私有-colab-重播與判讀)

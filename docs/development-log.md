@@ -43,3 +43,7 @@
 ## 2026-12-06｜E4 正式摘要匯入
 
 核對私有結案附件的摘要及來源回執，產製公開彙總、圖表及報告。用 Colab 匯出重算逐患者配對，驗證診斷統計及六張私有病例圖。完整候選、快取及 checkpoint 原件仍留在私有儲存。 [E4 報告](../results/E4/README.md)
+
+## 2026-12-08｜E1 Validation Replay v2 驗收
+
+v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 CUDA 預檢、階段耗時、心跳與兩路吞吐量。Tesla T4 重播 `SUCCESS`，三組比較各 5,337 張同序一致。已核對 Replay Summary 與回執，Colab 及本機獨立 `--verify-run` 退出碼均為 0。71 項 CPU 測試通過，涵蓋回執竄改、輸出保護、比較分類與進度錯誤傳遞。 [正式驗收證據](leaderboard-audit.md#replay-v2-驗收紀錄)
