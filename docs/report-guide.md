@@ -71,11 +71,11 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 課堂 Checkpoint 2 以 E0～E4 為範圍。正式 Repository 另收錄 S1 定位診斷與 S2 縮框對照。S1 可用病灶大小分層圖說明 Small GT 的 Recall 較低，以及低信心候選存在與正式救回之間的差別。S2 可用校準曲線交代原框在預設網格中 AP 最高，保留集確認倍率 1.00 原框與選定設定一致。 [S1 正式結果與圖表](../results/S1/README.md) · [S2 正式結果與圖表](../results/S2/README.md) · [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
-### E5｜Calibration 已完成；E6｜Planned
+### E5｜Completed；E6｜Planned
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |
-| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | E5-B 可報告 Development 的 AP 選模與早停，原 Train 全集已獨立比對。E5-C 選中 F3，僅可報校準取捨與凍結，Holdout 待核准。 [實驗規劃](../experiments/E5.md) · [正式分類圖表及限制](../results/E5/README.md) |
+| E5 · ResNet18＋YOLOv8 | 抑制背景誤報、救回低信心候選及改善小病灶 Recall。 | 以 E1 原操作點與 detector-only 門檻對照，比較 Hard Gating、Soft Fusion 和 Conditional Threshold。 | E5-B 可報告 Development 的 AP 選模與早停，原 Train 全集已獨立比對。Holdout 的 F3 減少 9 個背景 FP，但失去 2 個 TP，AP 差異區間跨零。 [實驗規劃](../experiments/E5.md) · [正式分類圖表及限制](../results/E5/README.md) |
 | E6 · 策略整合與 Ablation Study | 確認有證據支持的策略能否提供獨立或互補貢獻。 | 先以最小消融分辨單項及組合，長期再拆解 HNM 難度與跨輪多樣性。 | 比較 AP、Recall、錯誤轉移及成本。分類融合按 E5 結果決定，全局縮框暫不納入。 [實驗規劃](../experiments/E6.md) |
 
 ## 圖表閱讀指引
@@ -106,9 +106,9 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 | 4. Dataset 與前處理 | 放切分及 DICOM → PNG／YOLO 標註流程示意。 [資料流程](reproducibility.md) | 「後續比較共用同一份 patientId 切分。」 | 混用 Kaggle Test、專案 Validation 和 Historical 切分。 |
 | 5. Baseline 與設定 | 放 E0 SSD 設定表和核心訓練曲線。 [E0 索引](#e0historical-與-reproduced-ssd) | 「先用 10 epochs 設基準，再看可比較的變更。」 | 把逐輪最高點直接當作獨立驗證。 |
 | 6. 實驗設計 | 用實驗總表呈現每組主要變因和控制條件。 [實驗總表](experiment-matrix.md) | 「先固定切分與指標，每組只回答一個主要問題。」 | 忽略 epochs 改變也會改變排程。 |
-| 7. 實驗結果 | 課堂簡報呈現 E0～E4，Repository 另收錄 S1／S2，E5-C 校準另見 Repository，E5-D／E6 尚未執行。 [各實驗索引](#各實驗索引) | 「我們從訓練長度、模型容量、後處理及負樣本策略比較各種取捨。」 | 把 Planned、Smoke 或待覆核值當正式結果。 |
+| 7. 實驗結果 | 課堂簡報呈現 E0～E4，Repository 另收錄 S1／S2，E5 的內部 Holdout 另見 Repository，E6 尚未執行。 [各實驗索引](#各實驗索引) | 「我們從訓練長度、模型容量、後處理及負樣本策略比較各種取捨。」 | 把 Planned、Smoke 或待覆核值當正式結果。 |
 | 8. 指標比較 | 使用 E0／E1 正式比較圖，精確差值查正式表。 [E1 結果](../results/E1/E1_analysis_summary.md) | 「主指標 mAP50–95 的變動要跟 Recall 和 Precision 一起看。」 | 混淆百分比與百分點，或把 YOLO mAP 當 Kaggle Score。 |
 | 9. 錯誤分析 | 用 E0／E1 分組 FP/image 和 E1 的 TP／FP／FN。 [圖表閱讀指引](#圖表閱讀指引) | 「先看哪些分組多畫框，再檢查漏框或定位偏差。」 | 把 FP/image 當 FP 影像率，或把無 GT 組當 FN。 |
 | 10. Ablation Study | E6 完成後加一張逐項移除的對照表。 [E6 紀錄](../experiments/E6.md) | 「每次拿掉一項，觀察模型表現及成本變化。」 | 一次移除多項後把差異全歸給單一策略。 |
 | 11. 研究限制 | 列出切分來源、單次訓練、環境與原始資料核對範圍。 [E1 限制](../results/E1/E1_analysis_summary.md) | 「結果限於目前的資料切分、環境與評估條件。」 | 由單次驗證結果推論外部泛化或臨床效用。 |
-| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。校準選出 F3，接下來再用凍結設定與原 E1、單純調門檻兩組在保留集比較。」 | 提前承諾 E5／E6 會帶來提升。 |
+| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。F3 的校準優勢未延續至保留集，因此 E6 暫以 E1 為參考。」 | 提前承諾 E5／E6 會帶來提升。 |

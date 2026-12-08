@@ -14,19 +14,19 @@
 | [E4](experiments/E4.md) | 正式摘要已核對 | E4-H 主 AP 0.172011，高於 E4-R、低於 E1 |
 | [S1 正式結果](results/S1/README.md#主要結果) | Completed | 錯誤與定位分析。902 個 FN 中，839 個存在低信心且 IoU ≥ 0.50 的封存候選，實際可救回數量仍待驗證。 [S1 分析報告](results/S1/README.md) |
 | [S2 正式結果](results/S2/README.md#calibration) | Completed | 框體縮放驗證。在預設網格內，全局縮框未改善校準 AP，最終保留原框倍率 1.00。Holdout 確認原框與選定設定一致。 [S2 分析報告](results/S2/README.md) |
-| [E5](experiments/E5.md) | 進行中，E5-B／E5-C Completed | [E5-C 校準與凍結](results/E5/README.md#e5-ccompletedcalibration-only)已完成，E5-D Holdout 待核准 |
+| [E5](experiments/E5.md) | Completed | [正式 Holdout](results/E5/README.md#e5-dcompleted正式內部-holdout) 中 F3 背景 FP 減少 9，AP 相對 E1 −0.000108，95% CI 跨零 |
 | [E6](experiments/E6.md) | Planned，依證據選元件 | 有效策略整合＋Ablation Study，全局縮框暫不納入 |
 
 [ResNet18 分類器](results/resnet18/README.md)的 Validation AUC **0.8852** 為歷史回報值。分類器來源及訓練、選模資料隔離仍為 **INCONCLUSIVE**。
 
 - **主實驗** E0～E4 已完成。
 - **補充研究** S1／S2 已完成，正式結果已歸檔。
-- **後續研究** E5-D 尚待核准，E6 維持 Planned。
+- **融合研究** E5 已完成內部驗證。**後續研究** E6 維持 Planned。
 - **Checkpoint 2 課堂報告** 範圍維持 E0～E4。
 
 研究問題、流程圖、後續假設及條件式延伸見 [Research Roadmap v2](docs/E3-E6-research-decision-review.md#research-roadmap-v2)。正式數據、圖表與來源見 [結果總覽](results/README.md)。
 
-E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。E5／E6 等待 E0～E4 Research Audit Gate 完成。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
+E1 Validation Replay v2 **PASS**，5,337 張三方預測同序精確一致。Official Metric Parity Audit 為 **INCONCLUSIVE**，兩套本機實作一致，官方服務的精確規則仍待確認。完整 Research Audit Gate 維持未結案。 [驗收證據](docs/leaderboard-audit.md#replay-v2-驗收紀錄) · [目前稽核狀態](docs/reproducibility.md#research-audit-gate)
 
 Hidden Test 已完成既有產物盤點與 Validation 預測分布統計。實際 Test 成員、CSV 與出分關聯待私有原件查核。 [證據及唯讀流程](docs/leaderboard-audit.md#官方證據補強與-hidden-test-稽核)
 

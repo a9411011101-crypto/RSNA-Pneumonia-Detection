@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E5-D 正式 Holdout 與 E5 結案
+
+- D0 精確重現正式 Holdout，D1 同一操作點。五臂凍結評估及 20,000 次重抽樣完成。F3 背景 FP −9、TP −2，AP 差 −0.000108，兩種 CI 均跨零。E5 標記 Completed，E6 待審。 [正式結果](../results/E5/README.md#e5-dcompleted正式內部-holdout)
+
 ## 2026-12-09｜E5-C 正式 Calibration 與凍結
 
 - E1 D0 精確重現 E3 校準基準，D1 0.10 相同。61 組完成並驗證凍結，F3 以 low=0.10、high=0.125、g=0.25 成為主融合；E5-D 維持鎖定。 [校準成果](../results/E5/README.md#e5-ccompletedcalibration-only)

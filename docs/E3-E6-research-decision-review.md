@@ -1,8 +1,12 @@
 # E3～E6 研究決策
 
+## E5 結案更新
+
+E5-D 的 F3 校準 AP 優勢未維持，正式 Holdout 的差異為 −0.000108 且配對區間跨零。F2 可回收特定低信心候選但 FP 增加。下一階段預設保留 E1，E4 取樣機制拆解與候選品質辨識仍為待審研究，E6 未執行。 [E5-D 證據](../results/E5/README.md#e5-dcompleted正式內部-holdout) · [E6 最小矩陣](../experiments/E6.md#e5-結案後的待審最小矩陣)
+
 ## Research Roadmap v2
 
-以 `bcd940940caa29b9014882a77abcab876d6a8891` 為證據基準。E0～E6 的正式實驗名稱與主軸沿用原計畫。下列 RQ 是現行路線圖的索引，整理各組原有問題、補入 S1／S2 與外部驗證議題。原始實驗假設保留在個別紀錄，E5／E6 新假設形成於觀察 S1／S2 之後，尚待驗證。課程階段報告主線到 E4，Repository 另保存已完成的 S1／S2。 [正式實驗總表](experiment-matrix.md) · [報告素材](report-guide.md)
+以 `bcd940940caa29b9014882a77abcab876d6a8891` 為證據基準。E0～E6 的正式實驗名稱與主軸沿用原計畫。下列 RQ 是現行路線圖的索引，整理各組原有問題、補入 S1／S2 與外部驗證議題。原始實驗假設保留在個別紀錄，E5／E6 新假設形成於觀察 S1／S2 之後。E5 已完成內部驗證，E6 維持待審。課程階段報告主線到 E4，Repository 另保存已完成的 S1／S2。 [正式實驗總表](experiment-matrix.md) · [報告素材](report-guide.md)
 
 ### 研究問題與證據
 
@@ -26,7 +30,7 @@ flowchart TD
     A["E0 固定基準"] --> B["E1 時長與 E2 容量"]
     B --> C["E3 後處理與 E4 難負例"]
     C --> D["S1 定位診斷與 S2 縮框對照：完成"]
-    D --> P["E5：Planned，先核對分類器來源"]
+    D --> P["E5：Completed，凍結融合未優於 E1"]
     P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
     Q --> R["E6：Planned，依證據選擇元件並消融"]
     B --> V["E1 Replay PASS"]
@@ -35,18 +39,18 @@ flowchart TD
 ```
 
 - **完成**：E0～E4、S1／S2 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
-- **待執行**：E5 分類器來源驗收、預先登記公平對照，再等研究者核准；E6 依可驗證策略規劃。
+- **待執行**：E6 依可驗證策略規劃，等待研究者核准。
 - **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
 
 ### 條件式延伸
 
 | 方向 | 動機與現有證據 | 尚待驗證及啟動條件 | 預期資源 |
 | --- | --- | --- | --- |
-| P2 Detection Head、高解析度、多尺度特徵 | S1 小 GT Recall 最低 | 先確認 E5 對小病灶的影響。若仍是缺口，固定資料及訓練預算，逐一比較尺度或架構。 | 高。GPU 訓練及較高記憶體。 |
+| P2 Detection Head、高解析度、多尺度特徵 | S1 小 GT Recall 最低 | F3 未改善小病灶 Recall，F2 增加 Recall 同時多誤報。若另行核准，固定資料及訓練預算逐一比較尺度或架構。 | 高。GPU 訓練及較高記憶體。 |
 | Confidence Calibration、自適應融合 | 839 個 FN 有低信心重疊候選 | 核對分類器來源與同圖分數，再對照簡單固定門檻。其他分布上的校準穩定性待驗證。 | 低至中。封存分數可用 CPU，缺分數才需分類推論。 |
 | Size-aware Bounding Box Refinement | S1 尺寸效應分層不同，S2 原框最佳 | 推論端須有可用的尺寸代理，GT 大小只供驗證分層。需預先凍結資料及範圍。 | 低至中。封存後處理可用 CPU，學習式修框需額外訓練。 |
 | 重複框抑制、Loss 與樣本學習 | S1 有 437 個重複 FP，E4-H 背景 FP 少但 FN 增 | 先量化可得候選與新增 FN。若需比較 NMS 前策略，要有 NMS 前候選。若要辨識 HNM 機制，先設同曝光對照。 | 後處理低至中，原候選補推論或 Loss／採樣重訓較高。 |
-| Multi-task Learning | 分類與定位可能互補，目前尚無 E5 結果 | 先完成 E5。只有簡單融合有可信訊號且需共訓才能回答時，才立獨立對照。 | 高。GPU 訓練、分類及定位消融。 |
+| Multi-task Learning | 分類與定位可能互補，已測的簡單融合未提升 Holdout AP | 有新證據與可驗證的共訓假設時，才另立獨立對照。 | 高。GPU 訓練、分類及定位消融。 |
 | Hidden Test、資料／標註差異、重複影像、不同切分和 seed | 外部分差存在，固定 Replay 已一致，標註流程有差異證據 | 先核對既有 Test／提交回執與研究資料隔離。跨 ID 去重及不同 seed 須另行核准。Kaggle 不用於選參數。 | 回執與集合比較低，像素去重需 I/O，新切分及多 seed 訓練高。 |
 
 條件式方向待證據與資源確認，未分配正式實驗編號。

@@ -12,4 +12,4 @@
 
 每個實驗目錄保存可公開的彙總指標、圖表與來源說明。含識別碼的逐筆預測、原始影像與權重保存在 Drive。
 
-課程階段報告主線為 E0～E4，S1／S2 為已完成的 Repository 補充證據。S1 指向低信心漏檢與小病灶。S2 固定網格選回原框。E5-B／E5-C 已完成，E5-D 待核准，E6 維持 Planned。 [E5 分類器與正式校準結果](E5/README.md) · [研究問題與後續規劃](../docs/E3-E6-research-decision-review.md#research-roadmap-v2)
+課程階段報告主線為 E0～E4，S1／S2 為已完成的 Repository 補充證據。S1 指向低信心漏檢與小病灶。S2 固定網格選回原框。E5 已完成內部驗證，E6 維持 Planned。 [E5 分類器、校準與正式 Holdout](E5/README.md) · [研究問題與後續規劃](../docs/E3-E6-research-decision-review.md#research-roadmap-v2)
