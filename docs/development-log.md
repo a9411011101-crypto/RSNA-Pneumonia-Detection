@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 路線 B 正式 Pilot 工具
+
+- 接上單支代理 detector、隔離 Smoke／Resume、逐批候選回執及兩臂 Train-only CPU 驗收。官方 COCO 初始化雜湊已固定。Colab 待執行。 [Pilot 手冊](../results/E7/round2/learned-quality-pilot-runbook.md)
+
 ## 2026-12-09｜E7 路線 B CPU 準備
 
 - 沿用候選來源稽核，固定單支代理 detector 的四組 Train-only 角色與 Logistic Regression 比較。保存 CPU 準備 Notebook、合成測試、轉移風險及分段回執規格。正式訓練與評估待授權。 [準備協議](../results/E7/round2/learned-quality-preparation.md)
