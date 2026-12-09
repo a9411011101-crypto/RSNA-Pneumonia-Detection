@@ -2,7 +2,9 @@
 
 ## Plan B 凍結候選
 
-以 CPU 模式從 GitHub 開啟 [修復後的 E7 Notebook](../notebooks/RSNA_E7_Plan_B.ipynb)，將原 `rsna-e7-plan-b-v1.zip` 當作第 1 格的工具輸入。使用 GitHub 上的 Notebook 執行，原 ZIP 內附的 Notebook 是歷史版本。執行第 1、2、4、5 格匯出凍結候選，選用的第 3 格只讀正式 E1／E4-H 原件，保存 Calibration 互補摘要與回執。工具重用 E1 的原始 Test 封存及 Sample。先驗證原 CSV 位元回放，再建立私有 `E7-R1-E1-overlap066-stage2.csv`、驗證格式及去重。最後一格顯示框數差、下載 CSV 與研究回執 ZIP。新分數仍待研究者手動提交。 [凍結證據](../results/E7/round1/README.md)
+從 GitHub 開啟 [E7 Notebook](../notebooks/RSNA_E7_Plan_B.ipynb)，上傳 `rsna-e7-plan-b-v1.1.zip`。CPU 匯出依序執行第 1、2、4、5、6 格。第 3 格需私有 E1 ZIP／上層回執位於 `E3/intake/E1/`（可指定原件位置），以及 E3 切分和 E4-H 評估原件。Preflight 列出缺件，不替換來源。若選用分析不需執行，可略過或設定 `SKIP_COMPLEMENT` 保存跳過回執。CLI 輸出分別顯示 stdout 與 stderr，第 6 格打包研究回執。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+
+v1.1 SHA-256 為 `d576f50250f000867290cfe122ee0b01334ad32360030a1e76e60fba7e661691`。保留 v1，v1.1 補入原始 `results/E1/report-manifest.json`，SHA-256 為 `2b6f5574d6fad249a9cf4b86e5016dc7b4c9b91c78b1040403fdf35225424f27`，供 `load_reference()` 使用。工具主程式、Freeze 與正式結果不變。舊版 Colab 在手動補入原件後已成功。v1.1 已在本機乾淨目錄驗證來源，真實 Colab 待驗。
 
 ## 多模型外部評估
 

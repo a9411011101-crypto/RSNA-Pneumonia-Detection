@@ -1,0 +1,106 @@
+{
+  "run_id": "e7-round1-e1-refinement-v1",
+  "zip_sha256": "33cdb2a7c6b61baa47c73562cc429310c0b00f1724bc927fc48b26303d5d6fdb",
+  "screenshot_sha256": "b2fd57e39e2dfae8d78f99e43d46e28360ad319a4e99adbd334b76b31faf1db6",
+  "submission_manifest_sha256": "19d9e70f42ccf51c615ae674369e44561e5e0a5c002f37760c02855a71086b3b",
+  "complement_manifest_sha256": "7c1dca76cb8906ae76afb251a9cb7616bb882f444f4166ddbb9105599328e5fe",
+  "submission": {
+    "rows": 3000,
+    "boxes": 1593,
+    "empty_rows": 2225,
+    "bytes": 172944,
+    "submission_csv_sha256": "228fbff83007f254e34d07aa6d266e04e6988418b910044ae3910fb5624d202a",
+    "policy": {
+      "name": "refined-0.66",
+      "suppression": 0.66,
+      "rescue": null
+    },
+    "freeze_sha256": "f684b2724bde87e854dc292af4f5448cf0672db8ab844d9a1a0d14cb6027dc71",
+    "hidden_archive_manifest_sha256": "fd120b4e9d46e694b61f39eccfd48f58e1aa0f971c0e6c87e4622d96d58a41ed",
+    "model_checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+    "validation": "grade A",
+    "baseline_submission_sha256": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "sample_sha256": "12317532c65ce2a92a31159fb84b3cc4deb7ab832f423a294d0ddbac5f309498"
+  },
+  "e1_baseline_boxes": 1835,
+  "complement": {
+    "partition": "calibration",
+    "n": 2668,
+    "e4_predictions_sha256": "2e900b0deaaa19f938260572483f7ea185fbec15a2f86ee3a264d2b2d1d6465f",
+    "e3_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "agreement_by_gt_size": {
+      "Small": {
+        "both_hit": 68,
+        "e1_only": 5,
+        "hard_only": 33,
+        "both_miss": 231
+      },
+      "Medium": {
+        "both_hit": 158,
+        "e1_only": 4,
+        "hard_only": 32,
+        "both_miss": 110
+      },
+      "Large": {
+        "both_hit": 254,
+        "e1_only": 0,
+        "hard_only": 24,
+        "both_miss": 38
+      }
+    },
+    "errors": {
+      "E1": {
+        "background_fp": 460,
+        "duplicates": 236
+      },
+      "E4-H": {
+        "background_fp": 869,
+        "duplicates": 252
+      }
+    },
+    "e4_calibration_metrics": {
+      "ap": 0.16145778824350254,
+      "ap_by_iou": {
+        "0.40": 0.22704408686551544,
+        "0.45": 0.21346044828187685,
+        "0.50": 0.19727564102564105,
+        "0.55": 0.17678462410605267,
+        "0.60": 0.15833987441130298,
+        "0.65": 0.1351800976800977,
+        "0.70": 0.10818942961800104,
+        "0.75": 0.07538810395953253
+      },
+      "precision": 0.2593436645396536,
+      "recall": 0.5945663531870429,
+      "tp": 569,
+      "fp": 1625,
+      "fn": 388,
+      "boxes": 2194,
+      "background_fp": 869,
+      "scored_images": 1092,
+      "by_size": {
+        "Small": {
+          "gt": 337,
+          "tp": 101,
+          "recall": 0.2997032640949555
+        },
+        "Medium": {
+          "gt": 304,
+          "tp": 190,
+          "recall": 0.625
+        },
+        "Large": {
+          "gt": 316,
+          "tp": 278,
+          "recall": 0.879746835443038
+        }
+      }
+    }
+  },
+  "kaggle": {
+    "public_score": 0.07936,
+    "private_score": 0.13029,
+    "status": "Complete (after deadline)",
+    "evidence": "Kaggle screenshot, name and scores; official uploaded byte hash and submission ID unavailable"
+  }
+}

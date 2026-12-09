@@ -1,5 +1,7 @@
 # E3～E6 研究決策
 
+E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+
 ## Plan B 執行更新
 
 研究者已開放分級自主執行。以 8～12 小時為整體目標，最多三輪、預留最後兩小時，Level C 高成本運算與 Kaggle 官方提交仍需研究者確認。E1 Calibration 的 Oracle／S3 與兩階段規則搜尋完成。凍結重疊抑制提升 Holdout AP 至 0.204820，整體 Recall 損失在 1 個百分點內。E4-H 互補性待 Drive 原件核對，學習式品質模型需隔離的 Train-only 候選。E6 先保留單項消融證據，證據增加後再考慮組合。下文保留先前規劃。 [S3](../results/S3/README.md) · [凍結比較與限制](../results/E7/round1/README.md)

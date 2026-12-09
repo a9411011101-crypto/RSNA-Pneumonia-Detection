@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+
 從 [研究總覽](#研究總覽) 建立故事線，查 [各實驗索引](#各實驗索引) 取用正式證據，再依 [圖表閱讀指引](#圖表閱讀指引) 和 [簡報建議架構](#簡報建議架構) 排版。報告新增實驗時，依 [持續更新規範](reporting-workflow.md) 更新本頁。精確數字請直接引用各組結果頁。
 
 ## 研究總覽
@@ -71,7 +73,7 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 課堂 Checkpoint 2 以 E0～E4 為範圍。正式 Repository 另收錄 S1 定位診斷與 S2 縮框對照。S1 可用病灶大小分層圖說明 Small GT 的 Recall 較低，以及低信心候選存在與正式救回之間的差別。S2 可用校準曲線交代原框在預設網格中 AP 最高，保留集確認倍率 1.00 原框與選定設定一致。 [S1 正式結果與圖表](../results/S1/README.md) · [S2 正式結果與圖表](../results/S2/README.md) · [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
-外部評估已完成正式執行，E4-H Private、E5-F2 Public 領先。最新 E7 內部確認另有共同 Holdout AP 的增益與小病灶 Recall 下降，外部尚待查核。課堂 Checkpoint 2 範圍仍為 E0～E4。 [Round 1 圖表與取捨](../results/E7/round1/README.md) · [外部評估及公開圖](../results/external/README.md)
+外部評估已完成正式執行，E7-R1 Private、E5-F2 Public 領先。E7-R1 的共同 Holdout AP 提升，小病灶 Recall 下降。課堂 Checkpoint 2 範圍仍為 E0～E4。 [Round 1 圖表與取捨](../results/E7/round1/README.md) · [外部評估及公開圖](../results/external/README.md)
 
 ### E5｜Completed；E6｜Planned
 

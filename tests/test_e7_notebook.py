@@ -30,9 +30,9 @@ def sha(data):
 
 
 class E7NotebookTests(unittest.TestCase):
-    def test_each_of_five_code_cells_has_executable_ast(self):
+    def test_each_of_six_code_cells_has_executable_ast(self):
         code = cells()
-        self.assertEqual(len(code), 5)
+        self.assertEqual(len(code), 6)
         for i, cell in enumerate(code, 1):
             with self.subTest(cell=i):
                 self.assertTrue(ast.parse(cell).body)
@@ -63,13 +63,15 @@ class E7NotebookTests(unittest.TestCase):
         freeze_bytes = b"{}"
         holdout_bytes = json.dumps({"freeze_sha256": sha(freeze_bytes),
                                     "holdout": {"go": True, "grade": "A"}}).encode()
-        zip_path = root / "rsna-e7-plan-b-v1.zip"
+        zip_path = root / "rsna-e7-plan-b-v1.1.zip"
         source = {"sample_sha256": sha(sample.read_bytes()),
                   "archives": {"E1": {"archive_manifest_sha256": sha((hidden / "manifest.json").read_bytes())}},
                   "csvs": {"E1": {"submission_csv_sha256": old_sha, "boxes": 2}}}
         members = {"results/external/external_evaluation_manifest.json": json.dumps(source).encode(),
                    "frozen/freeze.json": freeze_bytes, "frozen/holdout.json": holdout_bytes,
-                   "frozen/refinement.json": b"{}", "frozen/holdout-manifest.json": b"{}"}
+                   "frozen/refinement.json": b"{}", "frozen/holdout-manifest.json": b"{}",
+                   "results/E1/report-manifest.json": (
+                       ROOT / "results/E1/report-manifest.json").read_bytes().replace(b"\r\n", b"\n")}
         with ZipFile(zip_path, "w") as z:
             for name, data in members.items():
                 z.writestr(name, data)
@@ -82,9 +84,9 @@ class E7NotebookTests(unittest.TestCase):
         colab.files = SimpleNamespace(upload=lambda: {zip_path.name: payload}, download=downloads.append)
         env = {}
 
-        def run(command, *, check, cwd=None):
-            self.assertTrue(check)
+        def run(command, *, check=False, cwd=None, **kwargs):
             if command[1:4] == ["-m", "pip", "install"]:
+                self.assertTrue(check)
                 self.assertTrue({"numpy==2.4.6", "pandas==2.2.3", "tqdm"}.issubset(command))
                 return
             if command[1] == "-c":
@@ -111,6 +113,8 @@ class E7NotebookTests(unittest.TestCase):
                                             "agreement_by_gt_size": {"Small": {"both_hit": 1}}}))
             else:
                 self.fail(f"Unexpected phase: {phase}")
+            self.assertTrue(kwargs["capture_output"])
+            return subprocess.CompletedProcess(command, 0, stdout="fixture stdout", stderr="fixture stderr")
 
         log = io.StringIO()
         with (patch.dict(sys.modules, {"google": google, "google.colab": colab,
@@ -124,13 +128,15 @@ class E7NotebookTests(unittest.TestCase):
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.touch()
                 code = cell.replace("/content", root.as_posix()).replace(
-                    "e7955aafe3089939750d6e6384d19e0ddb644b4a9054253946a043b49ad8a719", sha(payload))
+                    "d576f50250f000867290cfe122ee0b01334ad32360030a1e76e60fba7e661691", sha(payload))
                 exec(compile(code, f"cell-{i}", "exec"), env)
         self.assertEqual(calls, ["complement", "export"] if optional else ["export"])
         self.assertEqual([Path(name).name for name in downloads],
-                         ["E7-R1-E1-overlap066-stage2.csv", "e7-overlap066-receipts.zip"])
+                         ["E7-R1-E1-overlap066-stage2.csv", "e7-overlap066-receipts-v1.1.zip"])
         self.assertEqual(env["count"], 1)
         self.assertIn("PASS | CSV", log.getvalue())
+        self.assertIn("fixture stdout", log.getvalue())
+        self.assertIn("fixture stderr", log.getvalue())
         with ZipFile(downloads[1]) as z:
             self.assertIsNone(z.testzip())
             self.assertEqual("complement-manifest.json" in z.namelist(), optional)

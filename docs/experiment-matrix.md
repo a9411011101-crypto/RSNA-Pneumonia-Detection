@@ -1,5 +1,7 @@
 # 實驗總表
 
+E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+
 | 實驗 | 狀態 | 比較基準或變因 | 內部驗證指標（依列標示） | Kaggle Late Private | Kaggle Late Public | 來源或執行版本 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [E0](../experiments/E0.md) | Completed | Historical YOLO 基準 | mAP50 0.367336，mAP50–95 0.144456 | 0.11762 | 0.05952 | 待查證 |
@@ -13,7 +15,7 @@
 | [E5](../experiments/E5.md) | Completed | 分類融合對照原 E1 與 detector-only 門檻 | Holdout RSNA-style AP：F3 0.191873，D0／D1 0.191981；95% CI 跨零 | — | — | [E5-B 驗收](../results/E5/README.md) |
 | [E6](../experiments/E6.md) | Planned | 依有效結果選元件併入整合及消融 | — | — | — | — |
 
-External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析待私有原件。E7 Round 1 內部確認 Completed，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)
+External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)
 
 [ResNet18 分類實驗](../results/resnet18/README.md)的 Validation AUC 0.8852 與表中的 E0／E1 Kaggle 分數均為作者回報。E1 提交 CSV 雜湊已核對，與官方出分的連結仍待補證。詳細控制變因及後續假設見 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)。
 

@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7-R1 外部驗收與工具封裝
+
+- 核對正式內外回執、3,000 筆提交與 Kaggle 截圖。E7-R1 Private 0.13029，額外額度剩 4 次。Cell 3 的 Calibration 互補結果支持待審 Round 2，尚未啟動。v1.1 工具補 E1 來源回執，保留原版。 [驗收](../results/E7/round1/external-acceptance.md)
+
 ## 2026-12-09｜Plan B 第一輪凍結確認
 
 - 核對 E1／E5-B 私有來源，S3 使用 Calibration 做八門檻候選覆蓋、最大匹配及特徵描述。15 組初始規則後細化 9 組，只將 0.660 送入 Holdout。AP 0.204820，ΔAP +0.012839，配對 95% CI [+0.009023, +0.016959]，整體 Recall 下降 0.64 個百分點。 [E7 Round 1](../results/E7/round1/README.md)

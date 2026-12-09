@@ -1,5 +1,7 @@
 # Colab、GitHub 與 Google Drive
 
+E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+
 | 位置 | 職責 |
 | --- | --- |
 | GitHub | 保存程式、設定、實驗紀錄、可公開指標與圖表 |
