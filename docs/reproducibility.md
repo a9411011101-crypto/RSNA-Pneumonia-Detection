@@ -2,6 +2,8 @@
 
 Plan B 目前以 [E7-R1 後續驗收](../results/E7/round1/external-acceptance.md) 為現況入口。原凍結報告及 Manifest 照原樣保存。 [Round 2 私有來源](../results/E7/round1/round2-plan.md#來源就緒狀態) · [內部評分可靠性](internal-evaluation-reliability.md)
 
+E7 Round 2 另驗證 E4-H 私有封存、E1 對齊及固定切分。先保存協定，逐設定可驗證續作；空 Freeze 不進入 Holdout。 [正式 Round 2 證據與重現](../results/E7/round2/README.md)
+
 E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
 
 | 位置 | 職責 |

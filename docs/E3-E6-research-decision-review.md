@@ -42,7 +42,7 @@ flowchart TD
     P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
     Q --> F["External Evaluation：正式執行完成，來源驗收有界線"]
     F --> G["Oracle／S3 與 E7-R1：完成"]
-    G --> H["E7-R2：Planned；E7-R3：Conditional"]
+    G --> H["E7-R2：Calibration No-Go；E7-R3：Conditional"]
     H --> R["E6 與 Final Evaluation：依證據整合"]
     B --> V["E1 Replay PASS"]
     V --> W["Official Metric Parity INCONCLUSIVE"]
@@ -51,7 +51,7 @@ flowchart TD
 
 - **完成**：E0～E4、S1／S2、E5-A～D（含 20,000 次配對 Bootstrap）、Checkpoint 2 Release 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
 - **已執行**：External Evaluation。七張官方截圖與八份 CSV 已核對，官方上傳位元及私有逐批封存仍有驗收限制。 [外部評估](../results/external/README.md)
-- **追加完成**：E1 Oracle／S3、E7-R1 凍結 Holdout 及外部驗收。**待執行**：E7-R2、條件式 E7-R3、E6 與 Final Evaluation。E7 保留有限 Pilot。 [Round 2 就緒狀態](../results/E7/round1/round2-plan.md#來源就緒狀態)
+- **追加完成**：E1 Oracle／S3、E7-R1 凍結 Holdout 及外部驗收、E7-R2 Calibration。Round 2 無可行候選，保留 E7-R1。**待執行**：條件式 E7-R3、E6 與 Final Evaluation。 [Round 2 正式結果](../results/E7/round2/README.md)
 - **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
 
 ### 條件式延伸

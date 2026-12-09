@@ -1,0 +1,1170 @@
+{
+  "protocol": {
+    "run_id": "e7-round2-e1-e4h-v1",
+    "sources": {
+      "e1_archive_sha256": "a879eecf248a7f11532322844f2cb13956acbc728b5362b102d615beaa94fa33",
+      "e1_manifest_sha256": "9ac9a827e92de7511ce99c9f76ffa58c4f72a5c392241ddf18595360cee90ac6",
+      "e1_checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+      "e4_h_protocol_sha256": "1419b75dc46f7f034dc77225f592b2314933c4926f50acffebe0b55697f94479",
+      "e4_h_manifest_sha256": "e3cb926af63f546726503727da02191848ad437b51e1ee1edb2f05c663ba65ce",
+      "e4_h_predictions_sha256": "2e900b0deaaa19f938260572483f7ea185fbec15a2f86ee3a264d2b2d1d6465f",
+      "e4_h_checkpoint_sha256": "48c00870a3f4e0b8bed80a55e5550c2d71cb67c727fd4d83c4f612605d34e4eb",
+      "e3_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+      "r1_freeze_sha256": "f684b2724bde87e854dc292af4f5448cf0672db8ab844d9a1a0d14cb6027dc71",
+      "s1_summary_sha256": "51f4052e370d3cce50dd1835178d11ed64f4d19c3db7026447806224642c5a0a"
+    },
+    "inventory": {
+      "E1": {
+        "candidates": 96036,
+        "min_score": 0.0010000279871746898,
+        "at_or_below_0.10": 92915,
+        "max_per_image": 79
+      },
+      "E4-H": {
+        "candidates": 151987,
+        "min_score": 0.0010000212350860238,
+        "at_or_below_0.10": 147618,
+        "max_per_image": 103
+      }
+    },
+    "size_cutoffs": [
+      46255.333333333336,
+      88339.0
+    ],
+    "implementation_sha256": {
+      "e7_round2.py": "206f9df99494a44eac89b6832f90aa4881944088441b1d6ec1273f53fbd02653",
+      "e7_confirm.py": "d8ff4ccfb4b553a21c7f3956bc86deb0c91b8684bc44629b9b0062aa0c8677dc",
+      "e7_round1.py": "18b927581d98f849b5669cea1d0aff3ddc24a3214d0eb3a0f82a47e31e246c38",
+      "rsna_ap.py": "bdc0be98fe18e18fe3af45caa9b12951d5b667e9ccc3ef972c0cb17fb324e668",
+      "rsna_reference.py": "b4d6478896b984285bd243c64b4c895dee9037740c40a31c11f0cff7d61e903a",
+      "run.py": "fb1bc380d00d2c3031f4e59ee65b074cc184c127916e30d2fa45c3728f1e6895",
+      "s2_scaling.py": "27e1a8441774989f789c4e7aaf41e22ed3a82cbbbe9cb87fe537424c366dc447",
+      "e5_holdout.py": "7ee05da05e9f33424b44d9d304b0f211cdc4715871903e8db8c4dec805425c90"
+    },
+    "grid": [
+      {
+        "method": "E1"
+      },
+      {
+        "method": "E4-H"
+      },
+      {
+        "method": "E7-R1"
+      },
+      {
+        "method": "A",
+        "suppression": 0.6
+      },
+      {
+        "method": "A",
+        "suppression": 0.66
+      },
+      {
+        "method": "A",
+        "suppression": 0.7
+      },
+      {
+        "method": "union"
+      },
+      {
+        "method": "B",
+        "iou": 0.5,
+        "boost": 0.0
+      },
+      {
+        "method": "B",
+        "iou": 0.5,
+        "boost": 0.01
+      },
+      {
+        "method": "B",
+        "iou": 0.5,
+        "boost": 0.02
+      },
+      {
+        "method": "B",
+        "iou": 0.65,
+        "boost": 0.0
+      },
+      {
+        "method": "B",
+        "iou": 0.65,
+        "boost": 0.01
+      },
+      {
+        "method": "B",
+        "iou": 0.65,
+        "boost": 0.02
+      },
+      {
+        "method": "C",
+        "iou": 0.55,
+        "weight": 1
+      },
+      {
+        "method": "C",
+        "iou": 0.55,
+        "weight": 2
+      },
+      {
+        "method": "C",
+        "iou": 0.65,
+        "weight": 1
+      },
+      {
+        "method": "C",
+        "iou": 0.65,
+        "weight": 2
+      }
+    ],
+    "fusion_post_suppression": [
+      0.66,
+      0.7
+    ],
+    "candidate_floor": 0.001,
+    "policy": "Both arms retain unique boxes; B can promote a below-cutoff box only with an active partner. C one-to-one WBF uses model weight times confidence for coordinates; mean confidence by model weight. D refines best feasible B/C only. Model weights fixed at one for B (unscaled confidence).",
+    "go": "Positive AP, Recall loss <=0.01, and gain in Small TP, background FP or duplicate FP. A vs E4-H; fusion vs E1; separately compare each to E7-R1.",
+    "selection": "Prefer candidates passing the same gate vs E7-R1, then feasible research candidates. Rank by AP, background FP, Small TP, then declared order (baseline and simpler methods first). Union is a control only.",
+    "calibration_images": 2668,
+    "holdout_images": 2669,
+    "bootstrap": {
+      "draws": 20000,
+      "seed": 42,
+      "primary": "selected-minus-E7-R1",
+      "design": "one comparison; patient-level paired strata; percentile 95% CI"
+    }
+  },
+  "calibration": {
+    "records": [
+      {
+        "index": 0,
+        "policy": {
+          "method": "E1"
+        },
+        "metrics": {
+          "ap": 0.17666798633105518,
+          "ap_by_iou": {
+            "0.40": 0.24212646552203143,
+            "0.45": 0.23053564482969383,
+            "0.50": 0.21270211701950323,
+            "0.55": 0.19056231594154582,
+            "0.60": 0.17335250319497694,
+            "0.65": 0.1511738067455687,
+            "0.70": 0.126455798188587,
+            "0.75": 0.08643523920653443
+          },
+          "precision": 0.31467181467181465,
+          "recall": 0.5109717868338558,
+          "tp": 489,
+          "fp": 1065,
+          "fn": 468,
+          "boxes": 1554,
+          "background_fp": 460,
+          "scored_images": 857,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 73,
+              "recall": 0.2166172106824926
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 162,
+              "recall": 0.5328947368421053
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 254,
+              "recall": 0.8037974683544303
+            }
+          },
+          "duplicate_fp": 236,
+          "background_fp_per_image": 0.22254475084663763,
+          "f1": 0.38948626045400236,
+          "mean_matched_iou": 0.7050872963570327
+        },
+        "seconds": 0.0713796999771148,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "control"
+      },
+      {
+        "index": 1,
+        "policy": {
+          "method": "E4-H"
+        },
+        "metrics": {
+          "ap": 0.16145778824350254,
+          "ap_by_iou": {
+            "0.40": 0.22704408686551544,
+            "0.45": 0.21346044828187685,
+            "0.50": 0.19727564102564105,
+            "0.55": 0.17678462410605267,
+            "0.60": 0.15833987441130298,
+            "0.65": 0.1351800976800977,
+            "0.70": 0.10818942961800104,
+            "0.75": 0.07538810395953253
+          },
+          "precision": 0.2593436645396536,
+          "recall": 0.5945663531870429,
+          "tp": 569,
+          "fp": 1625,
+          "fn": 388,
+          "boxes": 2194,
+          "background_fp": 869,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 101,
+              "recall": 0.2997032640949555
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 190,
+              "recall": 0.625
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 252,
+          "background_fp_per_image": 0.4204160619254959,
+          "f1": 0.3611551888289432,
+          "mean_matched_iou": 0.6986551393708147
+        },
+        "seconds": 0.11727079999400303,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "control"
+      },
+      {
+        "index": 2,
+        "policy": {
+          "method": "E7-R1"
+        },
+        "metrics": {
+          "ap": 0.1918139134300161,
+          "ap_by_iou": {
+            "0.40": 0.26408012446518864,
+            "0.45": 0.250194476857254,
+            "0.50": 0.23397510696227147,
+            "0.55": 0.2106767794632439,
+            "0.60": 0.19154303495026948,
+            "0.65": 0.16367450130577318,
+            "0.70": 0.1328888148024671,
+            "0.75": 0.08747846863366115
+          },
+          "precision": 0.34704184704184704,
+          "recall": 0.5026123301985371,
+          "tp": 481,
+          "fp": 905,
+          "fn": 476,
+          "boxes": 1386,
+          "background_fp": 431,
+          "scored_images": 857,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 68,
+              "recall": 0.20178041543026706
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 160,
+              "recall": 0.5263157894736842
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 253,
+              "recall": 0.8006329113924051
+            }
+          },
+          "duplicate_fp": 153,
+          "background_fp_per_image": 0.208514755684567,
+          "f1": 0.4105847204438754,
+          "mean_matched_iou": 0.7078957711857665
+        },
+        "seconds": 0.08877729997038841,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "control"
+      },
+      {
+        "index": 3,
+        "policy": {
+          "method": "A",
+          "suppression": 0.6
+        },
+        "metrics": {
+          "ap": 0.186071047008547,
+          "ap_by_iou": {
+            "0.40": 0.26887973137973137,
+            "0.45": 0.24856532356532357,
+            "0.50": 0.22916666666666666,
+            "0.55": 0.20442612942612942,
+            "0.60": 0.18003663003663004,
+            "0.65": 0.1533882783882784,
+            "0.70": 0.1227869352869353,
+            "0.75": 0.08131868131868132
+          },
+          "precision": 0.30563460443938534,
+          "recall": 0.5611285266457681,
+          "tp": 537,
+          "fp": 1220,
+          "fn": 420,
+          "boxes": 1757,
+          "background_fp": 732,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 83,
+              "recall": 0.24629080118694363
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 180,
+              "recall": 0.5921052631578947
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 274,
+              "recall": 0.8670886075949367
+            }
+          },
+          "duplicate_fp": 82,
+          "background_fp_per_image": 0.35413642960812775,
+          "f1": 0.39572586588061903,
+          "mean_matched_iou": 0.7055160685609543
+        },
+        "seconds": 0.09017979999771342,
+        "reference": "E4-H",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 4,
+        "policy": {
+          "method": "A",
+          "suppression": 0.66
+        },
+        "metrics": {
+          "ap": 0.17417827708006278,
+          "ap_by_iou": {
+            "0.40": 0.24864163614163612,
+            "0.45": 0.23105921855921854,
+            "0.50": 0.21429443572300716,
+            "0.55": 0.19152930402930404,
+            "0.60": 0.17095543345543346,
+            "0.65": 0.14485653235653237,
+            "0.70": 0.11446232339089482,
+            "0.75": 0.07762733298447584
+          },
+          "precision": 0.2838182746299132,
+          "recall": 0.58098223615465,
+          "tp": 556,
+          "fp": 1403,
+          "fn": 401,
+          "boxes": 1959,
+          "background_fp": 790,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 95,
+              "recall": 0.2818991097922849
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 186,
+              "recall": 0.6118421052631579
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 275,
+              "recall": 0.870253164556962
+            }
+          },
+          "duplicate_fp": 162,
+          "background_fp_per_image": 0.382196419932269,
+          "f1": 0.3813443072702332,
+          "mean_matched_iou": 0.7015677159974579
+        },
+        "seconds": 0.08988800004590303,
+        "reference": "E4-H",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 5,
+        "policy": {
+          "method": "A",
+          "suppression": 0.7
+        },
+        "metrics": {
+          "ap": 0.16145778824350254,
+          "ap_by_iou": {
+            "0.40": 0.22704408686551544,
+            "0.45": 0.21346044828187685,
+            "0.50": 0.19727564102564105,
+            "0.55": 0.17678462410605267,
+            "0.60": 0.15833987441130298,
+            "0.65": 0.1351800976800977,
+            "0.70": 0.10818942961800104,
+            "0.75": 0.07538810395953253
+          },
+          "precision": 0.2593436645396536,
+          "recall": 0.5945663531870429,
+          "tp": 569,
+          "fp": 1625,
+          "fn": 388,
+          "boxes": 2194,
+          "background_fp": 869,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 101,
+              "recall": 0.2997032640949555
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 190,
+              "recall": 0.625
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 252,
+          "background_fp_per_image": 0.4204160619254959,
+          "f1": 0.3611551888289432,
+          "mean_matched_iou": 0.6986551393708147
+        },
+        "seconds": 0.21891599998343736,
+        "reference": "E4-H",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 6,
+        "policy": {
+          "method": "union"
+        },
+        "metrics": {
+          "ap": 0.10083710995455501,
+          "ap_by_iou": {
+            "0.40": 0.14140951386830508,
+            "0.45": 0.13452033822912943,
+            "0.50": 0.12367007737886858,
+            "0.55": 0.10952284894592587,
+            "0.60": 0.09749478492610361,
+            "0.65": 0.08096969676640006,
+            "0.70": 0.06820122795397521,
+            "0.75": 0.05090839156773223
+          },
+          "precision": 0.1542155816435432,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3170,
+          "fn": 379,
+          "boxes": 3748,
+          "background_fp": 1329,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 968,
+          "background_fp_per_image": 0.6429608127721336,
+          "f1": 0.2456960680127524,
+          "mean_matched_iou": 0.6956442807884492
+        },
+        "seconds": 0.17666139994980767,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "control"
+      },
+      {
+        "index": 7,
+        "policy": {
+          "method": "B",
+          "iou": 0.5,
+          "boost": 0.0
+        },
+        "metrics": {
+          "ap": 0.10083710995455501,
+          "ap_by_iou": {
+            "0.40": 0.14140951386830508,
+            "0.45": 0.13452033822912943,
+            "0.50": 0.12367007737886858,
+            "0.55": 0.10952284894592587,
+            "0.60": 0.09749478492610361,
+            "0.65": 0.08096969676640006,
+            "0.70": 0.06820122795397521,
+            "0.75": 0.05090839156773223
+          },
+          "precision": 0.1542155816435432,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3170,
+          "fn": 379,
+          "boxes": 3748,
+          "background_fp": 1329,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 968,
+          "background_fp_per_image": 0.6429608127721336,
+          "f1": 0.2456960680127524,
+          "mean_matched_iou": 0.6956442807884492
+        },
+        "seconds": 0.11997170001268387,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 8,
+        "policy": {
+          "method": "B",
+          "iou": 0.5,
+          "boost": 0.01
+        },
+        "metrics": {
+          "ap": 0.09688193973049743,
+          "ap_by_iou": {
+            "0.40": 0.13441712184844054,
+            "0.45": 0.12869262148108304,
+            "0.50": 0.11811963982293652,
+            "0.55": 0.10579151465140477,
+            "0.60": 0.09352377882597664,
+            "0.65": 0.07889315863216961,
+            "0.70": 0.06651529179001707,
+            "0.75": 0.04910239079195123
+          },
+          "precision": 0.1472986748216106,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3346,
+          "fn": 379,
+          "boxes": 3924,
+          "background_fp": 1407,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 1014,
+          "background_fp_per_image": 0.6806966618287373,
+          "f1": 0.23683671378815815,
+          "mean_matched_iou": 0.6957979266455974
+        },
+        "seconds": 0.14882609999040142,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 9,
+        "policy": {
+          "method": "B",
+          "iou": 0.5,
+          "boost": 0.02
+        },
+        "metrics": {
+          "ap": 0.09422543586348531,
+          "ap_by_iou": {
+            "0.40": 0.13061991681497176,
+            "0.45": 0.12497172902392681,
+            "0.50": 0.11443036257596696,
+            "0.55": 0.10211426241646022,
+            "0.60": 0.0899101204046259,
+            "0.65": 0.07775057411046422,
+            "0.70": 0.06555597942960581,
+            "0.75": 0.04845054213186081
+          },
+          "precision": 0.1422244094488189,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3486,
+          "fn": 379,
+          "boxes": 4064,
+          "background_fp": 1489,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 1040,
+          "background_fp_per_image": 0.7203676826318336,
+          "f1": 0.23023302131049592,
+          "mean_matched_iou": 0.6952571002316298
+        },
+        "seconds": 0.15075500000966713,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 10,
+        "policy": {
+          "method": "B",
+          "iou": 0.65,
+          "boost": 0.0
+        },
+        "metrics": {
+          "ap": 0.10083710995455501,
+          "ap_by_iou": {
+            "0.40": 0.14140951386830508,
+            "0.45": 0.13452033822912943,
+            "0.50": 0.12367007737886858,
+            "0.55": 0.10952284894592587,
+            "0.60": 0.09749478492610361,
+            "0.65": 0.08096969676640006,
+            "0.70": 0.06820122795397521,
+            "0.75": 0.05090839156773223
+          },
+          "precision": 0.1542155816435432,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3170,
+          "fn": 379,
+          "boxes": 3748,
+          "background_fp": 1329,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 968,
+          "background_fp_per_image": 0.6429608127721336,
+          "f1": 0.2456960680127524,
+          "mean_matched_iou": 0.6956442807884492
+        },
+        "seconds": 0.197786399978213,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 11,
+        "policy": {
+          "method": "B",
+          "iou": 0.65,
+          "boost": 0.01
+        },
+        "metrics": {
+          "ap": 0.09684378344234112,
+          "ap_by_iou": {
+            "0.40": 0.1344934344247531,
+            "0.45": 0.1287689340573956,
+            "0.50": 0.1181959523992491,
+            "0.55": 0.10586782722771734,
+            "0.60": 0.0936000914022892,
+            "0.65": 0.07866422090323189,
+            "0.70": 0.06628635406107934,
+            "0.75": 0.0488734530630135
+          },
+          "precision": 0.14737378888322283,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3344,
+          "fn": 379,
+          "boxes": 3922,
+          "background_fp": 1406,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 1013,
+          "background_fp_per_image": 0.6802128688921142,
+          "f1": 0.23693379790940766,
+          "mean_matched_iou": 0.6957979266455974
+        },
+        "seconds": 0.1222272000159137,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 12,
+        "policy": {
+          "method": "B",
+          "iou": 0.65,
+          "boost": 0.02
+        },
+        "metrics": {
+          "ap": 0.09422543586348531,
+          "ap_by_iou": {
+            "0.40": 0.13061991681497176,
+            "0.45": 0.12497172902392681,
+            "0.50": 0.11443036257596696,
+            "0.55": 0.10211426241646022,
+            "0.60": 0.0899101204046259,
+            "0.65": 0.07775057411046422,
+            "0.70": 0.06555597942960581,
+            "0.75": 0.04845054213186081
+          },
+          "precision": 0.1422244094488189,
+          "recall": 0.6039707419017764,
+          "tp": 578,
+          "fp": 3486,
+          "fn": 379,
+          "boxes": 4064,
+          "background_fp": 1489,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 106,
+              "recall": 0.314540059347181
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 194,
+              "recall": 0.6381578947368421
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 1040,
+          "background_fp_per_image": 0.7203676826318336,
+          "f1": 0.23023302131049592,
+          "mean_matched_iou": 0.6952571002316298
+        },
+        "seconds": 0.1515460999798961,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 13,
+        "policy": {
+          "method": "C",
+          "iou": 0.55,
+          "weight": 1
+        },
+        "metrics": {
+          "ap": 0.15702130211058782,
+          "ap_by_iou": {
+            "0.40": 0.22005385487528345,
+            "0.45": 0.20836276818419674,
+            "0.50": 0.19188797313797312,
+            "0.55": 0.17140567765567766,
+            "0.60": 0.15469758416186988,
+            "0.65": 0.1300584336298622,
+            "0.70": 0.10649201988487703,
+            "0.75": 0.07321210535496249
+          },
+          "precision": 0.25275694750771943,
+          "recall": 0.5987460815047022,
+          "tp": 573,
+          "fp": 1694,
+          "fn": 384,
+          "boxes": 2267,
+          "background_fp": 884,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 102,
+              "recall": 0.3026706231454006
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 193,
+              "recall": 0.6348684210526315
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 290,
+          "background_fp_per_image": 0.4276729559748428,
+          "f1": 0.3554590570719603,
+          "mean_matched_iou": 0.6982378617811569
+        },
+        "seconds": 0.09788119996665046,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 14,
+        "policy": {
+          "method": "C",
+          "iou": 0.55,
+          "weight": 2
+        },
+        "metrics": {
+          "ap": 0.1572157629077272,
+          "ap_by_iou": {
+            "0.40": 0.22005385487528345,
+            "0.45": 0.20805751787894647,
+            "0.50": 0.19281898656898658,
+            "0.55": 0.17201617826617827,
+            "0.60": 0.15477389673818245,
+            "0.65": 0.1291176085818943,
+            "0.70": 0.10745355834641548,
+            "0.75": 0.07343450200593057
+          },
+          "precision": 0.25319805910895454,
+          "recall": 0.599791013584117,
+          "tp": 574,
+          "fp": 1693,
+          "fn": 383,
+          "boxes": 2267,
+          "background_fp": 884,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 104,
+              "recall": 0.3086053412462908
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 193,
+              "recall": 0.6348684210526315
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 277,
+              "recall": 0.8765822784810127
+            }
+          },
+          "duplicate_fp": 291,
+          "background_fp_per_image": 0.4276729559748428,
+          "f1": 0.3560794044665012,
+          "mean_matched_iou": 0.6966392471279644
+        },
+        "seconds": 0.11003400001209229,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 15,
+        "policy": {
+          "method": "C",
+          "iou": 0.65,
+          "weight": 1
+        },
+        "metrics": {
+          "ap": 0.15696025204953776,
+          "ap_by_iou": {
+            "0.40": 0.2199928048142334,
+            "0.45": 0.20830171812314668,
+            "0.50": 0.19182692307692306,
+            "0.55": 0.17134462759462757,
+            "0.60": 0.15463653410081982,
+            "0.65": 0.12999738356881213,
+            "0.70": 0.10643096982382697,
+            "0.75": 0.07315105529391243
+          },
+          "precision": 0.2526455026455027,
+          "recall": 0.5987460815047022,
+          "tp": 573,
+          "fp": 1695,
+          "fn": 384,
+          "boxes": 2268,
+          "background_fp": 884,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 102,
+              "recall": 0.3026706231454006
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 193,
+              "recall": 0.6348684210526315
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 278,
+              "recall": 0.879746835443038
+            }
+          },
+          "duplicate_fp": 291,
+          "background_fp_per_image": 0.4276729559748428,
+          "f1": 0.3553488372093023,
+          "mean_matched_iou": 0.6982378617811569
+        },
+        "seconds": 0.09693120000883937,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      },
+      {
+        "index": 16,
+        "policy": {
+          "method": "C",
+          "iou": 0.65,
+          "weight": 2
+        },
+        "metrics": {
+          "ap": 0.15715471284667715,
+          "ap_by_iou": {
+            "0.40": 0.2199928048142334,
+            "0.45": 0.2079964678178964,
+            "0.50": 0.19275793650793652,
+            "0.55": 0.1719551282051282,
+            "0.60": 0.1547128466771324,
+            "0.65": 0.12905655852084424,
+            "0.70": 0.10739250828536542,
+            "0.75": 0.07337345194488051
+          },
+          "precision": 0.25308641975308643,
+          "recall": 0.599791013584117,
+          "tp": 574,
+          "fp": 1694,
+          "fn": 383,
+          "boxes": 2268,
+          "background_fp": 884,
+          "scored_images": 1092,
+          "by_size": {
+            "Small": {
+              "gt": 337,
+              "tp": 104,
+              "recall": 0.3086053412462908
+            },
+            "Medium": {
+              "gt": 304,
+              "tp": 193,
+              "recall": 0.6348684210526315
+            },
+            "Large": {
+              "gt": 316,
+              "tp": 277,
+              "recall": 0.8765822784810127
+            }
+          },
+          "duplicate_fp": 291,
+          "background_fp_per_image": 0.4276729559748428,
+          "f1": 0.355968992248062,
+          "mean_matched_iou": 0.6966392471279644
+        },
+        "seconds": 0.09451649995753542,
+        "reference": "E1",
+        "go": false,
+        "research_best_go": false,
+        "decision": "failed gate"
+      }
+    ],
+    "selected": null,
+    "seconds": 2.3367877999553457
+  },
+  "freeze": {
+    "run_id": "e7-round2-e1-e4h-v1",
+    "partition": "calibration",
+    "policy": null,
+    "protocol_sha256": "114db21df5ad3bf992a69a40d9815b05b3ced71d34ac8f0e545f072a9f3bbaf5",
+    "calibration_sha256": "9a86a3c83d96bae9dd385d17800cfbff0fe72ec3a91550fa0d234381234af6ad",
+    "primary": "selected-minus-E7-R1"
+  },
+  "freeze_sha256": "823db24b8cb66f287ff2ec4b40bbf56a29d00386941cc5b3b04bc77a9c36ebf8",
+  "preflight_seconds": 1.0755097000510432,
+  "seconds": 3.5843364000320435,
+  "calibration_error_analysis": {
+    "partition": "calibration",
+    "reference": "E7-R1",
+    "exploratory_representatives": [
+      {
+        "index": 4,
+        "policy": {
+          "method": "A",
+          "suppression": 0.66
+        },
+        "transitions": {
+          "lost_tp": 10,
+          "new_tp": 85,
+          "by_size": {
+            "Small": {
+              "lost_tp": 5,
+              "new_tp": 32
+            },
+            "Medium": {
+              "lost_tp": 4,
+              "new_tp": 30
+            },
+            "Large": {
+              "lost_tp": 1,
+              "new_tp": 23
+            }
+          }
+        }
+      },
+      {
+        "index": 7,
+        "policy": {
+          "method": "B",
+          "iou": 0.5,
+          "boost": 0.0
+        },
+        "transitions": {
+          "lost_tp": 0,
+          "new_tp": 97,
+          "by_size": {
+            "Small": {
+              "lost_tp": 0,
+              "new_tp": 38
+            },
+            "Medium": {
+              "lost_tp": 0,
+              "new_tp": 34
+            },
+            "Large": {
+              "lost_tp": 0,
+              "new_tp": 25
+            }
+          }
+        }
+      },
+      {
+        "index": 14,
+        "policy": {
+          "method": "C",
+          "iou": 0.55,
+          "weight": 2
+        },
+        "transitions": {
+          "lost_tp": 1,
+          "new_tp": 94,
+          "by_size": {
+            "Small": {
+              "lost_tp": 1,
+              "new_tp": 37
+            },
+            "Medium": {
+              "lost_tp": 0,
+              "new_tp": 33
+            },
+            "Large": {
+              "lost_tp": 0,
+              "new_tp": 24
+            }
+          }
+        }
+      }
+    ],
+    "seconds": 1.3313642999855801
+  },
+  "verified_private_artifacts": {
+    "protocol.json": "114db21df5ad3bf992a69a40d9815b05b3ced71d34ac8f0e545f072a9f3bbaf5",
+    "calibration.json": "9a86a3c83d96bae9dd385d17800cfbff0fe72ec3a91550fa0d234381234af6ad",
+    "freeze.json": "823db24b8cb66f287ff2ec4b40bbf56a29d00386941cc5b3b04bc77a9c36ebf8",
+    "freeze-manifest.json": "db08348c3305f3bc901e54d3a4c8c6b78ca2b2bb40e5da978ea128370829a964",
+    "summary.json": "db7f38f9ff2bfbd50979fa4f6654acfd3fd32548d41579397d589c729a07bd93",
+    "report-manifest.json": "05f881271a06675bf99010aa82b09fb4a5729f7912199733586f2ec3a1ebb80a"
+  }
+}

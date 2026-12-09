@@ -1,5 +1,7 @@
 # 實驗結果
 
+- [E7 Round 2 正式 Calibration 與 No-Go 證據](E7/round2/README.md)
+
 - [S3 候選品質與 Oracle](S3/README.md)
 - [E7 Plan B Round 1 凍結結果與配對分析](E7/round1/README.md) · [正式外部驗收](E7/round1/external-acceptance.md)
 

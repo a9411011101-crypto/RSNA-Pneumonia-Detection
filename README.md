@@ -28,7 +28,7 @@
 | [S3](results/S3/README.md) | Completed | E1 候選品質與 Oracle 已完成；另取得 E1／E4-H 同圖互補性回執。 |
 | [External Evaluation](results/external/README.md) | Completed（執行與截圖驗收） | 跨模型正式 CSV 與 Kaggle 分數已歸檔。官方上傳位元、Submission ID 仍待補證。 |
 | [E7 Plan B Round 1](results/E7/round1/external-acceptance.md) | Completed | E1 重疊抑制 IoU 0.660，完成凍結 Holdout、Bootstrap 與外部分數驗收。 |
-| [E7 Plan B Round 2](results/E7/round1/round2-plan.md) | Planned | 待授權及 E4-H 原封存，先做單模型抑制，再驗證同圖融合。 |
+| [E7 Plan B Round 2](results/E7/round2/README.md) | Calibration Completed（No-Go） | 17 組 CPU 對照，無設定通過 Go。保留 E7-R1，未啟動 Holdout 或外部提交。 |
 | [E7 Plan B Round 3](docs/E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 僅在候選品質或小病灶的證據支持，且成本符合 Plan B 時審查。 |
 
 **Checkpoint 2 正式版本**以 E0～E4 為課堂報告範圍。本頁呈現 `experiment/e5-fusion` 的最新研究進度，包含 E5、S1～S3 與 E7，與 [Checkpoint 2 凍結版本](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/v0.2.0-checkpoint2) 分開保存。

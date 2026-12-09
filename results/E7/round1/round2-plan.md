@@ -1,5 +1,7 @@
 # Round 2 待審計畫
 
+本頁保存執行前規劃。正式 Calibration 已完成，E4-H 原件已核對，Freeze 無可行候選。 [正式執行結果](../round2/README.md)
+
 **本次僅規劃。** E4-H 的 Calibration 獨有命中提供融合動機。它也增加背景 FP，故應逐項隔離貢獻。 [驗收證據](external-acceptance.md)
 
 | 順序 | 方法與候選 | 所需資料與預估 |

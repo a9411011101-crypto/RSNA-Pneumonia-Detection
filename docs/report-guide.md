@@ -1,5 +1,9 @@
 # 組員報告指南
 
+### E7 Round 2 結果
+
+可用校準對照說明互補命中與 FP 代價。A 0.66 改善 E4-H 的 AP，但 Recall 損失超出門檻。並集與融合增加 Small 命中，整體 AP 未改善。凍結結果為無可行候選，保留 E7-R1。 [正式比較與轉移](../results/E7/round2/README.md)
+
 報告時可先用 README 的目前最佳成果，再讀 [E7-R1 外部驗收](../results/E7/round1/external-acceptance.md) 及 [內外部可靠性分析](internal-evaluation-reliability.md)。原 Round 1 README 為提交前的凍結紀錄。
 
 E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)

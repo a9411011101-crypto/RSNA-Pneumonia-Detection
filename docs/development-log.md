@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 Round 2 CPU Calibration
+
+- E4-H 原逐框封存、Manifest 與 E1 同圖校驗通過。17 組策略均未通過 Go，空 Freeze 保留，未開啟正式 Holdout、Bootstrap 或外部匯出。 [結果](../results/E7/round2/README.md)
+
 ## 2026-12-09｜E7-R1 稽核缺口修復
 
 - 重整首頁進度與比較表，量化描述性內外部關聯，保持正式結果與評分器。Notebook 以 Run 及嘗試識別回執，舊工具 v1.1 可沿用。Round 2 僅核對來源。 [可靠性](internal-evaluation-reliability.md) · [Round 2](../results/E7/round1/round2-plan.md)
