@@ -1,6 +1,17 @@
 # 內部評分可靠性（Internal Evaluation Reliability）
 
-## 更新版｜納入 Soft-NMS A、B
+## 最新更新｜納入 Learned Quality 0.05
+
+共 11 個具相同 2,669 張 Holdout 及外部分數的方法。維持排除 E0、等價別名及不同評分協議的規則。Spearman 同分取平均名次。方向一致率以 E1 為基準，排除任一端持平的比較。
+
+| 對照 | Pearson | Spearman | 排除 E1 後 Pearson／Spearman | 相對 E1 方向一致 |
+|---|---:|---:|---:|---:|
+| Public | −0.132 | −0.158 | −0.124／−0.138 | 2／6 |
+| Private | +0.685 | +0.636 | +0.692／+0.661 | 7／10 |
+
+Learned Quality 的 Holdout 與 Private 高於 E1，Public 低於 E1。Public 下降原因未知。E1 外部分數為研究者歷史回報。方法共享模型與資料，Holdout 及外部測試集已重複觀察。相關性僅為描述統計，Official Metric Parity 維持 INCONCLUSIVE。賽後截圖確認分數，伺服器端上傳位元仍未核實。 [更新值](../results/external/current_analysis.json) · [散點圖](../results/external/current_internal_external.svg)
+
+## 歷史快照｜納入 Soft-NMS A、B
 
 本版新增兩個凍結候選，納入 10 個有共同 Holdout 的方法。沿用原 Pearson、Spearman 平均名次，以及相對 E1 且排除持平的改善方向。E0 與方法別名排除。E1 外部分數是研究者歷史回報。
 
@@ -9,7 +20,7 @@
 | Public | 0.019 | 0.006 | 0.023／0.035 | 2／5 |
 | Private | 0.639 | 0.515 | 0.650／0.533 | 6／9 |
 
-A 的 Holdout AP 升、Private 降。B 的 Holdout AP、Private 升，Public 降。E1、R1、A、B 在七項共同 Holdout 軸都位於前緣。Public 與 Private 各按單軸維持獨立。方法共享模型與樣本，Holdout 與 Hidden Test 均已重複觀察，統計僅限描述，Official Metric Parity 仍為 INCONCLUSIVE。 [散點圖](../results/external/current_internal_external.svg) · [更新版數值](../results/external/current_analysis.json) · [結果全表](../results/external/current_scores.csv)
+A 的 Holdout AP 升、Private 降。B 的 Holdout AP、Private 升，Public 降。E1、R1、A、B 在七項共同 Holdout 軸都位於前緣。Public 與 Private 各按單軸維持獨立。方法共享模型與樣本，Holdout 與 Hidden Test 均已重複觀察，統計僅限描述，Official Metric Parity 仍為 INCONCLUSIVE。 [10 組方法的固定版本圖表與數據](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/2ee247e18bf390c9a0528810401ed4bad8958d1c/results/external)
 
 ## 歷史快照｜原八組對照
 

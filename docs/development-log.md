@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E7 Learned Quality Kaggle 結果
+
+- 賽後手動提交完成。截圖支持 Public 0.05555、Private 0.13177。Private 目前第二高，維持 Research Value。自主預算 6 次已用 4 次。 [外部驗證](../results/E7/round2/e1-transfer-external.md)
+
 ## 2026-12-10｜E7 Learned Quality 外部驗證準備
 
 - 固定 0.05 已完成 CPU 匯出與確定性驗證。待研究者手動提交。自主預算調整為 6 次，已用 3 次。 [匯出紀錄](../results/E7/round2/e1-transfer-external.md)

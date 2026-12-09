@@ -1,6 +1,19 @@
-# E7 Learned Quality 0.05｜外部驗證準備
+# E7 Learned Quality 0.05｜Kaggle 外部驗證
 
-固定 Holdout 驗證的唯一 0.05 已完成 CPU 匯出，等待研究者手動提交。研究目的為建立 Learned Quality 單獨使用的外部基準，供未來比較 E5 × Learned Quality。Calibration 相較 A 的 ΔAP 為 +0.000442，Holdout 為 +0.002808，95% CI [−0.001588, +0.007847]。A 維持 Balanced Research Best，B 維持 Private Best，Learned Quality 維持 Research Value。固定方法的 Kaggle 分數只作外部評估，未來 E5 融合參數選擇不得使用該分數。 [Holdout](e1-transfer-holdout.md)
+研究者已手動提交唯一凍結的 0.05。Kaggle 截圖顯示完整檔名與 **Complete (after deadline)**，Public **0.05555**、Private **0.13177**。本機 CSV、匯出回執及 Freeze 雜湊已核對，伺服器上傳位元、Submission ID 及確切時間仍未核實。此成績屬賽後提交。 [外部回執](e1-transfer-kaggle-receipt.json)
+
+| 方法 | 共同 Holdout AP | Public Score | Private Score |
+|---|---:|---:|---:|
+| E1 | 0.191981 | 0.07936 | 0.12297 |
+| E7-R1 | 0.204820 | 0.07936 | 0.13029 |
+| Soft-NMS A | 0.210057 | 0.07936 | 0.12976 |
+| Soft-NMS B | 0.225822 | 0.05555 | 0.13407 |
+| E5-F2 | 0.184177 | 0.09126 | 0.12293 |
+| Learned Quality | 0.212865 | 0.05555 | 0.13177 |
+
+Learned Quality 的 Private 在目前紀錄中排名第二，較 E1／R1／A／E5-F2 分別高 0.00880／0.00148／0.00201／0.00884，較 B 低 0.00230。Public 較 E1／R1／A 低 0.02381，與 B 持平，較 E5-F2 低 0.03571。Public 下降原因未知，無公開 Test GT 可判定背景誤檢的貢獻。外部測試集已重複使用，分數僅提供描述性移轉證據。E1 外部分數為歷史研究者回報。 [完整比較](../../external/current_scores.csv)
+
+Calibration 相較 A 的 ΔAP 為 +0.000442，Holdout 為 +0.002808，95% CI [−0.001588, +0.007847]。Learned Quality 維持 Research Value。A 維持 Balanced Research Best，B 維持 Exploratory AP Best 與 Private Best，E5-F2 維持 Public Best。此次結果建立 Learned Quality 單獨使用的外部基準，未來 E5 融合參數選擇不得使用該 Kaggle 分數。 [Holdout](e1-transfer-holdout.md)
 
 | 方法 | 框數 | 有框影像 | 空預測 | Confidence P05／中位數／P95 |
 |---|---:|---:|---:|---|
@@ -16,4 +29,4 @@
 
 Run ID `e7-learned-quality-transfer005-stage2-v1`。CSV `E7-LearnedQuality-transfer005-stage2.csv`，SHA-256 `25ae215367c9ced677cb23089035904f690fa1094fec739f4c5e8aacad8dea1b`。共用 CPU 監控退出碼 0，壁鐘約 14.1 秒，短於 heartbeat 間隔。 [匯出回執](e1-transfer-export-receipt.json) · [匯出程式](e1_transfer_export.py)
 
-自主預算由 5 次調整至 6 次。已成功提交 3 次、餘 3 次，其中兩次優先留給 E7、一次為 E7／E6 彈性驗證。此次匯出尚未扣額，官方分數及 Submission ID 留空，平台額度另計。
+自主預算總額 6 次，成功提交本次候選後已使用 4 次，剩餘 2 次。依原分配仍有一個 E7 優先名額及一個 E7／E6 彈性名額。平台額度另計。

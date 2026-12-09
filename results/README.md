@@ -14,7 +14,7 @@ E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗
 - [E7 路線 B｜v1.2 Train-only Pilot 驗收、圖表與轉移決策](E7/round2/quality-pilot-results.md)
 - [E7 路線 B｜E1 Transfer Calibration、三權重與唯一 Freeze](E7/round2/e1-transfer-results.md)
 - [E7 路線 B｜唯一 Freeze Holdout 與配對 Bootstrap](E7/round2/e1-transfer-holdout.md)
-- [E7 路線 B｜Learned Quality 0.05 外部驗證準備](E7/round2/e1-transfer-external.md)
+- [E7 路線 B｜Learned Quality 0.05 Kaggle 外部驗證](E7/round2/e1-transfer-external.md)
 
 - [S3 候選品質與 Oracle](S3/README.md)
 - [E7 Plan B Round 1 凍結結果與配對分析](E7/round1/README.md) · [正式外部驗收](E7/round1/external-acceptance.md)

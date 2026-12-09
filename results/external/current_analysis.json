@@ -1,29 +1,29 @@
 {
   "associations": {
     "public": {
-      "n": 10,
-      "pearson": 0.019435822797714757,
-      "spearman": 0.006465081838352359,
+      "n": 11,
+      "pearson": -0.1318929158996983,
+      "spearman": -0.15771611160340113,
       "direction_vs_E1": {
         "agree": 2,
-        "non_tied": 5
+        "non_tied": 6
       },
       "without_E1": {
-        "pearson": 0.023005123146517384,
-        "spearman": 0.034815531191139566
+        "pearson": -0.12433141751066107,
+        "spearman": -0.13801311186847084
       }
     },
     "private": {
-      "n": 10,
-      "pearson": 0.639079466190427,
-      "spearman": 0.5151515151515151,
+      "n": 11,
+      "pearson": 0.6847247420451814,
+      "spearman": 0.6363636363636364,
       "direction_vs_E1": {
-        "agree": 6,
-        "non_tied": 9
+        "agree": 7,
+        "non_tied": 10
       },
       "without_E1": {
-        "pearson": 0.6496122588176743,
-        "spearman": 0.5333333333333333
+        "pearson": 0.6922515886138556,
+        "spearman": 0.6606060606060606
       }
     }
   },
@@ -31,9 +31,10 @@
     "E1",
     "R1",
     "A",
-    "B"
+    "B",
+    "LQ"
   ],
   "public_top": "E5-F2",
   "private_top": "E7-B",
-  "source": "E7-R2 external receipt plus archived Stage 2 scores and fixed Holdout aggregates"
+  "source": "E7-R2 and Learned Quality external receipts plus archived Stage 2 scores and fixed Holdout aggregates"
 }

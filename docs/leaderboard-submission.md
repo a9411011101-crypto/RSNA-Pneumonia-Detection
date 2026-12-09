@@ -9,7 +9,7 @@ E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建�
 | 項目 | 目前紀錄 |
 |---|---|
 | Kaggle 帳號當前可用額度 | 研究者回報高於自主剩餘預算。確切數量以登入後介面為準，尚未獨立核對。 |
-| Plan B 自主研究預算 | 由 5 次調整至 6 次。E7-R1、Soft-NMS A、Soft-NMS B 各用 1 次，合計 3 次，剩餘 3 次。兩次優先保留給 E7，一次供 E7／E6 彈性驗證。 [Learned Quality 已備妥，待手動提交](../results/E7/round2/e1-transfer-external.md) |
+| Plan B 自主研究預算 | 共 6 次。E7-R1、Soft-NMS A、Soft-NMS B、Learned Quality 各用 1 次，合計 4 次，剩餘 2 次。一次優先留給 E7，一次供 E7／E6 彈性驗證。 [Learned Quality 賽後提交](../results/E7/round2/e1-transfer-external.md) |
 | 超出自主預算的例外 | 目前 0 次核准、0 次使用。與原預算分開計數。 |
 
 提交前在研究決策紀錄保存以下欄位，待研究者審閱後才提交：

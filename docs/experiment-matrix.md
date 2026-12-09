@@ -6,7 +6,7 @@ E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best�
 
 歷史實驗狀態沿用各自原協議。E7 四級制度及條件式門檻已於 2026-12-09 經核准生效。 [歷史決策及各協議前緣](../results/E7/decision-review.md)
 
-Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。自主提交預算 6 次已用 3 次，剩 3 次。 [Learned Quality 外部驗證準備](../results/E7/round2/e1-transfer-external.md) [結案紀錄](../results/E7/round2/soft-nms-closure.md)
+Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。Learned Quality 的 Private 0.13177 為第二高，Public 為 0.05555，維持 Research Value。自主提交預算 6 次已用 4 次，剩 2 次。 [Learned Quality 外部驗證](../results/E7/round2/e1-transfer-external.md) · [Soft-NMS 結案](../results/E7/round2/soft-nms-closure.md)
 
 | 實驗 | 狀態 | 比較基準或變因 | 內部驗證指標（依列標示） | Kaggle Late Private | Kaggle Late Public | 來源或執行版本 |
 | --- | --- | --- | --- | --- | --- | --- |

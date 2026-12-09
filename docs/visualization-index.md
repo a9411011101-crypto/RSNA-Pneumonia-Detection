@@ -11,10 +11,10 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 | [六階段里程碑](research-milestones.md) | 正式結果、開發日誌、Checkpoint 2 tag 與雙候選結案；繁體中文 Mermaid 原始碼 |
 | [共同 Holdout、Public、Private 及相較 E1](../results/external/current_performance.svg) | 首批外部 CSV、R1 回執、雙候選 Holdout 及外部回執；更新首批 leaderboard 比較用途 |
 | [Internal vs External](../results/external/current_internal_external.svg) | 同一 2,669 張 Holdout、有外部分數的十方法；更新首批散點圖用途 |
-| [Test 預測分布](../results/external/current_test_predictions.svg) | E1／R1／A／B CPU 匯出回執；補上新候選的同 Test 比較，歷史 Validation／Test 面積圖保留 |
+| [Test 預測分布](../results/external/current_test_predictions.svg) | Learned Quality 匯出回執含 E1／R1／A／B／Learned Quality 的同 Test 比較 |
 | [Private 改善里程碑](../results/external/private_progression.svg) | 當前比較表中的歷史改善節點 |
 | [Soft-NMS Calibration](../results/external/soft_nms_calibration.svg) | 最後一次有限修正摘要 |
-| [Soft-NMS 正式取捨](../results/external/soft_nms_tradeoff.svg) | 雙候選 Holdout、R1 與 A／B 外部回執 |
+| [E7 凍結方法取捨](../results/external/soft_nms_tradeoff.svg) | 雙候選與 Learned Quality Holdout，及各方法的外部回執 |
 | [Holdout 配對區間](../results/external/soft_nms_intervals.svg) | 正式雙候選摘要的 95% 及 Bonferroni 97.5%，沿用原重抽樣 |
 | [目標達成](../results/external/research_targets.svg) | Plan B 原目標、最新最佳及 A／B 分層錯誤 |
 

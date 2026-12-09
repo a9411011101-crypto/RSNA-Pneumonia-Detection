@@ -89,6 +89,11 @@ def main():
     for k,item in external["scores"].items():
         rows.append({"method":"E7-"+k,"holdout":result["arms"][k]["ap"],
                      "public":item["public_score"],"private":item["private_score"],"evidence":item["score_evidence"]})
+    learned = load(R2/"e1-transfer-kaggle-receipt.json")
+    transfer = load(R2/"e1-transfer-holdout-summary.json")
+    rows.append({"method":"E7-LQ","holdout":transfer["arms"]["transfer"]["ap"],
+                 "public":learned["public_score"],"private":learned["private_score"],
+                 "evidence":learned["score_evidence"]})
     base = next(r for r in rows if r["method"] == "E1")
     for r in rows:
         r.update({f"delta_{k}_vs_e1":r[k]-base[k] if r[k] is not None else None
@@ -103,13 +108,13 @@ def main():
         stats[k]["without_E1"] = {
             "pearson":correlation([r["holdout"] for r in without],[r[k] for r in without]),
             "spearman":correlation(average_ranks([r["holdout"] for r in without]),average_ranks([r[k] for r in without]))}
-    armdata = result["arms"]
+    armdata = {**result["arms"],"LQ":transfer["arms"]["transfer"]}
     metrics=("ap","precision","recall","small_recall","f1","background_fp","duplicate_fp")
     variants=[{**item,"small_recall":item["by_size"]["Small"]["recall"]} for item in armdata.values()]
     summary={"associations":stats,"holdout_pareto":[name for name,keep in zip(armdata,frontier(variants,metrics)) if keep],
              "public_top":max(rows,key=lambda r:r["public"])["method"],
              "private_top":max(rows,key=lambda r:r["private"])["method"],
-             "source":"E7-R2 external receipt plus archived Stage 2 scores and fixed Holdout aggregates"}
+             "source":"E7-R2 and Learned Quality external receipts plus archived Stage 2 scores and fixed Holdout aggregates"}
     (ROOT/"current_analysis.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf8")
     panels("current_performance.svg",f"Research performance | {len(rows)} methods",
            "Separate protocols. E0 Historical and E1 Kaggle scores are researcher-reported. Aliases omitted.",
@@ -155,20 +160,20 @@ def main():
                 ("Duplicate FP","duplicate_fp",False,"d"),("F1","f1",False,".4f"))]
     focus.append(("Small Recall (%)",[(n,100*v["by_size"]["Small"]["recall"]) for n,v in armdata.items()],".2f"))
     for key in ("public","private"):
-        focus.append((f"Kaggle {key}",[(r["method"],r[key]) for r in rows if r["method"] in ("E1","E7-R1","E7-A","E7-B")],".5f"))
-    panels("soft_nms_tradeoff.svg","Soft-NMS | AP and detection trade-offs","Holdout n=2,669. Kaggle scores use a separate Test set.",focus,3)
+        focus.append((f"Kaggle {key}",[(r["method"],r[key]) for r in rows if r["method"] in ("E1","E7-R1","E7-A","E7-B","E7-LQ")],".5f"))
+    panels("soft_nms_tradeoff.svg","Frozen E7 policies | AP and detection trade-offs","Holdout n=2,669. Kaggle scores use a separate Test set.",focus,2)
     calibration = load(R2/"soft_nms_last_summary.json")
     policies = {"R1":calibration["baseline"],"A":calibration["results"][-1],"B":calibration["results"][0]}
     panels("soft_nms_calibration.svg","Fixed Calibration | R1 and final candidates",
            "Calibration n=2,668. B exceeded the historical Recall limit; A passed the original Go.",
            [("RSNA-style AP",[(n,v["ap"]) for n,v in policies.items()],".6f"),
             ("Overall Recall (%)",[(n,100*v["recall"]) for n,v in policies.items()],".2f")])
-    d=load(R2/"soft_nms_dual_export_receipt.json")["distributions"]
+    d=load(R2/"e1-transfer-export-receipt.json")["distributions"]
     panels("current_test_predictions.svg","Unlabelled Test output | E7 frozen policies",
-           "3,000 images. Identical 775 nonempty image IDs; Test ground truth unavailable.",
-           [("Output boxes",[(k,v["boxes"]) for k,v in d.items()],"d"),
+           "3,000 images. Test ground truth unavailable.",
+           [("Output boxes",[(k,v["confidence"]["n"]) for k,v in d.items()],"d"),
             ("Median confidence",[(k,v["confidence"]["median"]) for k,v in d.items()],".6f"),
-            ("Images with boxes",[(k,v["positive_images"]) for k,v in d.items()],"d"),
+            ("Images with boxes",[(k,v["nonempty_images"]) for k,v in d.items()],"d"),
             ("Empty images",[(k,v["empty_images"]) for k,v in d.items()],"d")])
     body=[]
     for i,k in enumerate(("public","private")):
@@ -187,10 +192,10 @@ def main():
             y=y0-14-scale(r[k],yval,176)
             color="#597d6b" if r["method"] in ("E7-A","E7-B") else "#768ba3"
             body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" fill="{color}"><title>{escape(r["method"])}</title></circle>')
-            if r["method"] in ("E7-A","E7-B","E7-R1","E5-F2"):
-                dx,dy = {"E7-R1":(-31,-8),"E7-A":(5,14)}.get(r["method"],(-16,-8))
+            if r["method"] in ("E7-A","E7-B","E7-R1","E5-F2","E7-LQ"):
+                dx,dy = {"E7-R1":(-31,-8),"E7-A":(5,14),"E7-LQ":(-20,16)}.get(r["method"],(-16,-8))
                 body.append(text(x+dx,y+dy,r["method"],11))
-    svg(ROOT/"current_internal_external.svg","Internal vs external | 10 comparable methods",
+    svg(ROOT/"current_internal_external.svg",f"Internal vs external | {len(common)} comparable methods",
         "Tied ranks use averages. Descriptive only. Shared data and models; Holdout and Hidden Test repeatedly observed.",800,338,body)
 
 
