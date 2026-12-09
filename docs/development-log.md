@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7-R2 Soft-NMS 最後一次操作點修正
+
+- 24 個失去命中均伴隨衰減後剪除。固定入場與衰減設定，只比較最終門檻。唯一 Go 為 0.050，已凍結並等待正式驗證授權。 [結果](../results/E7/round2/soft-nms-final.md)
+
 ## 2026-12-09｜E7 重用 E3 NMS 封存
 
 - 核對兩臂固定 Calibration 封存並執行有限 Soft-NMS。四組 AP 均較 R1 高，但 Recall 降幅超過預定限制，判定 No-Go。保留 R1 與 Train-only 候選品質方向。 [驗證與結果](../results/E7/round2/nms-archive.md)

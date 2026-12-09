@@ -18,6 +18,7 @@ E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029
 | [External Evaluation](../results/external/README.md) | Completed（截圖證據） | 跨模型 Stage 2 後期提交 | [同切分比較與限制](internal-evaluation-reliability.md) | 見結果索引 | 見結果索引 | [首批矩陣](../results/external/external_evaluation_summary.csv) |
 | [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |
 | [E7-R2](../results/E7/round2/README.md) | Calibration Completed（No-Go） | E4-H 抑制與雙模型融合 | 17 組均不符合既定條件 | — | — | 空 Freeze；無正式 Holdout |
+| [E7-R2 Soft-NMS 操作點](../results/E7/round2/soft-nms-final.md) | Calibration Go，獨立凍結 | NMS 0.70，Linear，最終信心 >0.050 | AP 0.194293，Recall 49.948% | — | — | 待授權 Holdout |
 | [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動 |
 
 External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)

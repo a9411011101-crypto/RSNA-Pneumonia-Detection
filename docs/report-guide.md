@@ -2,6 +2,8 @@
 
 ### E7 Round 2 結果
 
+最後一次 Soft-NMS 操作點修正顯示，0.050 在既定 Recall 約束下通過 Calibration Go。報告時保留原 0.100 的 AP／Recall 代價與既有跨模型融合 No-Go。 [診斷、結果與 Freeze](../results/E7/round2/soft-nms-final.md)
+
 可用校準對照說明互補命中與 FP 代價。A 0.66 改善 E4-H 的 AP，但 Recall 損失超出門檻。並集與融合增加 Small 命中，整體 AP 未改善。凍結結果為無可行候選，保留 E7-R1。 [正式比較與轉移](../results/E7/round2/README.md)
 
 報告時可先用 README 的目前最佳成果，再讀 [E7-R1 外部驗收](../results/E7/round1/external-acceptance.md) 及 [內外部可靠性分析](internal-evaluation-reliability.md)。原 Round 1 README 為提交前的凍結紀錄。

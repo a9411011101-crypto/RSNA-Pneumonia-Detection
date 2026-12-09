@@ -1,5 +1,7 @@
 # E3～E6 研究決策
 
+E7 路線 A 的 Soft-NMS 操作點搜尋已結束。唯一通過原 Recall 約束與 Go 規則的最終門檻 0.050 已凍結，待授權正式驗證。既有 R2 融合及原操作點 No-Go 結論保留，Learned Candidate Quality 仍需隔離候選來源。 [決策與 Freeze](../results/E7/round2/soft-nms-final.md)
+
 E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
 
 ## Plan B 執行更新
