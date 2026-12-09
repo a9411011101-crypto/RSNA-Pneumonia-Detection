@@ -2,6 +2,8 @@
 
 2026-12-09｜雙候選鎖定後完成同一 Holdout。A 通過更新規則，B 保留探索結果。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
+2026-12-09｜E7 雙候選 CSV 已取原 188 批完成，E1／R1 位元組重現，雙候選獨立重跑一致。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)
+
 ## 2026-12-09｜E7 四級研究資格與歷史回顧
 
 - 依已保存彙總分隔協議分析 Pareto 前緣。原 Soft-NMS No-Go 另加事後 Conditional Go 研究標籤，保留原判定及最終 0.050 Freeze。新量化提案待確認，未執行新試驗。 [決策與限制](../results/E7/decision-review.md)

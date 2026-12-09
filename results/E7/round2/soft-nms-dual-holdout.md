@@ -25,7 +25,16 @@
 
 ## Submission 準備
 
-**BLOCKED（本機原件）。** 結果 ZIP 有已驗收的 E1 Archive Manifest（列 188 批），缺逐批浮點候選。已找到 Downloads 的正式 Sample CSV，SHA-256 `12317532c65ce2a92a31159fb84b3cc4deb7ab832f423a294d0ddbac5f309498`。原 E1 最終 CSV 的位元組與候選語意不同。
+**PASS。** 本機到件 ZIP 的 189 個成員均符合清單與安全檢查。188 個浮點批次各自通過正式 Manifest 位元組與 SHA-256 核對，正式 Sample 的 3,000 個唯一 ID 及順序一致。原 E1 與 R1 歷史提交均逐位元重現。雙候選 CSV 與 Manifest 在獨立暫存目錄重跑逐位元一致。 [公開驗收回執](soft_nms_dual_export_receipt.json)
+
+| 封存策略 | 預測框 | 有框／空預測影像 | Confidence 中位數 |
+|---|---:|---:|---:|
+| E1 | 1,835 | 775／2,225 | 0.173630 |
+| E7-R1 | 1,593 | 775／2,225 | 0.183968 |
+| A 0.050 | 1,569 | 775／2,225 | 0.167584 |
+| B 0.100 | 1,332 | 775／2,225 | 0.192029 |
+
+A 保留 237 個衰減後介於 (0.050, 0.100] 的框。以序列化座標多重集合比較，A 較 R1 增 84／減 108 框，B 增 14／減 275 框。有框影像集合相同。這些是無標籤輸出差異。首輪匯出含驗收約 9.43 秒，含來源檢查、獨立重跑與對照內部彙總約 11.55 秒。
 
 最小來源：Drive `RSNA_Project/leaderboard/external-stage2-v1/archives/E1/` 的原 `manifest.json` 及其列出的 188 個 `batch-*.json`，以及 `RSNA_Project/leaderboard/input/stage_2_sample_submission.csv`。不需要權重或 DICOM ZIP。Colab CPU 在已解壓固定版本 repo 根目錄及掛載 Drive 後執行：
 
@@ -39,6 +48,6 @@ subprocess.run([sys.executable, "-m", "results.E7.round2.soft_nms_dual_export",
                 "--output", str(root / "leaderboard/e7-r2-soft-nms-dual-stage2-v1")], check=True)
 ```
 
-工具核對每批原始回執、Sample 順序與歷史 E1 CSV 位元組，再以各自門檻渲染、驗證並重跑字串序列化。正式輸出仍待完整來源；本機只有合成測試，實際 CSV SHA-256 未產生。完成後優先建議審閱 A 用一次額度；B 只適合研究者另核准的競賽取捨驗證，Small 損失不宜作常規提交。官方分數可能因資料分組、分布及評分差異而改變。自主額度已使用 1 次，原則上餘 4 次。本次使用 0 次。
+工具核對每批原始回執、Sample 順序與歷史 E1 CSV 位元組，再以各自門檻渲染、驗證並重跑字串序列化。優先建議 A 作 Balanced 外部驗證。B 在 Calibration 與 Holdout 都有 AP 增益，可獨立驗證競賽分數取捨，須保留歷史 No-Go、一次性探索例外及 Small Recall 代價，由研究者決定是否使用額度。自主額度已使用 1 次，原則上餘 4 次。本次使用 0 次。
 
 Soft-NMS 搜尋已結束。B 路線 Train-only Logistic Regression 與 C 路線 ROI CNN 未啟動，完整 Pre-NMS 仍暫緩。最多三輪，預留最後兩小時結案。Holdout CPU 單次約 2.95 秒（包含來源驗收、評分及 bootstrap）；GPU 0。 [評估程式](soft_nms_dual.py) · [匯出程式](soft_nms_dual_export.py)

@@ -2,6 +2,8 @@
 
 E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best，B 0.225822 為探索結果。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
+0.050／0.100 兩份 Stage 2 CSV 已驗收，尚未提交。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)
+
 歷史實驗狀態沿用各自原協議。E7 四級制度及條件式門檻已於 2026-12-09 經核准生效。 [歷史決策及各協議前緣](../results/E7/decision-review.md)
 
 Private Best 為 E7-R1（0.13029），Public Best 為 E5-F2。自主 Kaggle 提交預算剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
@@ -22,7 +24,7 @@ Private Best 為 E7-R1（0.13029），Public Best 為 E5-F2。自主 Kaggle 提�
 | [External Evaluation](../results/external/README.md) | Completed（截圖證據） | 跨模型 Stage 2 後期提交 | [同切分比較與限制](internal-evaluation-reliability.md) | 見結果索引 | 見結果索引 | [首批矩陣](../results/external/external_evaluation_summary.csv) |
 | [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |
 | [E7-R2](../results/E7/round2/README.md) | Calibration Completed（No-Go） | E4-H 抑制與雙模型融合 | 17 組均不符合既定條件 | — | — | 空 Freeze；無正式 Holdout |
-| [E7-R2 Soft-NMS 雙候選](../results/E7/round2/soft-nms-dual-holdout.md) | Holdout PASS | 0.050 Balanced、0.100 探索例外 | AP 0.210057／0.225822 | — | — | CSV 待完整 Test batches |
+| [E7-R2 Soft-NMS 雙候選](../results/E7/round2/soft-nms-dual-holdout.md) | Holdout／CSV 驗收 PASS | 0.050 Balanced、0.100 探索例外 | AP 0.210057／0.225822 | — | — | CSV 待研究者決定是否提交 |
 | [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動 |
 
 External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)

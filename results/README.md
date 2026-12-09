@@ -2,6 +2,8 @@
 
 E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗收](E7/round2/soft-nms-dual-holdout.md)
 
+雙候選 Stage 2 CSV 已驗收，公開回執含雜湊、框數與確定性重跑。 [公開回執](E7/round2/soft_nms_dual_export_receipt.json)
+
 - [E7 Round 2 正式 Calibration 與 No-Go 證據](E7/round2/README.md) · [Learned Candidate Quality 可行性](E7/round2/learned-quality-readiness.md)
 - [E7 E3 NMS 封存重用與 Soft-NMS Calibration](E7/round2/nms-archive.md)
 - [E7 最後一次 Soft-NMS 操作點修正與獨立 Freeze](E7/round2/soft-nms-final.md)

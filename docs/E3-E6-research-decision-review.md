@@ -2,6 +2,8 @@
 
 四級制度與量化門檻於 2026-12-09 經核准生效。0.050 已通過 Balanced 更新條件，0.100 為一次性探索例外。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
+A 優先評估 Balanced 外部表現；B 保留一次競賽分數取捨驗證資格。兩份 CSV 已驗收，提交待核准。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)
+
 自 2026-12-09 起以 Go、Conditional Go、Research Value、No-Go 整理研究資格，保留原完整 Go 的 Recall 1 pp 限制及歷史決策。量化例外門檻仍待研究者確認，無任何新實驗授權。優先保留 Soft-NMS 0.050 凍結驗證，再視合法候選來源考慮 Learned Candidate Quality。 [制度提案與歷史回顧](../results/E7/decision-review.md)
 
 E7 路線 A 的 Soft-NMS 操作點搜尋已結束。唯一通過原 Recall 約束與 Go 規則的最終門檻 0.050 已凍結，待授權正式驗證。既有 R2 融合及原操作點 No-Go 結論保留，Learned Candidate Quality 仍需隔離候選來源。 [決策與 Freeze](../results/E7/round2/soft-nms-final.md)

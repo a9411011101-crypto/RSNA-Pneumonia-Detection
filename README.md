@@ -2,6 +2,8 @@
 
 E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新條件（AP 0.210057）。0.100 為一次性探索例外。 [正式驗收](results/E7/round2/soft-nms-dual-holdout.md)
 
+兩份 Stage 2 CSV 已完成 CPU 匯出與驗收，待研究者決定是否提交。 [公開回執](results/E7/round2/soft_nms_dual_export_receipt.json)
+
 正式繳交包含一份 Colab Notebook `RSNA_Final.ipynb` 和本 GitHub Repository 連結。GitHub 保存研究紀錄、設定、程式版本及可公開的結果。
 
 ## 目前最佳成果（Current Best Results）
