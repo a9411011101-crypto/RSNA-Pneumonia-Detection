@@ -1,5 +1,7 @@
 # E7 歷史決策回顧與四級研究資格
 
+**結案更新。** 下方保留 280 筆歷史回顧及規則生效時的研究背景。B 的一次性例外已用於固定 Holdout 與 Kaggle 提交，Private 0.13407，Small Recall 風險及 No-Go 保留。A 為 Balanced Best。路線 A 已結案，自主預算餘 2 次。 [正式結案](round2/soft-nms-closure.md)
+
 **2026-12-09 生效更新。** 研究者已核准以下四級制度及原量化提案，自本次授權起生效。下方「待確認」是歷史提案狀態。另逐次授權 0.100 於本次雙候選 Holdout 作探索例外：Small Recall 的 −3.56 pp 超過通用 2 pp 上限，仍保留歷史 No-Go。通用上限維持。 [鎖定協議](round2/soft_nms_dual_protocol.json) · [例外 Freeze](round2/soft_nms_score_freeze.json)
 
 回顧基準 `09a89f33280eb39a8bdcf7b4f5dc0012170ef521`。2026-12-09 起採用四級標籤整理研究資格。量化申請門檻仍待研究者確認，確認後才可對新試驗生效。本次制度修正源於已觀察的 Soft-NMS Calibration 取捨，屬事後探索。歷史結果、判定與 Freeze 仍按當時協議解讀。

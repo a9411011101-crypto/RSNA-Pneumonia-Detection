@@ -1,5 +1,10 @@
 # 開發日誌
 
+## 2026-12-09｜E7-R2 Soft-NMS 正式結案
+
+- 由原 Soft-NMS No-Go 追查 AP／Recall 取捨，只做一次有限修正，並回顧 280 筆決策建立四級制度。A 凍結後通過完整 Go，B 由研究者一次性授權探索驗證，Small Recall 上限維持。
+- 核對雙候選手動提交截圖。A 仍為 Balanced Best，B 成為 Private Best 0.13407 並保留歷史 No-Go。維持 E5-F2 的 Public Best。自主預算已使用 3／5。 [結案](../results/E7/round2/soft-nms-closure.md) · [圖表同步](visualization-index.md)
+
 2026-12-09｜雙候選鎖定後完成同一 Holdout。A 通過更新規則，B 保留探索結果。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 2026-12-09｜E7 雙候選 CSV 已取原 188 批完成，E1／R1 位元組重現，雙候選獨立重跑一致。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)

@@ -1,0 +1,77 @@
+path,purpose,source,status,action
+notebooks/E5_B_Train_Only_ResNet18.ipynb,Notebook,Notebook cells and linked Run outputs,Archived workflow; 0 embedded image outputs,No model cells rerun
+notebooks/RSNA_E7_Plan_B.ipynb,Notebook,Notebook cells and linked Run outputs,Archived workflow; 0 embedded image outputs,No model cells rerun
+notebooks/RSNA_External_Evaluation.ipynb,Notebook,Notebook cells and linked Run outputs,Archived workflow; 0 embedded image outputs,No model cells rerun
+results/E0/rerun-fp-per-image.png,Experiment evidence or renderer,results/E0 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E0/rerun-training-curves.png,Experiment evidence or renderer,results/E0 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/e0_vs_e1_fp_per_image.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/e0_vs_e1_metrics.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/false_positive_confidence.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/iou_distribution.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/map5095_by_epoch.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/precision_recall_curve.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/tp_fp_fn_summary.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E1/plots/training_summary.png,Experiment evidence or renderer,results/E1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plot_comparisons.py,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e0_e1_e2_metrics.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e1_e2_model_cost.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e1_e2_paired_errors.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e1_vs_e2_fp_per_image.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e1_vs_e2_metrics.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e1_vs_e2_training_curves.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/e2_minus_e1_bootstrap.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/f1_confidence_curve.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/iou_distribution.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/precision_recall_curve.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E2/plots/tp_fp_fn_summary.png,Experiment evidence or renderer,results/E2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E3/phase2/recall_vs_background_fp.png,Experiment evidence or renderer,results/E3 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E3/recall_vs_background_fp.png,Experiment evidence or renderer,results/E3 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plot_report.py,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/background_fp.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/background_fp.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/bootstrap_forest.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/bootstrap_forest.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/detection_counts.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/detection_counts.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/hard_vs_random.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/hard_vs_random.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/mining_workflow.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/mining_workflow.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/native_vs_rsna.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/native_vs_rsna.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/precision_recall_f1.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/precision_recall_f1.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/rsna_ap.png,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E4/plots/rsna_ap.svg,Experiment evidence or renderer,results/E4 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/calibration/calibration_summary.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/calibration/parameter_sensitivity.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/development_curves.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/holdout/holdout_comparison.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/holdout/holdout_diagnostics.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/plot_calibration.py,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/plot_holdout.py,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/plot_report.py,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E5/training_summary.png,Experiment evidence or renderer,results/E5 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E7/round1/plot_round1.py,Experiment evidence or renderer,results/E7 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/E7/round1/round1_evidence.png,Experiment evidence or renderer,results/E7 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S1/area_ratio_distribution.png,Experiment evidence or renderer,results/S1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S1/localization_by_gt_size.png,Experiment evidence or renderer,results/S1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S1/localization_failure_breakdown.png,Experiment evidence or renderer,results/S1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S1/normalized_center_offset.png,Experiment evidence or renderer,results/S1 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S2/calibration_ap_by_factor.png,Experiment evidence or renderer,results/S2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S2/holdout_baseline_vs_selected.png,Experiment evidence or renderer,results/S2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/S2/recall_change_by_gt_size.png,Experiment evidence or renderer,results/S2 published results and source receipts,Historical experiment-specific snapshot,Unchanged; no new input in this protocol
+results/external/internal_external_comparison.png,First external comparison,external_evaluation_summary.csv; prediction_distributions.json,Historical first batch,Retain; see latest versioned SVGs
+results/external/leaderboard_comparison.png,First external comparison,external_evaluation_summary.csv; prediction_distributions.json,Historical first batch,Retain; see latest versioned SVGs
+results/external/plot_external.py,First external comparison,external_evaluation_summary.csv; prediction_distributions.json,Historical first batch,Retain; see latest versioned SVGs
+results/external/prediction_distribution_comparison.png,First external comparison,external_evaluation_summary.csv; prediction_distributions.json,Historical first batch,Retain; see latest versioned SVGs
+results/external/current_internal_external.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/current_performance.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/current_test_predictions.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/private_progression.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/research_targets.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/soft_nms_calibration.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/soft_nms_intervals.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+results/external/soft_nms_tradeoff.svg,Current cross-model summary,docs/visualization-index.md; update_milestones.py,2026-12-09 current,Regenerated
+docs/E3-E6-research-decision-review.md#research-roadmap-v2,Historical research roadmap,E0-E6 Roadmap v2,Historical Mermaid,Preserved
+docs/research-milestones.md,Six-stage project milestones,Closure report and Checkpoint 2 tag,2026-12-09 current,New Mermaid

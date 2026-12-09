@@ -6,7 +6,7 @@
 
 ### E7 Round 2 結果
 
-報告應區分歷史 Go／No-Go 與事後四級研究資格。Pareto 前緣只用於解釋取捨，量化條件式驗證門檻仍待確認。 [決策回顧與 Pareto 證據](../results/E7/decision-review.md)
+報告應區分歷史 Go／No-Go 與事後四級研究資格。量化門檻已於 2026-12-09 核准生效；Pareto 前緣用於解釋取捨。 [決策回顧與 Pareto 證據](../results/E7/decision-review.md)
 
 最後一次 Soft-NMS 操作點修正顯示，0.050 在既定 Recall 約束下通過 Calibration Go。報告時保留原 0.100 的 AP／Recall 代價與既有跨模型融合 No-Go。 [診斷、結果與 Freeze](../results/E7/round2/soft-nms-final.md)
 
@@ -14,7 +14,7 @@
 
 報告時可先用 README 的目前最佳成果，再讀 [E7-R1 外部驗收](../results/E7/round1/external-acceptance.md) 及 [內外部可靠性分析](internal-evaluation-reliability.md)。原 Round 1 README 為提交前的凍結紀錄。
 
-E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+報告應分開呈現 A 的 Balanced AP 0.210057、B 的探索 AP 0.225822 與 Private 0.13407、E5-F2 的 Public 0.09126。說明 B 的歷史 No-Go、例外和漏檢代價。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 從 [研究總覽](#研究總覽) 建立故事線，查 [各實驗索引](#各實驗索引) 取用正式證據，再依 [圖表閱讀指引](#圖表閱讀指引) 和 [簡報建議架構](#簡報建議架構) 排版。報告新增實驗時，依 [持續更新規範](reporting-workflow.md) 更新本頁。精確數字請直接引用各組結果頁。
 

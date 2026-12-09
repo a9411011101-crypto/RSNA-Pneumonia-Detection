@@ -1,5 +1,7 @@
 # E7-R2｜雙候選正式 Holdout
 
+本頁保存外部驗證前鎖定的 Holdout 與匯出結果。之後兩候選均已手動提交，B 成為 Private Best 0.13407。 [後續正式外部結案](soft-nms-closure.md)
+
 研究者於 2026-12-09 核准四級制度與量化上限。這項修正受已觀察 Calibration 結果啟發。A 沿用 0.050 Go Freeze。B 以 0.100 歷史 No-Go 設定接受一次性探索驗證，Calibration Small Recall 下降 3.56 pp，仍超出通用 2 pp 限制。雙候選、統計和更新規則在讀取 Holdout 前提交於 `195dd82a897e9028036a67a1e006d2b478d9b954`。 [鎖定協議](soft_nms_dual_protocol.json) · [A Freeze](soft_nms_last_freeze.json) · [B Freeze](soft_nms_score_freeze.json) · [制度](../decision-review.md)
 
 ## 來源與結果

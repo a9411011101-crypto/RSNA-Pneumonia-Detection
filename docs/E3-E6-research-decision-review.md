@@ -2,13 +2,13 @@
 
 四級制度與量化門檻於 2026-12-09 經核准生效。0.050 已通過 Balanced 更新條件，0.100 為一次性探索例外。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
-A 優先評估 Balanced 外部表現；B 保留一次競賽分數取捨驗證資格。兩份 CSV 已驗收，提交待核准。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)
+A 的 Balanced 外部表現與 B 的競賽分數取捨均已驗證至截圖證據層級。一次性例外已用畢。 [外部回執](../results/E7/round2/soft_nms_external_receipt.json)
 
-自 2026-12-09 起以 Go、Conditional Go、Research Value、No-Go 整理研究資格，保留原完整 Go 的 Recall 1 pp 限制及歷史決策。量化例外門檻仍待研究者確認，無任何新實驗授權。優先保留 Soft-NMS 0.050 凍結驗證，再視合法候選來源考慮 Learned Candidate Quality。 [制度提案與歷史回顧](../results/E7/decision-review.md)
+四級量化制度已生效，原完整 Go 的 Recall 1 pp 與 Conditional 的 Small Recall 2 pp 維持。路線 A 已結案，B 的一次性例外已用畢。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 E7 路線 A 的 Soft-NMS 操作點搜尋已結束。唯一通過原 Recall 約束與 Go 規則的最終門檻 0.050 已凍結，待授權正式驗證。既有 R2 融合及原操作點 No-Go 結論保留，Learned Candidate Quality 仍需隔離候選來源。 [決策與 Freeze](../results/E7/round2/soft-nms-final.md)
 
-Balanced Research Best 為 E7-R2 Soft-NMS 0.050（Holdout AP 0.210057）。Private Best 為 E7-R1（0.13029），Public Best 為 E5-F2。自主 Kaggle 提交預算剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
+Balanced Research Best 為 A（0.210057），Score-oriented AP 與 Private Best 為 B（0.225822／0.13407），Public Best 為 E5-F2（0.09126）。自主預算餘 2 次。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 ## Plan B 執行更新
 
@@ -118,7 +118,7 @@ flowchart TD
 
 每輪只用 Calibration GT 預選及凍結，Holdout GT 不參與訓練、特徵擬合、選擇或回搜。沿用歷史 Holdout 已反覆使用的限制。建議最低 Go 條件為 Calibration AP 優於對應基準、整體 Recall 下降不逾 1 個百分點，且 Small Recall 或背景／重複 FP 至少一個預先指定目標改善。Holdout 報告正式一對一 TP 增損、分尺寸 Recall、FP、AP 與配對不確定性。未延續即保留負向結果並回到已驗證基準。整體維持兩天、最多三輪、五次額外排行榜導向提交及連兩輪無實質增益停止的原範圍。
 
-E1 維持共同 Holdout 基準，E7-R1 為目前 Research Best 與 Private Best，E5-F2 為 Public Best。E4-H 有 Calibration 互補性證據，Round 2 待逐框來源及授權，Round 3 依證據與預算決定。官方分數已用於方向選擇。 [正式驗收](../results/E7/round1/external-acceptance.md) · [待審計畫](../results/E7/round1/round2-plan.md)
+歷史階段中，E1 是共同 Holdout 基準，R1 曾為 Research Best 與 Private Best。現行定位及路線 B 資料門檻見結案報告。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 ## 先前決策與研究演變
 

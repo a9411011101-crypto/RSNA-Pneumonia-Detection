@@ -13,4 +13,4 @@
 7. Kaggle Submission CSV 產生方式。說明輸出位置及格式檢查。
 8. 最終模型結果摘要。分列 Research Best、Leaderboard Best 的評估來源與選擇依據，記錄官方分數是否曾參與開發。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope)
 
-當前內部候選為 E1 加凍結 0.660 重疊抑制，官方 Private 由 E7-R1 領先，Public 由 E5-F2 領先。Hidden Test 已參與方向選擇。 [Round 1 正式驗收](../results/E7/round1/external-acceptance.md) · [外部評估](../results/external/README.md)
+最新報告引用 A 的 Balanced AP、B 的探索 AP／Private 與 E5-F2 的 Public，並保留 R1 凍結對照及 Hidden Test 已參與方向選擇的限制。 [Soft-NMS 結案](../results/E7/round2/soft-nms-closure.md) · [最新圖表索引](visualization-index.md)

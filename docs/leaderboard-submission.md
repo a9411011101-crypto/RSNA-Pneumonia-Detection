@@ -1,6 +1,6 @@
 # Kaggle Stage 2 外部驗證
 
-E7-R2 兩份凍結 CSV 已驗收。A 優先審閱，B 保留為探索例外，均待研究者決定是否提交。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)
+A／B 兩份凍結 CSV 已由研究者手動提交，截圖核對均已完成（after deadline）。B 為 Private Best，A 為 Balanced Research Best。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建立獨立 Run，第 3 格每次執行另建嘗試，略過亦有回執。第 6 格只打包目前 PASS 的互補結果。新版尚待真實 Colab 驗證。 [E7-R1 驗收](../results/E7/round1/external-acceptance.md)
 
@@ -9,7 +9,7 @@ E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建�
 | 項目 | 目前紀錄 |
 |---|---|
 | Kaggle 帳號當前可用額度 | 研究者回報高於自主剩餘預算。確切數量以登入後介面為準，尚未獨立核對。 |
-| Plan B 自主研究預算 | 原定 5 次，已使用 1 次（E7-R1），原則上剩餘 4 次。 |
+| Plan B 自主研究預算 | 原定 5 次，E7-R1、Soft-NMS A、Soft-NMS B 各使用 1 次，合計 3 次，原則上剩餘 2 次。 |
 | 超出自主預算的例外 | 目前 0 次核准、0 次使用。與原預算分開計數。 |
 
 提交前在研究決策紀錄保存以下欄位，待研究者審閱後才提交：

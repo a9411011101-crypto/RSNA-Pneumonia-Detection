@@ -2,7 +2,7 @@
 
 E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新條件（AP 0.210057）。0.100 為一次性探索例外。 [正式驗收](results/E7/round2/soft-nms-dual-holdout.md)
 
-兩份 Stage 2 CSV 已完成 CPU 匯出與驗收，待研究者決定是否提交。 [公開回執](results/E7/round2/soft_nms_dual_export_receipt.json)
+兩份 Stage 2 CSV 已由研究者手動提交，截圖核對均為賽後完成。 [公開回執](results/E7/round2/soft_nms_external_receipt.json)
 
 正式繳交包含一份 Colab Notebook `RSNA_Final.ipynb` 和本 GitHub Repository 連結。GitHub 保存研究紀錄、設定、程式版本及可公開的結果。
 
@@ -11,10 +11,17 @@ E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新�
 | 面向 | 目前最佳 | 相較 E1 |
 | --- | --- | --- |
 | Balanced Research Best · 共同 Holdout RSNA-style AP | **E7-R2 Soft-NMS 0.050 · 0.210057** | +0.018076（**+9.42%**） |
-| Kaggle Private Best | **E7-R1 · 0.13029** | +0.00732（**+5.95%**） |
+| Score-oriented Exploratory AP Best · 共同 Holdout | **Soft-NMS B · 0.225822** | +0.033841（+17.63%），歷史 No-Go |
+| Kaggle Private Best | **Soft-NMS B · 0.13407** | +0.01110（**+9.03%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 
-Plan B 自主提交預算已用 1 次，**原則上剩餘 4 次**。研究者回報 Kaggle 帳號可用額度較高，例外外部驗證須事先核准。 [提交治理與台帳](docs/leaderboard-submission.md#提交治理與台帳) · [正式 Holdout 與 Bootstrap](results/E7/round1/confirmation.json) · [外部驗收](results/E7/round1/external-acceptance.md) · [Round 2 計畫](results/E7/round1/round2-plan.md)
+Plan B 自主提交預算已用 3 次，**原則上剩餘 2 次**。平台額度另計。 [提交台帳](docs/leaderboard-submission.md#提交治理與台帳) · [Soft-NMS 結案](results/E7/round2/soft-nms-closure.md)
+
+![共同 Holdout 與 Stage 2 完整比較](results/external/current_performance.svg)
+
+## 研究路線與實驗里程碑
+
+從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證。A 通過完整 Go；B 的 Private 新高伴隨 Small Recall 較 R1 下降 3.04 pp。 [六階段流程圖](docs/research-milestones.md) · [Soft-NMS 取捨圖](results/external/soft_nms_tradeoff.svg) · [Private 改善節點](results/external/private_progression.svg)
 
 ## 研究進度
 
@@ -32,7 +39,7 @@ Plan B 自主提交預算已用 1 次，**原則上剩餘 4 次**。研究者回
 | [S3](results/S3/README.md) | Completed | E1 候選品質與 Oracle 已完成；另取得 E1／E4-H 同圖互補性回執。 |
 | [External Evaluation](results/external/README.md) | Completed（執行與截圖驗收） | 跨模型正式 CSV 與 Kaggle 分數已歸檔。官方上傳位元、Submission ID 仍待補證。 |
 | [E7 Plan B Round 1](results/E7/round1/external-acceptance.md) | Completed | E1 重疊抑制 IoU 0.660，完成凍結 Holdout、Bootstrap 與外部分數驗收。 |
-| [E7 Plan B Round 2](results/E7/round2/README.md) | Calibration Completed（No-Go） | 17 組 CPU 對照，無設定通過 Go。保留 E7-R1，未啟動 Holdout 或外部提交。 |
+| [E7 Plan B Round 2](results/E7/round2/soft-nms-closure.md) | 已結案 | 原融合 No-Go 保留。A 通過 Balanced，B 經一次性探索驗證創 Private 新高。 |
 | [E7 Plan B Round 3](docs/E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 僅在候選品質或小病灶的證據支持，且成本符合 Plan B 時審查。 |
 
 **Checkpoint 2 正式版本**以 E0～E4 為課堂報告範圍。本頁呈現 `experiment/e5-fusion` 的最新研究進度，包含 E5、S1～S3 與 E7，與 [Checkpoint 2 凍結版本](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/v0.2.0-checkpoint2) 分開保存。
@@ -50,7 +57,9 @@ Plan B 自主提交預算已用 1 次，**原則上剩餘 4 次**。研究者回
 | E5-F1 | — | — | 0.191323 | 0.07936 | 0.12259 |
 | E5-F2 | — | — | 0.184177 | **0.09126** | 0.12293 |
 | E5-F3 | — | — | 0.191873 | 0.07936 | 0.12320 |
-| E7-R1 | — | — | **0.204820** | 0.07936 | **0.13029** |
+| E7-R1 | — | — | 0.204820 | 0.07936 | 0.13029 |
+| Soft-NMS A | — | — | **0.210057** | 0.07936 | 0.12976 |
+| Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | **0.13407** |
 
 † Kaggle 歷史回報；其餘分數有官方截圖。E3 Selected、S2 Selected、E5-D0／D1 已驗證與 E1 提交相同，合併列示。— 表示此處沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 來自不同樣本或計分口徑，分欄判讀。 [跨模型來源及別名](results/external/README.md) · [內部評分可靠性分析](docs/internal-evaluation-reliability.md)
 

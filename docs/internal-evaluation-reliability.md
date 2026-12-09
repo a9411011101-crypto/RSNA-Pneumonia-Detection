@@ -1,5 +1,18 @@
 # 內部評分可靠性（Internal Evaluation Reliability）
 
+## 更新版｜納入 Soft-NMS A、B
+
+本版新增兩個凍結候選，納入 10 個有共同 Holdout 的方法。沿用原 Pearson、Spearman 平均名次，以及相對 E1 且排除持平的改善方向。E0 與方法別名排除。E1 外部分數是研究者歷史回報。
+
+| 對照 | Pearson | Spearman | 排除 E1 後 Pearson／Spearman | 相較 E1 方向一致 |
+|---|---:|---:|---:|---:|
+| Public | 0.019 | 0.006 | 0.023／0.035 | 2／5 |
+| Private | 0.639 | 0.515 | 0.650／0.533 | 6／9 |
+
+A 的 Holdout AP 升、Private 降。B 的 Holdout AP、Private 升，Public 降。E1、R1、A、B 在七項共同 Holdout 軸都位於前緣。Public 與 Private 各按單軸維持獨立。方法共享模型與樣本，Holdout 與 Hidden Test 均已重複觀察，統計僅限描述，Official Metric Parity 仍為 INCONCLUSIVE。 [散點圖](../results/external/current_internal_external.svg) · [更新版數值](../results/external/current_analysis.json) · [結果全表](../results/external/current_scores.csv)
+
+## 歷史快照｜原八組對照
+
 共同 Holdout 的 RSNA-style AP 支持固定切分上的誤差診斷、候選篩選與凍結比較。這八組的排名與 Kaggle 對應有限，尤其 Private。內部評分仍適合量化哪類錯誤改變、在 Calibration 選擇策略、在凍結 Holdout 檢驗假設；外部表現應以實際提交另行查核。
 
 ## 納入規則
