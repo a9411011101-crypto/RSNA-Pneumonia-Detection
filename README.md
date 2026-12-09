@@ -21,7 +21,7 @@
 
 - **主實驗** E0～E4 已完成。
 - **補充研究** S1／S2 已完成，正式結果已歸檔。
-- **融合研究** E5 已完成內部驗證。**外部評估** 正式執行完成，七組 Kaggle 截圖已核對。E4-H Private 最高、E5-F2 Public 最高，官方 Submission ID 與上傳位元待補證。**後續研究** Oracle、S3、E7 和 E6 待授權。 [外部評估](results/external/README.md) · [最終研究範圍](docs/E3-E6-research-decision-review.md#final-research-scope)
+- **最終改善** E5 內部驗證與外部對照已完成。Plan B 的 E1 Oracle／S3 與 E7 Round 1 已完成內部確認，凍結操作點的 Holdout AP 為 0.204820。E4-H 仍是官方 Private 最高的候選，新方法的外部分數待取得。E6 維持 Planned。 [Round 1 結果](results/E7/round1/README.md) · [外部評估](results/external/README.md)
 - **Checkpoint 2 課堂報告** 範圍維持 E0～E4。
 
 研究問題、流程圖、後續假設及條件式延伸見 [Research Roadmap v2](docs/E3-E6-research-decision-review.md#research-roadmap-v2)。正式數據、圖表與來源見 [結果總覽](results/README.md)。

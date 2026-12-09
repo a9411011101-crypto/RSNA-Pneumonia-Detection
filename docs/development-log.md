@@ -1,5 +1,10 @@
 # 開發日誌
 
+## 2026-12-09｜Plan B 第一輪凍結確認
+
+- 核對 E1／E5-B 私有來源，S3 使用 Calibration 做八門檻候選覆蓋、最大匹配及特徵描述。15 組初始規則後細化 9 組，只將 0.660 送入 Holdout。AP 0.204820，ΔAP +0.012839，配對 95% CI [+0.009023, +0.016959]，整體 Recall 下降 0.64 個百分點。 [E7 Round 1](../results/E7/round1/README.md)
+- 保存 CPU 匯出與互補查核 Notebook。尚未取得新 CSV 或官方分數。學習式模型待可核對的 Train-only 候選；GPU Pilot 與多策略整合未啟動。
+
 ## 2026-12-09｜外部評估驗收與 Cell 6 修復
 
 - 私有 Run `external-stage2-v1` 的八份 CSV 及四個 alias 通過核對，七筆 after-deadline 成績由官方畫面支持。E4-H Private 最高，E5-F2 Public 最高。E4 兩臂共同 Holdout 由已核對切分的 Colab 彙總提供，E1 仍為目前內部共同 Holdout 基準。官方結果已參與方向選擇。 [驗收](../results/external/external_evaluation_findings.md)

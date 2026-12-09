@@ -1,5 +1,9 @@
 # Kaggle Stage 2 外部驗證
 
+## Plan B 凍結候選
+
+以 CPU 模式開啟 [E7 Notebook](../notebooks/RSNA_E7_Plan_B.ipynb)，上傳 `rsna-e7-plan-b-v1.zip`。執行第 1、2、4、5 格即可匯出凍結候選，選用的第 3 格只讀 E4-H Calibration 原件。工具重用 E1 的原始 Test 封存及 Sample。先驗證原 CSV 位元回放，再建立私有 `E7-R1-E1-overlap066-stage2.csv`、驗證格式及去重。新分數仍待研究者手動提交。 [凍結證據](../results/E7/round1/README.md)
+
 ## 多模型外部評估
 
 ### v1.1 既有結果的 CPU 分析

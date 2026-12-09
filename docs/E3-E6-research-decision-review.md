@@ -1,5 +1,9 @@
 # E3～E6 研究決策
 
+## Plan B 執行更新
+
+研究者已開放分級自主執行。以 8～12 小時為整體目標，最多三輪、預留最後兩小時，Level C 高成本運算與 Kaggle 官方提交仍需研究者確認。E1 Calibration 的 Oracle／S3 與兩階段規則搜尋完成。凍結重疊抑制提升 Holdout AP 至 0.204820，整體 Recall 損失在 1 個百分點內。E4-H 互補性待 Drive 原件核對，學習式品質模型需隔離的 Train-only 候選。E6 先保留單項消融證據，證據增加後再考慮組合。下文保留先前規劃。 [S3](../results/S3/README.md) · [凍結比較與限制](../results/E7/round1/README.md)
+
 ## E5 結案更新
 
 E5-D 的 F3 校準 AP 優勢未維持，正式 Holdout 的差異為 −0.000108 且配對區間跨零。F2 可回收特定低信心候選但 FP 增加。下一階段預設保留 E1，E4 取樣機制拆解與候選品質辨識仍為待審研究，E6 未執行。 [E5-D 證據](../results/E5/README.md#e5-dcompleted正式內部-holdout) · [E6 最小矩陣](../experiments/E6.md#e5-結案後的待審最小矩陣)
