@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 Quality Pilot v1.2 驗收
+
+- Colab 同一隔離 Run 完成五個 epochs 及兩臂 LR。ZIP 內摘要、版本、模型係數與候選 Manifest 相符；逐框候選、批次、checkpoint 未附。全特徵通過 Train-only 開發閘門，背景 FP 代價保留，E1 轉移未啟動。 [驗收與決策](../results/E7/round2/quality-pilot-results.md)
+
 ## 2026-12-09｜E7 Quality Pilot v1.2 AP 相容修正
 
 - v1.1 的 T4 Smoke 在首輪四個訓練 batch 後進入驗證，Ultralytics 8.3.40 `compute_ap` 呼叫 NumPy 已移除的 `trapz` 而失敗。保留失敗回執，不承認未完成 epoch。v1.2 使用程序內積分別名、新 Run 與新回執，優先重用同 Runtime 已驗收 SSD Train 快取；GPU Smoke 仍待重跑。 [失敗證據層級與安全接續](../results/E7/round2/learned-quality-pilot-runbook.md#v12相容性修正與同一-runtime-接續)

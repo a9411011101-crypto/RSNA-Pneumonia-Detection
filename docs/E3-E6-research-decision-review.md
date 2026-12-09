@@ -1,5 +1,7 @@
 # E3～E6 研究決策
 
+E7 路線 B 的隔離 Pilot 已通過 Train-only 開發閘門。候選 AP、整體與 Small Recall 改善，背景 FP 上升。後續保留三個原定 E1 混合權重，A 為主要對照，B 為描述性對照，等候另案授權。 [結果與限制](../results/E7/round2/quality-pilot-results.md)
+
 路線 B 的單 detector 隔離 Pilot 已取得研究者核准，Colab 工具已準備並待執行。只評估 Train-only dev，完整 Go／Research Value／No-Go 依固定閘門；E1 Calibration、Holdout 與 Kaggle 另待授權。 [Pilot 手冊](../results/E7/round2/learned-quality-pilot-runbook.md)
 
 路線 B 已保存單 detector Train-only 隔離方案、A 為主要基準、三個重評分權重與轉移閘門。CPU 合成階段及私有分割準備已實作，正式執行仍待授權。 [準備協議](../results/E7/round2/learned-quality-preparation.md)

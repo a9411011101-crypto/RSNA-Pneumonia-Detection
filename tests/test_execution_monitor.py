@@ -1,0 +1,50 @@
+import contextlib
+import io
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from src.execution_monitor import ProgressState, checkpoint_status, run_streamed
+
+
+class ExecutionMonitorTest(unittest.TestCase):
+    def test_streams_original_error_and_preserves_nonzero_exit(self):
+        with TemporaryDirectory() as temp:
+            work = Path(temp)
+            console = io.StringIO()
+            with contextlib.redirect_stdout(console):
+                code = run_streamed(
+                    [sys.executable, "-u", "-c",
+                     "import sys; print('progress 1/2'); print('specific error', file=sys.stderr); sys.exit(7)"],
+                    name="probe", log_dir=work, work=work,
+                )
+            self.assertEqual(code, 7)
+            text = console.getvalue()
+            self.assertLess(text.index("specific error"), text.index("Failed | exit 7"))
+            log, = [p for p in work.glob("*.log") if ".heartbeat." not in p.name]
+            self.assertIn(b"progress 1/2", log.read_bytes())
+            self.assertIn(b"specific error", log.read_bytes())
+
+    def test_only_checkpoint_receipt_counts_for_display(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "epoch-01.pt").touch()
+            self.assertIn("no committed", checkpoint_status(folder))
+            (folder / "epoch-01.json").touch()
+            self.assertIn("next epoch 2", checkpoint_status(folder))
+
+    def test_rejects_unbounded_heartbeat_interval(self):
+        with TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "between 10 and 30"):
+                run_streamed([], name="probe", log_dir=temp, work=temp, heartbeat_seconds=60)
+
+    def test_resume_uses_verified_count_and_does_not_fake_eta(self):
+        state = ProgressState("infer",50,verified=40,unit="image")
+        self.assertIn("Resuming",state.describe())
+        self.assertIn("ETA unknown",state.describe())
+        state.update(42,"Verifying")
+        self.assertIn("42/50",state.describe())
+        self.assertIn("finish",state.describe())
+        with self.assertRaises(ValueError):
+            state.update(43,"Completed")

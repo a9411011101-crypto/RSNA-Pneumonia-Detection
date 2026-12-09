@@ -11,6 +11,7 @@ E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗
 - [E7-R2 結案、Private 新高、風險與資源](E7/round2/soft-nms-closure.md) · [最新比較及圖表索引](../docs/visualization-index.md)
 - [E7 路線 B｜Train-only 設計與 Colab CPU 準備](E7/round2/learned-quality-preparation.md)
 - [E7 路線 B｜正式隔離 Pilot 工具與 Colab 手冊](E7/round2/learned-quality-pilot-runbook.md)
+- [E7 路線 B｜v1.2 Train-only Pilot 驗收、圖表與轉移決策](E7/round2/quality-pilot-results.md)
 
 - [S3 候選品質與 Oracle](S3/README.md)
 - [E7 Plan B Round 1 凍結結果與配對分析](E7/round1/README.md) · [正式外部驗收](E7/round1/external-acceptance.md)

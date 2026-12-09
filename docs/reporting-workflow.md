@@ -1,5 +1,13 @@
 # 報告資料持續更新規範
 
+## 長時間工作監控驗收
+
+新工具與改版須顯示整體階段、當前工作的實際完成數、elapsed／ETA／預計完成時間。已知總量用 tqdm 顯示 epoch、batch、影像、檔案或位元組；異質階段不以平均階段耗時推算 ETA，無法估算時標示未知。訓練顯示原生 Loss、驗證指標及已提交 checkpoint，Resume 位置以驗收後的回執與 trainer 訊息為準。
+
+每 10～30 秒須有 heartbeat，回報 GPU 使用率、VRAM、RAM、磁碟；裝置或資料不可取得時標示 unavailable。分開記錄 Running、Completed、Failed、Warning，以及由實際恢復流程確認的 Resuming。stdout／stderr 即時合流並逐程序保存完整私有日誌，錯誤保留原內容及退出碼。進度依實際完成單位更新，避免重複訊息與虛構進度。測試至少包含正常與失敗 subprocess、記錄可讀性、未完成 checkpoint 及版本隔離。監控只做觀測，不更動正式參數、結果、評分或實驗回執。
+
+`python -m src.execution_monitor --stage STAGE --log-dir PRIVATE_LOG_DIR --work WORK_DIR -- <command>` 可包裝長時間 CLI；以 `--checkpoints EPOCH_RECEIPT_DIR` 選擇顯示最近回執。新 Notebook 可使用 `run_streamed` 與 `ProgressState` 接入，並用 `from google.colab import files as colab_files` 下載。Heartbeat 的程序存活與工作計數分開呈現。既有正式封存 Notebook 按各自版本保存。
+
 正式實驗、Freeze、外部驗證、最佳方法更新、研究決策、階段結案及 Checkpoint 必須完成視覺化與研究導覽的增量同步。只受新證據影響的現行圖重新生成，歷史快照保留其來源與版本。 [固定維護與驗收清單](visualization-index.md)
 
 E2～E6 每完成一組，成果匯入與報告指南更新應在同一個工作分支、同一次審查中完成。開始前先讀 [實驗總表](experiment-matrix.md)、[報告指南](report-guide.md) 及對應實驗紀錄。沿用既有文件，不另建平行的報告系統。
