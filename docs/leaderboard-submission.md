@@ -1,5 +1,7 @@
 # Kaggle Stage 2 外部驗證
 
+E7-R1 正式提交已驗收，剩餘 4 次額外額度。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建立獨立 Run，第 3 格每次執行另建嘗試，略過亦有回執。第 6 格只打包目前 PASS 的互補結果。新版尚待真實 Colab 驗證。 [E7-R1 驗收](../results/E7/round1/external-acceptance.md)
+
 ## Plan B 凍結候選
 
 從 GitHub 開啟 [E7 Notebook](../notebooks/RSNA_E7_Plan_B.ipynb)，上傳 `rsna-e7-plan-b-v1.1.zip`。CPU 匯出依序執行第 1、2、4、5、6 格。第 3 格需私有 E1 ZIP／上層回執位於 `E3/intake/E1/`（可指定原件位置），以及 E3 切分和 E4-H 評估原件。Preflight 列出缺件，不替換來源。若選用分析不需執行，可略過或設定 `SKIP_COMPLEMENT` 保存跳過回執。CLI 輸出分別顯示 stdout 與 stderr，第 6 格打包研究回執。 [正式外部驗收](../results/E7/round1/external-acceptance.md)

@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7-R1 稽核缺口修復
+
+- 重整首頁進度與比較表，量化描述性內外部關聯，保持正式結果與評分器。Notebook 以 Run 及嘗試識別回執，舊工具 v1.1 可沿用。Round 2 僅核對來源。 [可靠性](internal-evaluation-reliability.md) · [Round 2](../results/E7/round1/round2-plan.md)
+
 ## 2026-12-09｜E7-R1 外部驗收與工具封裝
 
 - 核對正式內外回執、3,000 筆提交與 Kaggle 截圖。E7-R1 Private 0.13029，額外額度剩 4 次。Cell 3 的 Calibration 互補結果支持待審 Round 2，尚未啟動。v1.1 工具補 E1 來源回執，保留原版。 [驗收](../results/E7/round1/external-acceptance.md)

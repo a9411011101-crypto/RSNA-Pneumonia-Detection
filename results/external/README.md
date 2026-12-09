@@ -1,5 +1,7 @@
 # Comprehensive Kaggle external evaluation
 
+本頁保存首批外部對照。E7-R1 後續經截圖驗收，Private 0.13029／Public 0.07936，現為 Research Best 及 Private Best，Public Best 仍為 E5-F2。額外額度剩 4 次。 [E7-R1 正式驗收](../E7/round1/external-acceptance.md) · [內外部可靠性](../../docs/internal-evaluation-reliability.md)
+
 **正式執行已完成，證據驗收有界線。** 七張 Kaggle 截圖確認分數、檔名與 Complete (after deadline)。本機核對八份提交 CSV，並確認四個 E1 alias。官方 Submission ID、絕對時間及官方保存檔案的逐位元身分仍待補證。E0 Historical 與 E1 仍是研究者回報。 [正式比較表](external_evaluation_summary.csv) · [驗收與研究發現](external_evaluation_findings.md) · [來源雜湊](external_evaluation_manifest.json) · [圖表回執](report-manifest.json)
 
 | 正式實驗 | 提交／重用方式 |

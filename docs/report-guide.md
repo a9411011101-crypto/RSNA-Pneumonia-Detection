@@ -1,5 +1,7 @@
 # 組員報告指南
 
+報告時可先用 README 的目前最佳成果，再讀 [E7-R1 外部驗收](../results/E7/round1/external-acceptance.md) 及 [內外部可靠性分析](internal-evaluation-reliability.md)。原 Round 1 README 為提交前的凍結紀錄。
+
 E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
 
 從 [研究總覽](#研究總覽) 建立故事線，查 [各實驗索引](#各實驗索引) 取用正式證據，再依 [圖表閱讀指引](#圖表閱讀指引) 和 [簡報建議架構](#簡報建議架構) 排版。報告新增實驗時，依 [持續更新規範](reporting-workflow.md) 更新本頁。精確數字請直接引用各組結果頁。

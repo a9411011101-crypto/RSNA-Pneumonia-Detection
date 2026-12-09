@@ -14,9 +14,14 @@ E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029
 | [S2](../results/S2/README.md) | 完成，固定網格 | E3 Calibration 五倍率，凍結後 Holdout | RSNA-style AP 選回 1.00，Calibration 0.176668 | — | — | [Manifest](../results/S2/manifest.json) |
 | [E5](../experiments/E5.md) | Completed | 分類融合對照原 E1 與 detector-only 門檻 | Holdout RSNA-style AP：F3 0.191873，D0／D1 0.191981；95% CI 跨零 | — | — | [E5-B 驗收](../results/E5/README.md) |
 | [E6](../experiments/E6.md) | Planned | 依有效結果選元件併入整合及消融 | — | — | — | — |
+| [S3](../results/S3/README.md) | Completed | E1 候選品質與 Oracle，E1／E4-H Calibration 互補 | E4-H 獨有 89 個命中，33 Small | — | — | [互補性回執](../results/E7/round1/external-acceptance.md) |
+| [External Evaluation](../results/external/README.md) | Completed（截圖證據） | 跨模型 Stage 2 後期提交 | [同切分比較與限制](internal-evaluation-reliability.md) | 見結果索引 | 見結果索引 | [首批矩陣](../results/external/external_evaluation_summary.csv) |
+| [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |
+| [E7-R2](../results/E7/round1/round2-plan.md) | Planned | E4-H 抑制與雙模型融合 | — | — | — | 待私有逐框原件及授權 |
+| [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動 |
 
 External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)
 
-[ResNet18 分類實驗](../results/resnet18/README.md)的 Validation AUC 0.8852 與表中的 E0／E1 Kaggle 分數均為作者回報。E1 提交 CSV 雜湊已核對，與官方出分的連結仍待補證。詳細控制變因及後續假設見 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)。
+[歷史 ResNet18](../results/resnet18/README.md) Validation AUC 0.8852 為回報值，來源及隔離待核。正式 [E5-B](../results/E5/README.md) Train-only Development ROC-AUC 0.883089，來源及隔離已驗收。表中的 E0 Historical／E1 Kaggle 分數仍為作者回報。 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
 每完成一組實驗，更新紀錄、設定、可公開的結果、本總表、開發日誌及 README。

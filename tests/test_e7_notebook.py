@@ -3,6 +3,7 @@ import ast
 import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -37,18 +38,23 @@ class E7NotebookTests(unittest.TestCase):
             with self.subTest(cell=i):
                 self.assertTrue(ast.parse(cell).body)
                 compile(cell, f"cell-{i}", "exec")
+        raw = (ROOT / "notebooks/RSNA_E7_Plan_B.ipynb").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"\?{2,}|\ufffd", raw))
 
     def test_optional_and_export_paths_with_executed_cells(self):
-        for optional in (False, True):
-            with self.subTest(optional=optional), tempfile.TemporaryDirectory() as tmp:
-                self.smoke(Path(tmp), optional)
+        for mode in ("omitted", "skipped", "success", "failed_after_success"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                self.smoke(Path(tmp), mode)
 
-    def smoke(self, root, optional):
+    def smoke(self, root, mode):
         # Load pandas before replacing Colab's subprocess boundary.
         __import__("pandas")
         project = root / "drive/MyDrive/RSNA_Project"
         hidden = project / "leaderboard/external-stage2-v1/archives/E1"
         hidden.mkdir(parents=True)
+        legacy = project / "leaderboard/e7-round1-e1-overlap066/complement-manifest.json"
+        legacy.parent.mkdir()
+        legacy.write_bytes(b'{"legacy":true}')
         sample = project / "leaderboard/input/stage_2_sample_submission.csv"
         sample.parent.mkdir()
         ids = [f"fixture-{i}" for i in range(3000)]
@@ -105,6 +111,8 @@ class E7NotebookTests(unittest.TestCase):
                     options = dict(zip(command[5::2], command[6::2], strict=True))
                     e7_private.export(**{flag[2:]: Path(value) for flag, value in options.items()})
             elif phase == "complement":
+                if mode == "failed_after_success" and calls.count("complement") == 2:
+                    return subprocess.CompletedProcess(command, 2, stdout="failed stdout", stderr="failed stderr")
                 path = Path(command[command.index("--out") + 1])
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps({"partition": "calibration", "n": 2668,
@@ -121,7 +129,7 @@ class E7NotebookTests(unittest.TestCase):
                                        "subprocess": SimpleNamespace(run=run)}),
               redirect_stdout(log)):
             for i, cell in enumerate(cells(), 1):
-                if i == 3 and not optional:
+                if i == 3 and mode == "omitted":
                     continue
                 if i == 3:
                     for path in env["optional"]:
@@ -129,17 +137,30 @@ class E7NotebookTests(unittest.TestCase):
                         path.touch()
                 code = cell.replace("/content", root.as_posix()).replace(
                     "d576f50250f000867290cfe122ee0b01334ad32360030a1e76e60fba7e661691", sha(payload))
+                if i == 3 and mode == "skipped":
+                    code = code.replace("SKIP_COMPLEMENT = False", "SKIP_COMPLEMENT = True")
                 exec(compile(code, f"cell-{i}", "exec"), env)
-        self.assertEqual(calls, ["complement", "export"] if optional else ["export"])
-        self.assertEqual([Path(name).name for name in downloads],
-                         ["E7-R1-E1-overlap066-stage2.csv", "e7-overlap066-receipts-v1.1.zip"])
+                if i == 3 and mode == "failed_after_success":
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        exec(compile(code, "cell-3 retry", "exec"), env)
+        count = {"success": 1, "failed_after_success": 2}.get(mode, 0)
+        self.assertEqual(calls, ["complement"] * count + ["export"])
+        self.assertEqual(Path(downloads[0]).name, "E7-R1-E1-overlap066-stage2.csv")
+        self.assertRegex(Path(downloads[1]).name, r"^e7-overlap066-receipts-[0-9a-f]{32}\.zip$")
         self.assertEqual(env["count"], 1)
+        self.assertEqual(legacy.read_bytes(), b'{"legacy":true}')
         self.assertIn("PASS | CSV", log.getvalue())
         self.assertIn("fixture stdout", log.getvalue())
         self.assertIn("fixture stderr", log.getvalue())
         with ZipFile(downloads[1]) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual("complement-manifest.json" in z.namelist(), optional)
+            self.assertEqual("complement-manifest.json" in z.namelist(), mode == "success")
+            status = json.loads(z.read("complement-status.json"))
+            self.assertEqual(status["run_id"], env["run_id"])
+            self.assertEqual(status["status"], {"success": "PASS", "failed_after_success": "FAILED"}.get(mode, "SKIPPED"))
+            if mode == "failed_after_success":
+                self.assertIn("failed stderr", log.getvalue())
+                self.assertEqual(len(list((env["output"] / "complement").glob("*/complement-manifest.json"))), 1)
 
     def test_cli_help_exposes_notebook_flags(self):
         for phase, flags in {"export": ("project", "receipts", "out"),

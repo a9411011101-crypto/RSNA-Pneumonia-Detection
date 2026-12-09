@@ -41,8 +41,9 @@ flowchart TD
     D --> P["E5：Completed，凍結融合未優於 E1"]
     P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
     Q --> F["External Evaluation：正式執行完成，來源驗收有界線"]
-    F --> G["Oracle → S3 → E7：待授權"]
-    G --> R["E6 → Final Evaluation：依證據整合與結案"]
+    F --> G["Oracle／S3 與 E7-R1：完成"]
+    G --> H["E7-R2：Planned；E7-R3：Conditional"]
+    H --> R["E6 與 Final Evaluation：依證據整合"]
     B --> V["E1 Replay PASS"]
     V --> W["Official Metric Parity INCONCLUSIVE"]
     W --> X["Hidden Test 已盤點，私有原件待查"]
@@ -50,7 +51,7 @@ flowchart TD
 
 - **完成**：E0～E4、S1／S2、E5-A～D（含 20,000 次配對 Bootstrap）、Checkpoint 2 Release 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
 - **已執行**：External Evaluation。七張官方截圖與八份 CSV 已核對，官方上傳位元及私有逐批封存仍有驗收限制。 [外部評估](../results/external/README.md)
-- **待授權**：Oracle、S3、E7、E6 及 Final Evaluation。E7 是最後一項新增主要模型改善實驗，可含有限 Pilot 與最佳化。研究範圍止於此，不增設 E8／E9。
+- **追加完成**：E1 Oracle／S3、E7-R1 凍結 Holdout 及外部驗收。**待執行**：E7-R2、條件式 E7-R3、E6 與 Final Evaluation。E7 保留有限 Pilot。 [Round 2 就緒狀態](../results/E7/round1/round2-plan.md#來源就緒狀態)
 - **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
 
 ### 條件式延伸
@@ -85,7 +86,7 @@ flowchart TD
 | 437 個重複 FP | 同圖排名、重疊特徵、品質重排或去重 | 重複 FP、保留的 GT 命中、AP 與 Recall。 |
 | 定位失敗涉及尺寸與中心偏移，S2 選回原框 1.00 | 條件式修框、幾何特徵或 IoU 品質估計 | 定位品質、高 IoU AP、分層 Recall。已測全域縮框不納入最終模型。 |
 | F2 在 Calibration／Holdout 新命中 17／28 個 GT 且增加 FP，F3 背景 FP 減少但 AP 改善證據不足 | 候選品質、ROI 特徵、影像與候選資訊互補 | 以偵測 AP 與錯誤轉移驗證，分類 ROC-AUC／AP 僅供診斷。 |
-| E1 內部與外部有分差，E4-H 的内部／Private 排序反轉 | 七組凍結外部對照已完成，保留 E1、E4-H 進行待授權的互補性檢查 | 在同資料集比較排名與改善方向。跨集差距無法單獨辨認評分器問題，Official Metric Parity 維持 INCONCLUSIVE。 |
+| E1 內部與外部有分差，E4-H 的内部／Private 排序反轉 | 首批七組外部對照已完成，E1／E4-H 的 Calibration 互補性已有回執 | 在同資料集比較排名與改善方向。跨集差距無法單獨辨認評分器問題，Official Metric Parity 維持 INCONCLUSIVE。 |
 
 來源見 [S1](../results/S1/README.md)、[S2](../results/S2/README.md)、[E5](../results/E5/README.md)、[外部評估](../results/external/README.md) 與 [Leaderboard Audit](leaderboard-audit.md)。
 
@@ -109,7 +110,7 @@ flowchart TD
 
 每輪只用 Calibration GT 預選及凍結，Holdout GT 不參與訓練、特徵擬合、選擇或回搜。沿用歷史 Holdout 已反覆使用的限制。建議最低 Go 條件為 Calibration AP 優於對應基準、整體 Recall 下降不逾 1 個百分點，且 Small Recall 或背景／重複 FP 至少一個預先指定目標改善。Holdout 報告正式一對一 TP 增損、分尺寸 Recall、FP、AP 與配對不確定性。未延續即保留負向結果並回到已驗證基準。整體維持兩天、最多三輪、五次額外排行榜導向提交及連兩輪無實質增益停止的原範圍。
 
-目前 E1 為共同 Holdout 首選比較基準，E4-H 為 Private 首選與第二偵測器候選，E5-F2 為 Public 最高且具候選救回線索。官方分數已用於方向選擇。模型與參數尚未最終凍結。
+E1 維持共同 Holdout 基準，E7-R1 為目前 Research Best 與 Private Best，E5-F2 為 Public Best。E4-H 有 Calibration 互補性證據，Round 2 待逐框來源及授權，Round 3 依證據與預算決定。官方分數已用於方向選擇。 [正式驗收](../results/E7/round1/external-acceptance.md) · [待審計畫](../results/E7/round1/round2-plan.md)
 
 ## 先前決策與研究演變
 
