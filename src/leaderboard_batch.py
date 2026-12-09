@@ -384,12 +384,29 @@ def render(root, ids, identity, models, project, verified=None):
         event(f"[CSV] {name}: {entry['status']} | rows={entry.get('rows')} | SHA-256={entry.get('submission_csv_sha256')}")
 
 
-def compare_distributions(root, project):
+def compare_distributions(root, project, sample):
     """Compare the private same-policy E1/E5 archives without using Test labels."""
     from .analysis import read_predictions
     from .e5_classifier import verify_run
     from .rsna_ap import score
     from .s2_scaling import split_rows
+
+    index = read_json(root / "submission_index.json")
+    test = index["E1"]["test"]
+    ids = lb.sample_ids(sample)
+    if len(ids) != 3000 or len(ids) != test["images"]:
+        raise ValueError("Stage 2 distribution comparison requires 3000 unique sample IDs")
+    if sha256(sample) != test["sample_sha256"]:
+        raise ValueError("Stage 2 sample SHA-256 differs from the submission receipt")
+
+    def check_submission(name):
+        entry = index[name]
+        path = root / entry["file"]
+        if not verified_receipt(path.parent, "manifest.json", required=[path.name]) or (
+                sha256(path) != entry["submission_csv_sha256"]):
+            raise ValueError(f"{name} private submission failed verification")
+        if [patient_id for patient_id, _ in lb.table(path)] != ids:
+            raise ValueError(f"{name} submission IDs or sample order differ")
 
     rows, e1_weight = load_reference(project, None, None)
     classifier = project / "E5/classifier/resnet18-train-only-v1"
@@ -399,22 +416,17 @@ def compare_distributions(root, project):
     val = [{"patientId": r["patientId"], "size": [1024, 1024],
             "boxes": [[s, *box] for s, box in native_boxes(r["predictions"])]} for r in rows]
     sizes = {r["patientId"]: r["size"] for r in val}
-    index = read_json(root / "submission_index.json")
     config = policy()
     output = {}
     for name, method in (("E1", "D0"), ("E5-F1", "F1"), ("E5-F2", "F2"), ("E5-F3", "F3")):
         entry = index[name]
-        path = root / entry["file"]
-        if not verified_receipt(path.parent, "manifest.json", required=[path.name]) or (
-                sha256(path) != entry["submission_csv_sha256"]):
-            raise ValueError(f"{name} private submission failed verification")
+        check_submission(name)
         output[name] = {"validation": distribution(list(strings(val, method, config[method], p)), sizes),
                         "hidden_test": entry["distribution"]}
     e1_root, fixed_split = lb.layout(project)
     split_path = project / "E3/runs/e3_confidence_phase1_v1/private_split.json"
     _, holdout = split_rows(rows, split_path, e1_root / "evaluation_manifest.json", e1_weight)
     holdout_ids = {r["patientId"] for r in holdout}
-    ids = [r["patientId"] for r in lb.table(root / index["E1"]["file"])]
     gt_inventory = {row["patientId"]: (row["group"], row["gt"]) for row in rows}
     original_order = [row["patientId"] for row in csv.DictReader(
         (fixed_split / "val_split.csv").read_text(encoding="utf-8-sig").splitlines())]
@@ -439,13 +451,11 @@ def compare_distributions(root, project):
                                "e3_split_sha256": sha256(split_path)}
         archive_rows = [{"patientId": row["patientId"], "boxes": [[s, *box] for s, box in native_boxes(row["predictions"])],
                          "size": [1024, 1024]} for row in predictions]
-        csv_path = root / index[arm]["file"]
-        if not verified_receipt(csv_path.parent, "manifest.json", required=[csv_path.name]):
-            raise ValueError(f"{arm} private submission failed verification")
+        check_submission(arm)
         output[arm] = {"validation": distribution(list(strings(archive_rows, "D0", config["D0"])), sizes),
                        "hidden_test": index[arm]["distribution"]}
-    write_json(root / "distribution_comparison.json", {"test_images": len(ids), "models": output,
-                                                      "supplemental_common_holdout": common_holdout})
+    write_json(root / "distribution_comparison_v1.1.json", {"test_images": len(ids), "models": output,
+                                                           "supplemental_common_holdout": common_holdout})
 
 
 def main():
@@ -464,7 +474,7 @@ def main():
     if not output.name.startswith("external-stage2-"):
         raise ValueError("Output directory must start with external-stage2-")
     if args.phase == "distributions":
-        compare_distributions(output, project)
+        compare_distributions(output, project, args.sample)
         return
     ids, split, sample = lb.stage2_ids(project, args.sample)
     if args.test.name != lb.TEST_ZIP:

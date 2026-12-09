@@ -2,6 +2,12 @@
 
 ## 多模型外部評估
 
+### v1.1 既有結果的 CPU 分析
+
+使用新版 Notebook 與 `rsna-external-evaluation-tool-v1.1.zip`。Colab 重啟後選 CPU，執行第 1、2、6 格，保留原 Run 位置、Sample CSV 及 E1／E5-B／E3 私有驗證資料。Cell 6 對照官方 sample 的雜湊、3,000 個唯一 ID 及原順序，只寫 `distribution_comparison_v1.1.json`。已有正式 v1 產物時跳過第 3～5 格。
+
+原版將 `leaderboard.table()` 的雙欄 list 當成 dict。正式修復直接解包既有 reader，保留欄位及重複 ID 檢查。CSV 模組維持在模組作用域，避開第一次臨時補丁造成的區域變數遮蔽。E4 私有 Validation 封存存在時核對來源並補算，缺件時標記 unavailable。既有推論、序列化、評分及正式 CSV 維持原版。
+
 使用 [統一 Colab Notebook](../notebooks/RSNA_External_Evaluation.ipynb) 和同批工具 ZIP。原單模型 CLI、E1 Replay 及已歸檔正式結果維持原樣。批次流程沿用既有 DICOM 讀取、SSD staging、正式權重驗證、座標裁切／向外取整及 CSV Validator。GPU 每模型保存後 NMS 低信心封存，CPU 再批次產生 CSV。每個框的候選 rank 以陣列原索引保存，座標是 512 XYXY，逐張另存原始尺寸。F2 以 q 排序，其餘保留原分數順序。 [矩陣與分數模板](../results/external/README.md)
 
 1. 在 Colab 選 T4，執行第 1 格上傳工具 ZIP 及安裝固定依賴。第 2 格掛載 Drive，集中配置路徑與獨立 Run ID。
