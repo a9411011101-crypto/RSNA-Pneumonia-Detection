@@ -1,0 +1,13 @@
+{
+  "run_id": "e7-round1-e1-rules-v1",
+  "files": {
+    "README.md": {
+      "sha256": "88034bc02aebe8ac7bb004abd19308ddb648505ab4152f9f32a1a3718573f2e1",
+      "bytes": 1392
+    },
+    "summary.json": {
+      "sha256": "8f0e546d9319c77abd38533671a4edc7edc6d64e9e91dcc85ce7b8473d2c93ac",
+      "bytes": 28192
+    }
+  }
+}
