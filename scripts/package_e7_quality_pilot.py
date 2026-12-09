@@ -35,7 +35,8 @@ def package(commit, output):
                 hashlib.sha256(archive.read(name)).hexdigest()!=item["sha256"]
                 for name,item in manifest["files"].items()):
             raise ValueError("New tool ZIP failed verification")
-    print(f"{output.resolve()} | {len(files)+1} members | SHA-256 {hashlib.sha256(output.read_bytes()).hexdigest()}")
+    print(f"{ascii(str(output.resolve()))} | {len(files)+1} members | SHA-256 "
+          f"{hashlib.sha256(output.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":
