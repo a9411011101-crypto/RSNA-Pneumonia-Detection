@@ -14,7 +14,7 @@ A 的 Balanced 外部表現與 B 的競賽分數取捨均已驗證至截圖證�
 
 E7 路線 A 的 Soft-NMS 操作點搜尋已結束。唯一通過原 Recall 約束與 Go 規則的最終門檻 0.050 已凍結，待授權正式驗證。既有 R2 融合及原操作點 No-Go 結論保留，Learned Candidate Quality 仍需隔離候選來源。 [決策與 Freeze](../results/E7/round2/soft-nms-final.md)
 
-Balanced Research Best 為 A（0.210057），Score-oriented AP 與 Private Best 為 B（0.225822／0.13407），Public Best 為 E5-F2（0.09126）。自主預算餘 2 次。 [結案紀錄](../results/E7/round2/soft-nms-closure.md)
+Balanced Research Best 為 A（0.210057），Score-oriented AP 與 Private Best 為 B（0.225822／0.13407），Public Best 為 E5-F2（0.09126）。自主預算後續調整為 6 次，已用 3 次。Learned Quality 外部驗證只建立凍結方法的比較基準。 [外部驗證準備](../results/E7/round2/e1-transfer-external.md) [結案紀錄](../results/E7/round2/soft-nms-closure.md)
 
 ## Plan B 執行更新
 

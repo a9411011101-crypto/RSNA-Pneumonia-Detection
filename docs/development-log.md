@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E7 Learned Quality 外部驗證準備
+
+- 固定 0.05 已完成 CPU 匯出與確定性驗證。待研究者手動提交。自主預算調整為 6 次，已用 3 次。 [匯出紀錄](../results/E7/round2/e1-transfer-external.md)
+
 ## 2026-12-10｜E7 E1 Transfer Holdout
 
 - 唯一 0.05 完成 CPU Holdout。A 精確重現，ΔAP +0.002808，主要比較 95% CI [−0.001588, +0.007847]。操作性 Go，最終 Research Value。保留 A 與兩次自主提交預算。 [正式結果](../results/E7/round2/e1-transfer-holdout.md)
