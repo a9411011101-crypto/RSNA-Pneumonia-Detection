@@ -1,0 +1,26 @@
+{
+  "run_id": "e7-learned-quality-e1-transfer-calibration-v1",
+  "weight": 0.05,
+  "status": "frozen_calibration_go_pending_holdout_authorization",
+  "protocol_sha256": "f22b4a22b1f9eb9b1add18b960e5cee6c0c2ce91702452cd4865e7a75f6db224",
+  "summary_sha256": "a3ba5d07b1296617120882fdc812ffb91d6d48f4fd90bb74147e28b19c9ebddf",
+  "implementation_sha256": "22781194231f06c08d3d5b97ff712e9a631c4c0d222109e76e2e5f1964443718",
+  "sources": {
+    "calibration_predictions_sha256": "0dc4e841827fa968cc8aa08a812bad7ec1b61144752e6883789ddda9081b7049",
+    "phase1_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+    "pilot_zip_sha256": "d2f06c0c4b40c768db3e56bc2f094a4f8e92f962bfe3e02fbb65771b5dfa575e",
+    "model_sha256": "3a90f9c22920256956dd0ec24bac5589070f6611a3bc9803bc908cbe77d82d3a",
+    "baseline_freeze_sha256": {
+      "A": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+      "B": "582ca3710417d685d0eddca2602e1d0b0d88359a1831340bb1b84b824b54f17f"
+    }
+  },
+  "inference": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.05,
+    "tie_break": "ascending original candidate index"
+  }
+}

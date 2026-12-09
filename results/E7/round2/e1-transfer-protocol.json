@@ -1,0 +1,18 @@
+{
+  "run_id": "e7-learned-quality-e1-transfer-calibration-v1",
+  "partition": "E3 fixed Calibration only; 2668 images",
+  "weights": [0.05, 0.10, 0.15],
+  "primary": "Soft-NMS A",
+  "descriptive": "Soft-NMS B",
+  "features": "Pilot v1.2 full-feature recipe, unchanged training scaler and logistic coefficients",
+  "blend": "q=(1-w)*archived_confidence+w*quality_probability",
+  "postprocessing": "Frozen A: strict q>0.10, Linear IoU>0.50, strict final >0.050, ascending original index on ties",
+  "diagnostics": "FP localization = unmatched positive-image box with 0<max GT IoU<0.50; zero overlap and other unmatched positive boxes are separate",
+  "shift": "Summarize observed features and standardized values, count abs(z)>8 and probabilities <=1e-6 or >=1-1e-6; cutoffs are descriptive. Nonfinite or contract-invalid input aborts.",
+  "go": "AP>A by 1e-12; overall Recall drop <=1 pp; Small Recall drop <=2 pp; improvement in Small TP or background/duplicate FP",
+  "conditional_caps_pp": {"overall":3,"Small":2,"Medium":5,"Large":5},
+  "conditional_AP": {"delta_ap_min":0.005,"background_or_duplicate_relative_reduction":0.05},
+  "conditional_complement": {"small_recall_delta_min":0.03,"delta_ap_min":-0.002,"background_relative_increase_max":0.05},
+  "selection": "Go before Conditional AP before Conditional complement. Sort Go/AP by AP then Small Recall then fewer background FP then preset order; complement by Small Recall then AP then fewer background FP then preset order. Only Go writes one freeze; Conditional requires further authorization before Freeze.",
+  "stop": "Run all three fixed weights once. Preserve trade-offs. No Holdout, Kaggle, GPU, refit or expanded search."
+}

@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E7 E1 Transfer Calibration
+
+- 只執行三個固定權重。0.05 為唯一 Go，較 A 的 AP +0.000442，整體 Recall 增、Small 維持、背景 FP 增、重複 FP 減。已凍結，尚未開啟 Holdout 或外部提交。 [結果](../results/E7/round2/e1-transfer-results.md)
+
 ## 2026-12-09｜E7 Quality Pilot v1.2 驗收
 
 - Colab 同一隔離 Run 完成五個 epochs 及兩臂 LR。ZIP 內摘要、版本、模型係數與候選 Manifest 相符；逐框候選、批次、checkpoint 未附。全特徵通過 Train-only 開發閘門，背景 FP 代價保留，E1 轉移未啟動。 [驗收與決策](../results/E7/round2/quality-pilot-results.md)

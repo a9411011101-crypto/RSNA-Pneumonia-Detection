@@ -21,6 +21,8 @@ Plan B 自主提交預算已用 3 次，**原則上剩餘 2 次**。平台額度
 
 ## 研究路線與實驗里程碑
 
+E7 路線 B 的 E1 Calibration 轉移唯一 Go 為混合權重 **0.05**，AP 0.194734，較 A +0.000442。重複 FP 減少、背景 FP 增加，唯一 Freeze 等待 Holdout 授權。 [正式結果](results/E7/round2/e1-transfer-results.md)
+
 路線 B 的 Train-only v1.2 Pilot 通過既定閘門。全特徵候選 AP 0.336542，較 confidence-only +0.055136；同時背景 FP 從 41 增至 55。E1 轉移尚待授權。 [正式驗收](results/E7/round2/quality-pilot-results.md)
 
 從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證。A 通過完整 Go；B 的 Private 新高伴隨 Small Recall 較 R1 下降 3.04 pp。 [六階段流程圖](docs/research-milestones.md) · [Soft-NMS 取捨圖](results/external/soft_nms_tradeoff.svg) · [Private 改善節點](results/external/private_progression.svg)
