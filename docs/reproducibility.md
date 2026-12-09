@@ -91,7 +91,7 @@ Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray�
 | 泛化能力與錯誤分析 | 保留既有內部錯誤分析與 E1 Kaggle 分數回報。跨實驗外部泛化未驗收。 |
 | E0～E4 統一重新評分與結果確認 | 尚未執行。 |
 
-E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。 [E1 Replay 重播及獨立回執驗證指令](leaderboard-audit.md#私有-colab-重播與判讀)
+E5 已完成凍結 Holdout 評估及配對 Bootstrap。外部評估已準備，正式推論與新官方分數待取得。Oracle、S3、E7 與 E6 待授權。 [外部評估](../results/external/README.md) · [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope) · [E1 Replay 重播及獨立回執驗證指令](leaderboard-audit.md#私有-colab-重播與判讀)
 
 ### Research Sprint｜最低資料完整性檢查
 

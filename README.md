@@ -21,7 +21,7 @@
 
 - **主實驗** E0～E4 已完成。
 - **補充研究** S1／S2 已完成，正式結果已歸檔。
-- **融合研究** E5 已完成內部驗證。**後續研究** E6 維持 Planned。
+- **融合研究** E5 已完成內部驗證。**外部評估** 工具已準備，正式 Hidden Test 推論與新官方分數待取得。**後續研究** Oracle、S3、E7 和 E6 待授權。 [外部評估](results/external/README.md) · [最終研究範圍](docs/E3-E6-research-decision-review.md#final-research-scope)
 - **Checkpoint 2 課堂報告** 範圍維持 E0～E4。
 
 研究問題、流程圖、後續假設及條件式延伸見 [Research Roadmap v2](docs/E3-E6-research-decision-review.md#research-roadmap-v2)。正式數據、圖表與來源見 [結果總覽](results/README.md)。

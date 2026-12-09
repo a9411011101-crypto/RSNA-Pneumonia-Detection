@@ -10,6 +10,8 @@ E5-D 的 F3 校準 AP 優勢未維持，正式 Holdout 的差異為 −0.000108 
 
 ### 研究問題與證據
 
+下表保留 Roadmap v2 的六項問題及當時假設。本次研究共識採用下方四項核心問題與編號對照。 [Final Research Scope](#final-research-scope)
+
 | 問題 | 已有實驗證據 | 下一個可驗證的問題 |
 | --- | --- | --- |
 | **RQ1 訓練策略與模型規模如何影響偵測？** | E0 建立 YOLOv8n 基準。E1 在同切分與模型下延長訓練，mAP 與 Recall 上升，FP 也上升。E2 固定 30 輪、影像尺寸與切分，v8s 的原生 mAP 略升但固定診斷 Recall 下降，成本較高。 | 以 E1 作低成本參照。E0 歷史切分仍未與重現版對齊，E1 時長和排程一起變動。單次 seed 的比較無法分離訓練變異。 [E0](../results/E0/README.md) · [E1](../results/E1/E1_analysis_summary.md) · [E2](../results/E2/E2_analysis_summary.md) |
@@ -32,14 +34,17 @@ flowchart TD
     C --> D["S1 定位診斷與 S2 縮框對照：完成"]
     D --> P["E5：Completed，凍結融合未優於 E1"]
     P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
-    Q --> R["E6：Planned，依證據選擇元件並消融"]
+    Q --> F["External Evaluation：Prepared"]
+    F --> G["Oracle → S3 → E7：待授權"]
+    G --> R["E6 → Final Evaluation：依證據整合與結案"]
     B --> V["E1 Replay PASS"]
     V --> W["Official Metric Parity INCONCLUSIVE"]
     W --> X["Hidden Test 已盤點，私有原件待查"]
 ```
 
-- **完成**：E0～E4、S1／S2 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
-- **待執行**：E6 依可驗證策略規劃，等待研究者核准。
+- **完成**：E0～E4、S1／S2、E5-A～D（含 20,000 次配對 Bootstrap）、Checkpoint 2 Release 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
+- **已準備**：External Evaluation。正式 Hidden Test 推論、七組新 CSV 與新官方分數待取得。 [既有工具](../results/external/README.md)
+- **待授權**：Oracle、S3、E7、E6 及 Final Evaluation。E7 是最後一項新增主要模型改善實驗，可含有限 Pilot 與最佳化。研究範圍止於此，不增設 E8／E9。
 - **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
 
 ### 條件式延伸
@@ -51,9 +56,38 @@ flowchart TD
 | Size-aware Bounding Box Refinement | S1 尺寸效應分層不同，S2 原框最佳 | 推論端須有可用的尺寸代理，GT 大小只供驗證分層。需預先凍結資料及範圍。 | 低至中。封存後處理可用 CPU，學習式修框需額外訓練。 |
 | 重複框抑制、Loss 與樣本學習 | S1 有 437 個重複 FP，E4-H 背景 FP 少但 FN 增 | 先量化可得候選與新增 FN。若需比較 NMS 前策略，要有 NMS 前候選。若要辨識 HNM 機制，先設同曝光對照。 | 後處理低至中，原候選補推論或 Loss／採樣重訓較高。 |
 | Multi-task Learning | 分類與定位可能互補，已測的簡單融合未提升 Holdout AP | 有新證據與可驗證的共訓假設時，才另立獨立對照。 | 高。GPU 訓練、分類及定位消融。 |
-| Hidden Test、資料／標註差異、重複影像、不同切分和 seed | 外部分差存在，固定 Replay 已一致，標註流程有差異證據 | 先核對既有 Test／提交回執與研究資料隔離。跨 ID 去重及不同 seed 須另行核准。Kaggle 不用於選參數。 | 回執與集合比較低，像素去重需 I/O，新切分及多 seed 訓練高。 |
+| Hidden Test、資料／標註差異、重複影像、不同切分和 seed | 外部分差存在，固定 Replay 已一致，標註流程有差異證據 | 先核對既有 Test／提交回執與研究資料隔離。跨 ID 去重及不同 seed 須另行核准。本批凍結對照不回搜參數。 | 回執與集合比較低，像素去重需 I/O，新切分及多 seed 訓練高。 |
 
 條件式方向待證據與資源確認，未分配正式實驗編號。
+
+## Final Research Scope
+
+用可重現、公平且有統計支持的實驗改善胸部 X 光肺炎病灶偵測，檢查內部改善能否延伸至 Kaggle。研究由診斷轉入實作與驗證，按「發現問題 → 提出假設 → 實作 → 評估 → 調整」循環。E4-H 優於 E4-R、未超越 E1。E5 已測三種融合的 Holdout 改善證據不足。保留負向結果及設定邊界，替代方法須提出可驗證假設。
+
+| 核心研究問題 | 舊版 Roadmap 對應 |
+| --- | --- |
+| RQ1 訓練策略與模型容量如何影響病灶偵測？ | 舊 RQ1 |
+| RQ2 後處理、負樣本取樣及分類融合能否改善偵測？ | 舊 RQ2、RQ4 |
+| RQ3 主要錯誤瓶頸為何，針對性方法能否改善？ | 舊 RQ3、RQ4 的低信心面向 |
+| RQ4 有效策略能否改善偵測及官方外部泛化？ | 舊 RQ5、RQ6 |
+
+| 問題與正式證據 | 待授權候選 | 驗證方式與界線 |
+| --- | --- | --- |
+| 902 個 FN 中 839 個有 IoU ≥0.50 的低信心封存候選 | 候選品質估計、分類、校準、重排序或選擇性救回 | AP、Precision／Recall、TP／FP／FN、GT 新命中與損失。重疊候選數不等於可救回數。 |
+| Small／Medium／Large Recall 23.06%／52.69%／81.67% | ROI／局部特徵、尺寸感知或解析度對照 | 固定尺寸分層 Recall、定位品質、高 IoU AP、FP 與 GPU 成本。解析度是否為原因仍待驗證。 |
+| 926 個背景 FP | 區域分類、HNM、影像與區域融合或條件式門檻 | 背景 FP、FP/image、TP 損失、Recall 與 AP。 |
+| 437 個重複 FP | 同圖排名、重疊特徵、品質重排或去重 | 重複 FP、保留的 GT 命中、AP 與 Recall。 |
+| 定位失敗涉及尺寸與中心偏移，S2 選回原框 1.00 | 條件式修框、幾何特徵或 IoU 品質估計 | 定位品質、高 IoU AP、分層 Recall。已測全域縮框不納入最終模型。 |
+| F2 在 Calibration／Holdout 新命中 17／28 個 GT 且增加 FP，F3 背景 FP 減少但 AP 改善證據不足 | 候選品質、ROI 特徵、影像與候選資訊互補 | 以偵測 AP 與錯誤轉移驗證，分類 ROC-AUC／AP 僅供診斷。 |
+| E1 內部 AP 與官方回報分數有差距 | 先完成七組凍結外部對照 | 在同資料集比較排名與改善方向。跨集差距無法單獨辨認評分器問題，Official Metric Parity 維持 INCONCLUSIVE。 |
+
+來源見 [S1](../results/S1/README.md)、[S2](../results/S2/README.md)、[E5](../results/E5/README.md)、[外部評估](../results/external/README.md) 與 [Leaderboard Audit](leaderboard-audit.md)。
+
+- **Track A（Scientific Evaluation）** 延用公平控制、資料隔離、參數凍結、統計驗證、必要消融及可重現性。保留全部正式結果與負向證據。
+- **Track B（Performance Optimization）** 另行授權後才執行 CPU 搜尋、GPU Pilot、必要訓練或融合。每輪記錄目標、假設、方法、對照、時間與算力、驗收指標及停止條件。Oracle 提供診斷上限。若用 Kaggle 選模或調參，標記 Leaderboard-guided Optimization、另建可追蹤版本，並揭露該資料已參與開發。
+- **結案預算** 在剩餘兩天內最多三輪針對性最佳化及五次額外排行榜導向提交。七組凍結對照與必要的最終凍結提交另計，遵守 Kaggle 實際限制。時間用完、三輪完成、連兩輪無實質增益、Oracle／Pilot 不支持且無時間驗證替代方案，或取得合理且可重現的模型，任一成立即停止。至少留下兩小時做最終評估、整理與封存，即使未超越 E1 仍如實結案。
+- **最終模型** Research Best 依公平內部 AP、Precision／Recall、錯誤、統計證據、重現性與成本決定。Leaderboard Best 以 Kaggle Private 為主、Public 為輔，附完整提交與最佳化紀錄及選擇偏差。E6 僅整合具正向證據的有效策略，證據不足時可保留單一模型。
+- **效能努力目標** E1 Internal AP 0.1843996726，Common Holdout AP 0.1919809715，Kaggle Public／Private 回報 0.07936／0.12297。基本目標為 Holdout AP 約 0.1970 以上、超越兩個官方回報基準、Small Recall 約 +5 個百分點、背景 FP 約 −10%、Overall Recall 下降不逾 1 個百分點。理想目標為 Holdout AP 約 0.2100、Private 約 0.1500、Public 約 0.1000、Small Recall 約 35%。這些是努力方向。若外部對照確認更強基準，後續同列比較，沿用原指標及切分。
 
 ## 先前決策與研究演變
 
@@ -68,7 +102,7 @@ flowchart TD
 | E5｜ResNet18 + YOLO | 影像級分數在相同 Recall 約束下減少背景 FP。比較軟分數調整、硬閘及 detector-only。 | 若同圖分類分數存在可離線融合；否則用可追溯既有權重推論。缺少相容分類器才評估新訓練。 | 先查分類器訓練資料與固定評估集是否重疊。比較融合與單純調高 YOLO 門檻，檢查閘門造成的額外 FN。 |
 | E6｜整合與 Ablation | 分離 E3、E4、E5 個別改善與交互作用。固定基礎模型、切分、seed、評估器。 | 優先重用無需訓練的消融、既有 checkpoint 與預測；含 E4 的組合需要對應訓練產物。 | 先報基準、各單項、完整組合，再逐一移除有效元件。樣本或算力不足時先做最重要的配對組，說明未測的交互作用。 |
 
-執行前預先登記主要指標、最低 Recall、容許的 FN 變化、候選範圍及算力預算。用校準資料選門檻，保留未參與選擇的資料做確認；若只有目前固定 Validation，可先用預先固定的患者層級校準／確認分組，清楚標示與既有全量指標的分母差異。既有已查看的結果屬探索證據。保留全部試驗記錄與負面結果，Kaggle 分數不參與挑選。後續正式設定仍維持 Planned。
+執行前預先登記主要指標、最低 Recall、容許的 FN 變化、候選範圍及算力預算。用校準資料選門檻，保留未參與選擇的資料做確認；若只有目前固定 Validation，可先用預先固定的患者層級校準／確認分組，清楚標示與既有全量指標的分母差異。既有已查看的結果屬探索證據。保留全部試驗記錄與負面結果，既有凍結對照不使用 Kaggle 分數選參數。日後若核准排行榜導向最佳化，另依本頁雙軌規範記錄。後續正式設定仍維持 Planned。
 
 E2 結案圖支持同時監看背景 FP/image 與陽性完全無 TP 率。E3 的門檻比較應先鎖定可接受的 Recall，再比較 FP 下降幅度，避免以降低 Recall 換取較少 FP。E1 可作為低成本主基準，E2 保留容量對照。 [配對區間與成本圖](../results/E2/E2_analysis_summary.md#跨模型簡報圖)
 

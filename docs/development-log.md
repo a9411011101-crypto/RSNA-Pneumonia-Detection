@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜最終研究範圍與外部評估工具
+
+- 鎖定四項核心問題、雙軌研究、兩天預算及停止條件。保留既有研究證據，凍結外部對照沿用原 Notebook 與工具 ZIP。新推論、七組 CSV 與官方分數待研究者執行，Oracle、S3、E7 與 E6 待授權。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope) · [外部評估](../results/external/README.md)
+
 ## 2026-12-09｜E5-D 正式 Holdout 與 E5 結案
 
 - D0 精確重現正式 Holdout，D1 同一操作點。五臂凍結評估及 20,000 次重抽樣完成。F3 背景 FP −9、TP −2，AP 差 −0.000108，兩種 CI 均跨零。E5 標記 Completed，E6 待審。 [正式結果](../results/E5/README.md#e5-dcompleted正式內部-holdout)

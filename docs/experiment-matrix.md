@@ -13,6 +13,8 @@
 | [E5](../experiments/E5.md) | Completed | 分類融合對照原 E1 與 detector-only 門檻 | Holdout RSNA-style AP：F3 0.191873，D0／D1 0.191981；95% CI 跨零 | — | — | [E5-B 驗收](../results/E5/README.md) |
 | [E6](../experiments/E6.md) | Planned | 依有效結果選元件併入整合及消融 | — | — | — | — |
 
+External Evaluation 已準備，正式推論、新 CSV 與官方分數待取得。Oracle、S3、E7 與 E6 待授權。E7 為最後一項新增主要模型改善實驗。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope)
+
 [ResNet18 分類實驗](../results/resnet18/README.md)的 Validation AUC 0.8852 與表中的 E0／E1 Kaggle 分數均為作者回報。E1 提交 CSV 雜湊已核對，與官方出分的連結仍待補證。詳細控制變因及後續假設見 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)。
 
 每完成一組實驗，更新紀錄、設定、可公開的結果、本總表、開發日誌及 README。

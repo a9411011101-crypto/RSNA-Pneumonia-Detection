@@ -17,7 +17,7 @@
 | TP／FP／FN、FP/image | 採指定信心門檻、NMS 和一對一框配對計算。FP/image 是每張影像的平均誤判框數。沒有 GT 框的影像可有 FP，沒有正框可漏。 |
 | RSNA 官方評分、Kaggle Competition Score | 本機可按公佈規則算逐影像 AP，Kaggle Score 另指伺服器對提交的記分。兩者與 YOLO Validation mAP 分欄記錄。 [E1／E2 本機分數與候選限制](rsna-ap.md) |
 
-**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4 正式摘要已核對，E5～E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
+**可報告的結論。** E0 SSD 與 E1 的正式驗證指標已核對。E1 的 Recall 和兩項 mAP 上升，Precision 略降。在相同診斷門檻下，E1 的 FN 減少，但 FP 增加，異常無陰影組的 FP/image 也上升。這支持把 30 epochs 作為 E2 的比較基準，同時保留誤判分析。單次結果無法拆分訓練長度與排程的影響。E1 本機已核對 Run Manifest 的 47／47 項，E2 正式產物已驗證，E3 Phase 1／2 已完成，E4 正式摘要已核對，E5 內部驗證已完成，E6 維持 Planned。 [E0 正式結果](../results/E0/README.md) · [E1 正式結果與核對範圍](../results/E1/E1_analysis_summary.md)
 
 ## 各實驗索引
 
@@ -71,6 +71,8 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 課堂 Checkpoint 2 以 E0～E4 為範圍。正式 Repository 另收錄 S1 定位診斷與 S2 縮框對照。S1 可用病灶大小分層圖說明 Small GT 的 Recall 較低，以及低信心候選存在與正式救回之間的差別。S2 可用校準曲線交代原框在預設網格中 AP 最高，保留集確認倍率 1.00 原框與選定設定一致。 [S1 正式結果與圖表](../results/S1/README.md) · [S2 正式結果與圖表](../results/S2/README.md) · [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
+外部評估工具已準備，正式推論與新官方分數待取得。Oracle、S3、E7 與 E6 待授權。課堂 Checkpoint 2 範圍仍為 E0～E4。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope) · [外部評估](../results/external/README.md)
+
 ### E5｜Completed；E6｜Planned
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
@@ -111,4 +113,4 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 | 9. 錯誤分析 | 用 E0／E1 分組 FP/image 和 E1 的 TP／FP／FN。 [圖表閱讀指引](#圖表閱讀指引) | 「先看哪些分組多畫框，再檢查漏框或定位偏差。」 | 把 FP/image 當 FP 影像率，或把無 GT 組當 FN。 |
 | 10. Ablation Study | E6 完成後加一張逐項移除的對照表。 [E6 紀錄](../experiments/E6.md) | 「每次拿掉一項，觀察模型表現及成本變化。」 | 一次移除多項後把差異全歸給單一策略。 |
 | 11. 研究限制 | 列出切分來源、單次訓練、環境與原始資料核對範圍。 [E1 限制](../results/E1/E1_analysis_summary.md) | 「結果限於目前的資料切分、環境與評估條件。」 | 由單次驗證結果推論外部泛化或臨床效用。 |
-| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。F3 的校準優勢未延續至保留集，因此 E6 暫以 E1 為參考。」 | 提前承諾 E5／E6 會帶來提升。 |
+| 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。F3 的校準優勢未延續至保留集，因此 E6 暫以 E1 為參考。」 | 把 E5 校準優勢當成 Holdout 優勢，或提前承諾 E6 會改善。 |

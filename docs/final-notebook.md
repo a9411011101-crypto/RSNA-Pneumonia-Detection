@@ -9,4 +9,4 @@
 5. Ultralytics mAP、本機 RSNA-style AP 與可取得的 Kaggle Score。分開標示版本、切分與參數，附官方一致性稽核狀態。
 6. 預測結果與錯誤分析。呈現可公開的摘要及圖表。
 7. Kaggle Submission CSV 產生方式。說明輸出位置及格式檢查。
-8. 最終模型結果摘要。列出評估來源及模型選擇依據。
+8. 最終模型結果摘要。分列 Research Best、Leaderboard Best 的評估來源與選擇依據，記錄官方分數是否曾參與開發。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope)
