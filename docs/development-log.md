@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 重用 E3 NMS 封存
+
+- 核對兩臂固定 Calibration 封存並執行有限 Soft-NMS。四組 AP 均較 R1 高，但 Recall 降幅超過預定限制，判定 No-Go。保留 R1 與 Train-only 候選品質方向。 [驗證與結果](../results/E7/round2/nms-archive.md)
+
 ## 2026-12-09｜Plan B Kaggle 提交治理釐清
 
 - 剩餘 4 次屬自主研究預算，已使用 1 次。研究者回報平台可用額度較高。具獨立研究價值的例外須逐次事前核准，並分開記錄核准與使用次數。本次只更新規劃與文件。 [提交治理與台帳](leaderboard-submission.md#提交治理與台帳)
