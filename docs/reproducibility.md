@@ -1,5 +1,7 @@
 # Colab、GitHub 與 Google Drive
 
+E7-R2 雙候選協議先於 Holdout 提交。重現使用正式封存與固定 split。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
+
 Plan B 目前以 [E7-R1 後續驗收](../results/E7/round1/external-acceptance.md) 為現況入口。原凍結報告及 Manifest 照原樣保存。 [Round 2 私有來源](../results/E7/round1/round2-plan.md#來源就緒狀態) · [內部評分可靠性](internal-evaluation-reliability.md)
 
 E7 Round 2 另驗證 E4-H 私有封存、E1 對齊及固定切分。先保存協定，逐設定可驗證續作；空 Freeze 不進入 Holdout。 [正式 Round 2 證據與重現](../results/E7/round2/README.md)

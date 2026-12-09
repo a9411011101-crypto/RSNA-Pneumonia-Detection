@@ -1,12 +1,14 @@
 # RSNA-Pneumonia-Detection
 
+E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新條件（AP 0.210057）。0.100 為一次性探索例外。 [正式驗收](results/E7/round2/soft-nms-dual-holdout.md)
+
 正式繳交包含一份 Colab Notebook `RSNA_Final.ipynb` 和本 GitHub Repository 連結。GitHub 保存研究紀錄、設定、程式版本及可公開的結果。
 
 ## 目前最佳成果（Current Best Results）
 
 | 面向 | 目前最佳 | 相較 E1 |
 | --- | --- | --- |
-| Research Best · 共同 Holdout RSNA-style AP | **E7-R1 · 0.204820** | +0.012839（**+6.69%**） |
+| Balanced Research Best · 共同 Holdout RSNA-style AP | **E7-R2 Soft-NMS 0.050 · 0.210057** | +0.018076（**+9.42%**） |
 | Kaggle Private Best | **E7-R1 · 0.13029** | +0.00732（**+5.95%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 

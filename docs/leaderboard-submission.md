@@ -1,5 +1,7 @@
 # Kaggle Stage 2 外部驗證
 
+E7-R2 兩個凍結 CSV 待完整 E1 Test 批次，優先建議審閱 A。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
+
 E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建立獨立 Run，第 3 格每次執行另建嘗試，略過亦有回執。第 6 格只打包目前 PASS 的互補結果。新版尚待真實 Colab 驗證。 [E7-R1 驗收](../results/E7/round1/external-acceptance.md)
 
 ## 提交治理與台帳

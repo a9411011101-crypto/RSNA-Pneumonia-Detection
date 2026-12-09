@@ -1,5 +1,7 @@
 # 組員報告指南
 
+雙候選正式報告分列 Balanced 0.050 與 Score-oriented 0.100，含 Bonferroni 區間與漏檢取捨。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
+
 ### E7 Round 2 結果
 
 報告應區分歷史 Go／No-Go 與事後四級研究資格。Pareto 前緣只用於解釋取捨，量化條件式驗證門檻仍待確認。 [決策回顧與 Pareto 證據](../results/E7/decision-review.md)
