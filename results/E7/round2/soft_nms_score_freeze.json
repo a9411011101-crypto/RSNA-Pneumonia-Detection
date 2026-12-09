@@ -1,0 +1,24 @@
+{
+  "id": "E7-R2-Score-oriented-0100",
+  "origin_commit": "09a89f33280eb39a8bdcf7b4f5dc0012170ef521",
+  "authorization": "One-time researcher-authorized exploratory Holdout and CSV preparation despite Small Recall loss of 3.56 pp; original No-Go and universal risk limits retained.",
+  "inference": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.1,
+    "tie_break": "ascending original candidate index"
+  },
+  "source": {
+    "A_freeze_sha256": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+    "calibration_input_sha256": "0dc4e841827fa968cc8aa08a812bad7ec1b61144752e6883789ddda9081b7049",
+    "phase1_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "e3_manifest_sha256": "139239fcb2bc3c1b9a12f1a75bbb90d79434d149060378f66499bda1c32254b0"
+  },
+  "files": {
+    "soft_nms_last.py": "d1d118e4697c65a601387155ec7d6b431e1bf6d4f7fc215fb013d9caadab1dd4",
+    "soft_nms_last_protocol.json": "81d3b3ca5067333fde0575e5ddd6a62f6d022e6f1a636e012d36bebe1f3bc509",
+    "soft_nms_last_summary.json": "ccc75ddbdad40e18dcfad6f9eeea87a340d060001cea76302ff230353eb46d0c",
+    "nms_archive_summary.json": "301046fe29027bbac96185b36a397a286a2f24ae1b6436a3e5a7cd01bfca5deb"
+  }
+}
