@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 四級研究資格與歷史回顧
+
+- 依已保存彙總分隔協議分析 Pareto 前緣。原 Soft-NMS No-Go 另加事後 Conditional Go 研究標籤，保留原判定及最終 0.050 Freeze。新量化提案待確認，未執行新試驗。 [決策與限制](../results/E7/decision-review.md)
+
 ## 2026-12-09｜E7-R2 Soft-NMS 最後一次操作點修正
 
 - 24 個失去命中均伴隨衰減後剪除。固定入場與衰減設定，只比較最終門檻。唯一 Go 為 0.050，已凍結並等待正式驗證授權。 [結果](../results/E7/round2/soft-nms-final.md)

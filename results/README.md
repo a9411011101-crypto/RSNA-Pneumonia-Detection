@@ -3,6 +3,7 @@
 - [E7 Round 2 正式 Calibration 與 No-Go 證據](E7/round2/README.md) · [Learned Candidate Quality 可行性](E7/round2/learned-quality-readiness.md)
 - [E7 E3 NMS 封存重用與 Soft-NMS Calibration](E7/round2/nms-archive.md)
 - [E7 最後一次 Soft-NMS 操作點修正與獨立 Freeze](E7/round2/soft-nms-final.md)
+- [E0～E7 歷史決策回顧、各協議 Pareto 與新版研究資格](E7/decision-review.md)
 
 - [S3 候選品質與 Oracle](S3/README.md)
 - [E7 Plan B Round 1 凍結結果與配對分析](E7/round1/README.md) · [正式外部驗收](E7/round1/external-acceptance.md)

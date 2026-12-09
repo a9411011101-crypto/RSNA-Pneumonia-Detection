@@ -1,5 +1,7 @@
 # 實驗總表
 
+歷史實驗狀態沿用各自原協議。E7 新版四級研究資格為補充解讀，條件式驗證量化門檻待確認。 [歷史決策及各協議前緣](../results/E7/decision-review.md)
+
 E7-R1 為目前 Research Best（Holdout AP 0.204820）及 Private Best（0.13029），Public Best 仍為 E5-F2。額外 Kaggle 提交剩 4 次。 [正式外部驗收](../results/E7/round1/external-acceptance.md)
 
 | 實驗 | 狀態 | 比較基準或變因 | 內部驗證指標（依列標示） | Kaggle Late Private | Kaggle Late Public | 來源或執行版本 |
