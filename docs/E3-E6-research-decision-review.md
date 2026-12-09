@@ -1,5 +1,7 @@
 # E3～E6 研究決策
 
+路線 B 已保存單 detector Train-only 隔離方案、A 為主要基準、三個重評分權重與轉移閘門。CPU 合成階段及私有分割準備已實作，正式執行仍待授權。 [準備協議](../results/E7/round2/learned-quality-preparation.md)
+
 四級制度與量化門檻於 2026-12-09 經核准生效。0.050 已通過 Balanced 更新條件，0.100 為一次性探索例外。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 A 的 Balanced 外部表現與 B 的競賽分數取捨均已驗證至截圖證據層級。一次性例外已用畢。 [外部回執](../results/E7/round2/soft_nms_external_receipt.json)

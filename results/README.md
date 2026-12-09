@@ -9,6 +9,7 @@ E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗
 - [E7 最後一次 Soft-NMS 操作點修正與獨立 Freeze](E7/round2/soft-nms-final.md)
 - [E0～E7 歷史決策回顧、各協議 Pareto 與新版研究資格](E7/decision-review.md)
 - [E7-R2 結案、Private 新高、風險與資源](E7/round2/soft-nms-closure.md) · [最新比較及圖表索引](../docs/visualization-index.md)
+- [E7 路線 B｜Train-only 設計與 Colab CPU 準備](E7/round2/learned-quality-preparation.md)
 
 - [S3 候選品質與 Oracle](S3/README.md)
 - [E7 Plan B Round 1 凍結結果與配對分析](E7/round1/README.md) · [正式外部驗收](E7/round1/external-acceptance.md)

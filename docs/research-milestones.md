@@ -29,7 +29,7 @@ flowchart TB
       H --> B("B｜Private Best 與探索 AP 最佳<br/>Holdout 0.225822｜Private 0.13407<br/>Public 0.05555｜歷史 No-Go<br/>Small Recall −3.04 pp")
     end
     subgraph P5["階段五｜候選框品質學習"]
-      L("Planned｜Train-only Logistic Regression<br/>先確認 OOF／detector-unseen 來源<br/>候選重評分與小病灶救援假設")
+      L("Planned｜Train-only Logistic Regression<br/>CPU 準備與分割工具已就緒<br/>代理 detector 未見池，正式訓練待核准")
       C("Conditional｜ROI CNN")
       L -.-> C
     end

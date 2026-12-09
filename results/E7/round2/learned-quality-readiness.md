@@ -1,5 +1,7 @@
 # Learned Candidate Quality｜資料與執行可行性
 
+**後續準備更新。** 下方為歷史來源盤點與初始設計，現行主要對照已改為 Soft-NMS A；正式訓練仍待授權。 [準備協議與 Colab](learned-quality-preparation.md)
+
 **正式品質模型訓練暫未就緒。** 本次只做來源驗證及方案設計，未訓練、推論、重跑 Holdout 或開啟 Round 3。Round 2 的 WBF 在 Calibration 相對 E7-R1 新增 94 個命中、失去 1 個，Small TP 68→104，同時背景 FP 431→884、AP 0.191814→0.157216。下一個有效問題是能否以候選層級訊號保住互補病灶並降低新增 FP。現行 Research Best 與 Private Best 皆為 E7-R1。 [Round 2 結果](README.md) · [原協定](../round1/round2-plan.md)
 
 ## 資料盤點與隔離

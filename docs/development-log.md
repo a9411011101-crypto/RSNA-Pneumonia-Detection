@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 路線 B CPU 準備
+
+- 沿用候選來源稽核，固定單支代理 detector 的四組 Train-only 角色與 Logistic Regression 比較。保存 CPU 準備 Notebook、合成測試、轉移風險及分段回執規格。正式訓練與評估待授權。 [準備協議](../results/E7/round2/learned-quality-preparation.md)
+
 ## 2026-12-09｜E7-R2 Soft-NMS 正式結案
 
 - 由原 Soft-NMS No-Go 追查 AP／Recall 取捨，只做一次有限修正，並回顧 280 筆決策建立四級制度。A 凍結後通過完整 Go，B 由研究者一次性授權探索驗證，Small Recall 上限維持。
