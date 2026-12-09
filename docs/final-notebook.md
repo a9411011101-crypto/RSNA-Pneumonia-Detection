@@ -10,3 +10,5 @@
 6. 預測結果與錯誤分析。呈現可公開的摘要及圖表。
 7. Kaggle Submission CSV 產生方式。說明輸出位置及格式檢查。
 8. 最終模型結果摘要。分列 Research Best、Leaderboard Best 的評估來源與選擇依據，記錄官方分數是否曾參與開發。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope)
+
+當前候選為內部 E1、官方 Private E4-H。E5-F2 在 Public 最高。Hidden Test 已參與方向選擇，最終模型仍待凍結。 [外部評估](../results/external/README.md)

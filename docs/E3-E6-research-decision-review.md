@@ -34,7 +34,7 @@ flowchart TD
     C --> D["S1 定位診斷與 S2 縮框對照：完成"]
     D --> P["E5：Completed，凍結融合未優於 E1"]
     P --> Q["校準集選擇與凍結，歷史 Holdout 內部確認"]
-    Q --> F["External Evaluation：Prepared"]
+    Q --> F["External Evaluation：正式執行完成，來源驗收有界線"]
     F --> G["Oracle → S3 → E7：待授權"]
     G --> R["E6 → Final Evaluation：依證據整合與結案"]
     B --> V["E1 Replay PASS"]
@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 - **完成**：E0～E4、S1／S2、E5-A～D（含 20,000 次配對 Bootstrap）、Checkpoint 2 Release 與 E1 Replay。歷史 E4 Bootstrap 沿用原歸檔。
-- **已準備**：External Evaluation。正式 Hidden Test 推論、七組新 CSV 與新官方分數待取得。 [既有工具](../results/external/README.md)
+- **已執行**：External Evaluation。七張官方截圖與八份 CSV 已核對，官方上傳位元及私有逐批封存仍有驗收限制。 [外部評估](../results/external/README.md)
 - **待授權**：Oracle、S3、E7、E6 及 Final Evaluation。E7 是最後一項新增主要模型改善實驗，可含有限 Pilot 與最佳化。研究範圍止於此，不增設 E8／E9。
 - **暫緩**：完整 Official Metric Evidence Closure、Hidden Test 私有驗證及 E0～E4 統一重新評分。完整 Research Audit Gate 未結案。 [稽核狀態](reproducibility.md#research-audit-gate)
 
@@ -79,7 +79,7 @@ flowchart TD
 | 437 個重複 FP | 同圖排名、重疊特徵、品質重排或去重 | 重複 FP、保留的 GT 命中、AP 與 Recall。 |
 | 定位失敗涉及尺寸與中心偏移，S2 選回原框 1.00 | 條件式修框、幾何特徵或 IoU 品質估計 | 定位品質、高 IoU AP、分層 Recall。已測全域縮框不納入最終模型。 |
 | F2 在 Calibration／Holdout 新命中 17／28 個 GT 且增加 FP，F3 背景 FP 減少但 AP 改善證據不足 | 候選品質、ROI 特徵、影像與候選資訊互補 | 以偵測 AP 與錯誤轉移驗證，分類 ROC-AUC／AP 僅供診斷。 |
-| E1 內部 AP 與官方回報分數有差距 | 先完成七組凍結外部對照 | 在同資料集比較排名與改善方向。跨集差距無法單獨辨認評分器問題，Official Metric Parity 維持 INCONCLUSIVE。 |
+| E1 內部與外部有分差，E4-H 的内部／Private 排序反轉 | 七組凍結外部對照已完成，保留 E1、E4-H 進行待授權的互補性檢查 | 在同資料集比較排名與改善方向。跨集差距無法單獨辨認評分器問題，Official Metric Parity 維持 INCONCLUSIVE。 |
 
 來源見 [S1](../results/S1/README.md)、[S2](../results/S2/README.md)、[E5](../results/E5/README.md)、[外部評估](../results/external/README.md) 與 [Leaderboard Audit](leaderboard-audit.md)。
 
@@ -88,6 +88,22 @@ flowchart TD
 - **結案預算** 在剩餘兩天內最多三輪針對性最佳化及五次額外排行榜導向提交。七組凍結對照與必要的最終凍結提交另計，遵守 Kaggle 實際限制。時間用完、三輪完成、連兩輪無實質增益、Oracle／Pilot 不支持且無時間驗證替代方案，或取得合理且可重現的模型，任一成立即停止。至少留下兩小時做最終評估、整理與封存，即使未超越 E1 仍如實結案。
 - **最終模型** Research Best 依公平內部 AP、Precision／Recall、錯誤、統計證據、重現性與成本決定。Leaderboard Best 以 Kaggle Private 為主、Public 為輔，附完整提交與最佳化紀錄及選擇偏差。E6 僅整合具正向證據的有效策略，證據不足時可保留單一模型。
 - **效能努力目標** E1 Internal AP 0.1843996726，Common Holdout AP 0.1919809715，Kaggle Public／Private 回報 0.07936／0.12297。基本目標為 Holdout AP 約 0.1970 以上、超越兩個官方回報基準、Small Recall 約 +5 個百分點、背景 FP 約 −10%、Overall Recall 下降不逾 1 個百分點。理想目標為 Holdout AP 約 0.2100、Private 約 0.1500、Public 約 0.1000、Small Recall 約 35%。這些是努力方向。若外部對照確認更強基準，後續同列比較，沿用原指標及切分。
+
+## 外部評估後的改善執行計畫
+
+以下均待授權，耗時為推估。 [外部驗收及證據範圍](../results/external/external_evaluation_findings.md)
+
+| 優先級／階段 | 證據、可能機制及要實作的方法 | 資料、成本、Go／No-Go 與替代方案 |
+| --- | --- | --- |
+| P0 · Oracle | S1 有 839 個低信心重疊候選，且小病灶 Recall 最低。用 E1 NMS 後封存與 E3 Calibration GT 做一對一診斷上界，以最大匹配估計可覆蓋病灶數，另用正式評分器量化固定 FP 預算下的取捨。分開量化同圖候選競爭、重複框及 Small 的可恢復空間。 | 既有 E1 Calibration 封存即可，CPU 約 5～15 分鐘，無訓練或推論。Oracle 直接看 GT，適用於候選可得性的診斷，不能部署，也不等於正式排序下可救回的 TP。若相對 E1 的 Small Recall 上界連 +5 個百分點都達不到，先縮小低信心救回範圍。 |
+| P0 · S3 | 先核對 E1／E4-H 的共同命中、獨有命中、背景與重複 FP。若有互補，優先用現有候選評估小網格的同圖支持度、重疊抑制及有界降門檻，保留 E1／H 各自的 detector-only 門檻對照。 | E1 與 E4-H Validation 逐框及 GT，E5-B 分數供輔助，Test 部署需對應的私有雙封存。E4-H 原始 Validation 封存需在 Drive 核對候選下限、NMS 及完整性。CPU 約 10～25 分鐘，無新推論；低信心封存不足時只測既有操作點附近。若沒有互補或新增 FP 吃掉 AP，跳過融合，先做 E1 候選排序。 |
+| P1 · E7 | 首選候選品質重排，使用偵測分數、排名、候選面積／長寬、局部重疊及可得的影像級分數。比較 E1、E4-H、規則基線及候選級分數，檢查 Small 收益與新增 FP。只有兩模型存在明確互補時，才考慮限定範圍的 WBF 或 E4-H＋已凍結 ResNet18。 | 規則版重用封存，CPU 約 15～40 分鐘。學習版需要 Train-only 候選與標籤。優先患者層級 out-of-fold 候選，若只有 detector 對自身 Train 的預測，標記 in-sample bias，且無可靠資料時跳過學習版。缺 OOF 可能需要訓練或推論，須另核准。若分類特徵無增益，回退至純偵測信心與幾何重排。 |
+| P2 · E7 延伸 | ROI 分類或高解析度只在 P0／P1 證據支持且仍有時間時做小型 Pilot。S2 固定網格選回原框，不重跑全域縮框。 | ROI 需要 Train-only 影像、候選與群組隔離。推估 GPU 30～90 分鐘以上，未實測。解析度改動還需新推論及公平對照。成本超過預算或收益未通過 Calibration 門檻即停。 |
+| P0 · E6 與最終評估 | 只整合已通過確認的策略。保留 E1、E4-H、單項與組合的最小消融。若僅一項有益，保留單模型。 | 重用凍結封存，CPU 約 10～30 分鐘。正式 Holdout 只評估凍結方法與基準。按既定分數、Recall、配對區間、互補性及成本判定，預留至少最後兩小時。 |
+
+每輪只用 Calibration GT 預選及凍結，Holdout GT 不參與訓練、特徵擬合、選擇或回搜。沿用歷史 Holdout 已反覆使用的限制。建議最低 Go 條件為 Calibration AP 優於對應基準、整體 Recall 下降不逾 1 個百分點，且 Small Recall 或背景／重複 FP 至少一個預先指定目標改善。Holdout 報告正式一對一 TP 增損、分尺寸 Recall、FP、AP 與配對不確定性。未延續即保留負向結果並回到已驗證基準。整體維持兩天、最多三輪、五次額外排行榜導向提交及連兩輪無實質增益停止的原範圍。
+
+目前 E1 為共同 Holdout 首選比較基準，E4-H 為 Private 首選與第二偵測器候選，E5-F2 為 Public 最高且具候選救回線索。官方分數已用於方向選擇。模型與參數尚未最終凍結。
 
 ## 先前決策與研究演變
 

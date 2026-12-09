@@ -1,5 +1,10 @@
 # 開發日誌
 
+## 2026-12-09｜外部評估驗收與 Cell 6 修復
+
+- 私有 Run `external-stage2-v1` 的八份 CSV 及四個 alias 通過核對，七筆 after-deadline 成績由官方畫面支持。E4-H Private 最高，E5-F2 Public 最高。E4 兩臂共同 Holdout 由已核對切分的 Colab 彙總提供，E1 仍為目前內部共同 Holdout 基準。官方結果已參與方向選擇。 [驗收](../results/external/external_evaluation_findings.md)
+- 修復 Cell 6 的雙欄 CSV 解包及 ID 核對，保存 v1.1 工具並驗證 103 項 CPU 測試。現行 NMS、融合、評分與正式輸出保留。 [操作與來源](leaderboard-submission.md#多模型外部評估)
+
 ## 2026-12-09｜最終研究範圍與外部評估工具
 
 - 鎖定四項核心問題、雙軌研究、兩天預算及停止條件。保留既有研究證據，凍結外部對照沿用原 Notebook 與工具 ZIP。新推論、七組 CSV 與官方分數待研究者執行，Oracle、S3、E7 與 E6 待授權。 [最終研究範圍](E3-E6-research-decision-review.md#final-research-scope) · [外部評估](../results/external/README.md)

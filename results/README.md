@@ -1,6 +1,6 @@
 # 實驗結果
 
-[外部評估](external/README.md)工具已準備，正式 Hidden Test 推論、七組新候選 CSV 及新官方分數待取得。 [最終研究範圍](../docs/E3-E6-research-decision-review.md#final-research-scope)
+正式 Hidden Test 執行完成。七組官方截圖及八份本機 CSV 已核對，Submission ID 與官方上傳位元仍待補證。 [外部評估](external/README.md) · [最終研究範圍](../docs/E3-E6-research-decision-review.md#final-research-scope)
 
 - [E0 YOLO 與 Kaggle](E0/README.md)
 - [E1 YOLOv8n 訓練長度比較](E1/E1_analysis_summary.md)
