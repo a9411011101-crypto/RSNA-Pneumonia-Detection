@@ -1,5 +1,16 @@
 # Kaggle Stage 2 外部驗證
 
+## 多模型外部評估
+
+使用 [統一 Colab Notebook](../notebooks/RSNA_External_Evaluation.ipynb) 和同批工具 ZIP。原單模型 CLI、E1 Replay 及已歸檔正式結果維持原樣。批次流程沿用既有 DICOM 讀取、SSD staging、正式權重驗證、座標裁切／向外取整及 CSV Validator。GPU 每模型保存後 NMS 低信心封存，CPU 再批次產生 CSV。每個框的候選 rank 以陣列原索引保存，座標是 512 XYXY，逐張另存原始尺寸。F2 以 q 排序，其餘保留原分數順序。 [矩陣與分數模板](../results/external/README.md)
+
+1. 在 Colab 選 T4，執行第 1 格上傳工具 ZIP 及安裝固定依賴。第 2 格掛載 Drive，集中配置路徑與獨立 Run ID。
+2. Drive 的 `RSNA_Project/leaderboard/input/` 放 `stage_2_test_images.zip`、`stage_2_sample_submission.csv`，以及可選的 `e0_rerun_ssd_v1-20261203T155157Z-1-001.zip`。正式固定 Train／Validation 仍需要 `E0_rerun/splits/stage2_seed42_v1/`。E1、E2 權重沿用下表。E4-R／H 都要放在 `E4/training/formal-e4-v1/`，包含各臂 `epoch-5.pt`、`epoch-5.json`、`protocol.json` 及上層 `evaluation/protocol.json`。E5-B 需要 `E5/classifier/resnet18-train-only-v1/` 原 `training_manifest.json` 與其全部成員（含凍結 `best.pt`）。
+3. 第 3 格 Preflight 核對權重、ID、ZIP 雜湊及 SSD 容量。ZIP 與解壓預留空間不足即停止。歷史 E1 原 CSV 可放 `leaderboard/e1-stage2-v1/submission.csv` 以直接比對字串。即使沒有該 Drive 副本，工具仍會核對已知歷史 SHA-256。
+4. 第 4 格依序推論，通常共五個 YOLO 加一個 ResNet18。DICOM 只在待處理模型共用的同一 SSD staging 讀取。每批原子保存封存與雜湊，顯示處理量、速率和 ETA，模型結束記錄峰值 CUDA allocated。中斷後同版本及同環境重跑第 4 格，已驗證批次與模型跳過；新的 Runtime 可能需重新暫存 ZIP。單次 T4 粗估 **15～45 分鐘**含 I/O，未實測。
+5. 第 5 格在 CPU 重建並驗收每份 CSV，查看 `submission_index.json`。Alias 共用 E1 的提交檔。若 E1 重建 hash 與歷史不同，狀態為 `REVIEW_E1_REPLAY_DIFFERENCE`，新 CSV 不與歷史分數綁定。第 6 格可選做 E1／E5 的無標籤分布比較，另需私有 E1 Evaluation 與原 E5-B Validation 分數和 E3 split。
+6. 在 Drive 的 `leaderboard/external-stage2-v1/` 取 `submissions/` 中驗收通過的 CSV，登入 Kaggle 手動提交，將日期、Submission ID、兩種分數及證據登錄至私有 `external_evaluation_summary.csv`。分數模板只在首次生成，重新 render 會保留人工填寫內容。逐圖封存和分類分數留在私有 Drive。
+
 [E1 Late Submission Audit](leaderboard-audit.md) 記錄正式回報成績、座標取整實測與私有推論重播流程。
 
 第一個候選是 **E1 YOLOv8n**，Run `e1_yolov8n_30ep_v1`。預先採用內部實驗的 confidence **嚴格 > 0.10**、NMS IoU **0.70** 和 max_det **300**。Ultralytics 以 0.001 為候選地板做 NMS，之後再嚴格篩選 >0.10，沿用正式 Validation 儲存候選與診斷的順序。E1 的 Native YOLO mAP 使用另一套統計，相關定義見 [本機 RSNA 式 AP](rsna-ap.md)。
