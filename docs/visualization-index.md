@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+E7 0.05 Holdout 新增 [Calibration／Holdout 增益與 CI](../results/E7/round2/e1-transfer-holdout-ci.svg)、[Recall／FP 取捨](../results/E7/round2/e1-transfer-holdout-tradeoff.svg) 與 [各尺寸 Recall](../results/E7/round2/e1-transfer-holdout-size.svg)，使用唯一 Freeze 的正式彙總。
+
 E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learning.svg)、[候選排序與 Recall／FP 取捨](../results/E7/round2/pilot-quality-tradeoff.svg) 及 [分尺寸覆蓋](../results/E7/round2/pilot-coverage.svg)。僅從本次已驗收彙總生成；外部圖、Soft-NMS 與其 Freeze 保留。
 
 盤點包含追蹤中的 56 張既有 PNG／SVG，以及 Notebook、圖表生成程式和兩處 Mermaid。原 E0～E7 單次實驗圖與首批 External Evaluation 的三張 PNG 皆是歷史快照。首批三張圖的比較用途有最新對應版，保留原圖以維持歷史引用。原 Roadmap v2 與 E4 流程圖範圍較窄，本次新增六階段專案里程碑。 [逐檔盤點](../results/external/visual_inventory.csv)

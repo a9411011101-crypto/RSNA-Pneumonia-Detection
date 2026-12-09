@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E7 E1 Transfer Holdout
+
+- 唯一 0.05 完成 CPU Holdout。A 精確重現，ΔAP +0.002808，主要比較 95% CI [−0.001588, +0.007847]。操作性 Go，最終 Research Value。保留 A 與兩次自主提交預算。 [正式結果](../results/E7/round2/e1-transfer-holdout.md)
+
 ## 2026-12-10｜E7 E1 Transfer Calibration
 
 - 只執行三個固定權重。0.05 為唯一 Go，較 A 的 AP +0.000442，整體 Recall 增、Small 維持、背景 FP 增、重複 FP 減。已凍結，尚未開啟 Holdout 或外部提交。 [結果](../results/E7/round2/e1-transfer-results.md)

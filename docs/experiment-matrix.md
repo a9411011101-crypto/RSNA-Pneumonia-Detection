@@ -25,7 +25,7 @@ Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。
 | [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |
 | [E7-R2](../results/E7/round2/README.md) | Calibration Completed（No-Go） | E4-H 抑制與雙模型融合 | 17 組均不符合既定條件 | — | — | 空 Freeze；無正式 Holdout |
 | [E7-R2 Soft-NMS](../results/E7/round2/soft-nms-closure.md) | 已結案 | A Balanced／B 探索例外 | AP 0.210057／0.225822 | 0.12976／0.13407 | 0.07936／0.05555 | 雙候選截圖驗收 |
-| [E7 路線 B](../results/E7/round2/quality-pilot-results.md) | Train-only Pilot 完成，Go | 代理 detector 與兩臂 Logistic Regression | Candidate AP 0.336542，vs confidence-only +0.055136 | — | — | E1 Transfer 待授權 |
+| [E7 路線 B](../results/E7/round2/quality-pilot-results.md) | Train-only Pilot 完成，Go | 代理 detector 與兩臂 Logistic Regression | Candidate AP 0.336542，vs confidence-only +0.055136 | — | — | [E1 Transfer Holdout 已完成](../results/E7/round2/e1-transfer-holdout.md)，AP 0.212865，Research Value |
 | [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動 |
 
 External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)

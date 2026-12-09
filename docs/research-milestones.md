@@ -29,7 +29,7 @@ flowchart TB
       H --> B("B｜Private Best 與探索 AP 最佳<br/>Holdout 0.225822｜Private 0.13407<br/>Public 0.05555｜歷史 No-Go<br/>Small Recall −3.04 pp")
     end
     subgraph P5["階段五｜候選框品質學習"]
-      L("已完成｜Train-only Pilot 與 E1 Calibration<br/>0.05 唯一 Go，背景 FP 仍增加<br/>唯一 Freeze｜Holdout 待授權")
+      L("已完成｜Train-only Pilot 與唯一 Freeze Holdout<br/>0.05｜AP 0.212865，CI 跨零<br/>Research Value｜平衡型最佳維持 A")
       C("Conditional｜ROI CNN")
       L -.-> C
     end
