@@ -10,7 +10,7 @@
 | Kaggle Private Best | **E7-R1 · 0.13029** | +0.00732（**+5.95%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 
-額外 Kaggle 提交預算已用 1 次，**剩餘 4 次**。 [正式 Holdout 與 Bootstrap](results/E7/round1/confirmation.json) · [外部驗收](results/E7/round1/external-acceptance.md) · [Round 2 計畫](results/E7/round1/round2-plan.md)
+Plan B 自主提交預算已用 1 次，**原則上剩餘 4 次**。研究者回報 Kaggle 帳號可用額度較高，例外外部驗證須事先核准。 [提交治理與台帳](docs/leaderboard-submission.md#提交治理與台帳) · [正式 Holdout 與 Bootstrap](results/E7/round1/confirmation.json) · [外部驗收](results/E7/round1/external-acceptance.md) · [Round 2 計畫](results/E7/round1/round2-plan.md)
 
 ## 研究進度
 

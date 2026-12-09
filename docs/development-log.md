@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜Plan B Kaggle 提交治理釐清
+
+- 剩餘 4 次屬自主研究預算，已使用 1 次。研究者回報平台可用額度較高。具獨立研究價值的例外須逐次事前核准，並分開記錄核准與使用次數。本次只更新規劃與文件。 [提交治理與台帳](leaderboard-submission.md#提交治理與台帳)
+
 ## 2026-12-09｜E7 Round 2 CPU Calibration
 
 - E4-H 原逐框封存、Manifest 與 E1 同圖校驗通過。17 組策略均未通過 Go，空 Freeze 保留，未開啟正式 Holdout、Bootstrap 或外部匯出。 [結果](../results/E7/round2/README.md)
