@@ -19,7 +19,7 @@ def package(commit, output):
         "requirements.txt","configs/E0.json","configs/E7-learned-quality.json","configs/E7-pilot.json",
         "notebooks/RSNA_E7_Quality_Pilot.ipynb","results/E7/round1/calibration.json",
         "results/E7/round2/soft_nms_last.py","results/E7/round2/learned-quality-pilot-runbook.md",
-        "tests/test_e7_quality_pilot.py","tests/test_e7_learned_quality.py",
+        "tests/test_e7_quality_pilot.py","tests/test_e7_learned_quality.py","tests/test_e7_numpy_ap.py",
     ])
     manifest = {"source_commit":revision,"files":{}}
     output.parent.mkdir(parents=True,exist_ok=True)

@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-09｜E7 Quality Pilot v1.2 AP 相容修正
+
+- v1.1 的 T4 Smoke 在首輪四個訓練 batch 後進入驗證，Ultralytics 8.3.40 `compute_ap` 呼叫 NumPy 已移除的 `trapz` 而失敗。保留失敗回執，不承認未完成 epoch。v1.2 使用程序內積分別名、新 Run 與新回執，優先重用同 Runtime 已驗收 SSD Train 快取；GPU Smoke 仍待重跑。 [失敗證據層級與安全接續](../results/E7/round2/learned-quality-pilot-runbook.md#v12相容性修正與同一-runtime-接續)
+
 ## 2026-12-09｜E7 路線 B 正式 Pilot 工具
 
 - 接上單支代理 detector、隔離 Smoke／Resume、逐批候選回執及兩臂 Train-only CPU 驗收。官方 COCO 初始化雜湊已固定。Colab 待執行。 [Pilot 手冊](../results/E7/round2/learned-quality-pilot-runbook.md)

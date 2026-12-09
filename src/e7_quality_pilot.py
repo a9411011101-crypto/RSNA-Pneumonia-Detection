@@ -35,6 +35,19 @@ class PauseTraining(RuntimeError):
     """Intentional pause at an epoch boundary or budget stop."""
 
 
+def numpy_ap_compat(np=None):
+    """Restore the removed integration alias only in the Pilot process."""
+    if np is None:
+        import numpy as np
+
+    if not hasattr(np, "trapz"):
+        if not callable(getattr(np, "trapezoid", None)):
+            raise RuntimeError("Pilot needs NumPy trapz or trapezoid for Ultralytics AP")
+        np.trapz = np.trapezoid
+    return {"numpy": np.__version__,
+            "ap_integration": "trapezoid_alias" if np.trapz is getattr(np, "trapezoid", None) else "native_trapz"}
+
+
 def immutable(path, data):
     if path.exists():
         if read_json(path) != data:
@@ -137,7 +150,7 @@ def cuda_runtime(config):
     if free < 7*2**30:
         raise RuntimeError("Less than 7 GiB free VRAM. Stop and report; keep the fixed batch size.")
     return {"gpu":torch.cuda.get_device_name(0), "cuda":torch.version.cuda,
-            "torch":str(torch.__version__), "ultralytics":version("ultralytics")}
+            "torch":str(torch.__version__), "ultralytics":version("ultralytics"), **numpy_ap_compat()}
 
 
 def checkpoints(folder, key):
@@ -622,7 +635,7 @@ def package(run):
              run/"smoke/trained.json",run/"detector/trained.json"]
     files.extend(out/name for name in read_json(out/"quality_manifest.json")["files"] if name != "summary.json")
     files.extend(run/name/"predictions_manifest.json" for name in ("quality_fit","quality_dev"))
-    path = run/"e7-quality-pilot-v1-results.zip"
+    path = run/f"{run.name}-results.zip"
     if path.exists():
         with ZipFile(path) as z:
             if set(z.namelist()) != {p.relative_to(run).as_posix() for p in files} or any(
@@ -642,6 +655,8 @@ def main():
     parser.add_argument("--project",required=True,type=Path)
     parser.add_argument("--work",required=True,type=Path)
     args = parser.parse_args()
+    compatibility = numpy_ap_compat()
+    event(f"Pilot NumPy compatibility: {compatibility}")
     config = read_json(CONFIG)
     run = args.project/"E7/learned-quality"/config["run_id"]
     if args.mode == "package":
@@ -658,18 +673,20 @@ def main():
         initial = initialized(args.project,config)
         event(f"{runtime['gpu']} | official COCO SHA-256 {sha256(initial)}")
     data, provenance = stage_train_cache(args.project,args.work)
+    run_work = args.work/"attempts"/run.name
     gpu_key = {**identity,"cache_zip_sha256":provenance["zip_sha256"]}
     if args.mode == "preflight":
-        immutable(run/"preflight.json",{"identity":gpu_key,"initial_weights":config["initial_weights"],"roles":config["role_sizes"]})
+        immutable(run/"preflight.json",{"identity":gpu_key,"initial_weights":config["initial_weights"],
+                                       "roles":config["role_sizes"],"runtime":runtime})
     elif args.mode == "smoke":
-        smoke(run,args.work,data,roles,initial,config,gpu_key,args.project)
+        smoke(run,run_work,data,roles,initial,config,gpu_key,args.project)
     else:
         if not verified_receipt(run/"smoke","smoke_manifest.json",gpu_key,["smoke_pass.json","trained.json"]):
             raise ValueError("Run the separate successful GPU Smoke first")
         if not read_json(run/"smoke/smoke_pass.json")["budget_clear"]:
             raise RuntimeError("Smoke ETA exceeds the frozen 90 minute budget; report the receipt and stop")
         if args.mode == "train":
-            train_detector(run,args.work,data,roles["detector_fit"],roles["detector_dev"],initial,config,gpu_key)
+            train_detector(run,run_work,data,roles["detector_fit"],roles["detector_dev"],initial,config,gpu_key)
         else:
             generate(args.project,run,data,roles,config,gpu_key)
 
