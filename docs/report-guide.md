@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E6 下一步採解析度與既有候選互補雙主線。兩件工作各自核准和驗收；目前可引用固定協議及已確認的互補證據。[雙主線紀錄](research-insights.md) · [解析度協議](../results/E6/resolution-pilot-protocol.md)
+
 TTA 定位補充診斷以 D0／D1／D2 固定框數與分數，呈現同病灶互補及 confidence 選框限制。[定位診斷與圖](../results/E6/tta-localization.md)
 
 E6 當前設計比較異質 detector 的定點救援與獨立小框救援。以既有 Oracle 說明空間，並列重疊誤報反證，兩案均待正式核准。 [設計圖與比較條件](../results/E6/heterogeneous-rescue-proposal.md)
