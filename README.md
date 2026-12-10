@@ -15,7 +15,7 @@ E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新�
 | Kaggle Private Best | **Soft-NMS B · 0.13407** | +0.01110（**+9.03%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 
-Plan B 已用 4 次。已核准 8 次自主預算，剩餘 4 次。第 5／6 次擬供 P1／TTA，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。平台額度另計。 [探索性外部驗證提案](results/E6/exploratory-external-plan.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
+Plan B 已用 5 次，8 次自主預算剩餘 3 次。第 5 次 P1 已由研究者提交，第 6 次 TTA 待驗收，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。平台額度另計。 [探索性外部驗證提案](results/E6/exploratory-external-plan.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
 
 ![共同 Holdout 與 Stage 2 完整比較](results/external/current_performance.svg)
 

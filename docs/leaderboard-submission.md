@@ -9,7 +9,7 @@ E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建�
 | 項目 | 目前紀錄 |
 |---|---|
 | Kaggle 帳號當前可用額度 | 研究者回報高於自主剩餘預算。確切數量以登入後介面為準，尚未獨立核對。 |
-| Plan B 自主研究預算 | 已核准 8 次，已用 4 次，剩餘 4 次。第 5／6 次擬供 P1／TTA，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。逐次提交另審。 [提案與固定程序](../results/E6/exploratory-external-plan.md) |
+| Plan B 自主研究預算 | 已核准 8 次，已用 5 次，剩餘 3 次。第 5 次 P1 提前提交，第 6 次 TTA 待驗收，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。逐次提交另審。 [提案與固定程序](../results/E6/exploratory-external-plan.md) |
 | 超出自主預算的例外 | 目前 0 次核准、0 次使用。與原預算分開計數。 |
 
 提交前在研究決策紀錄保存以下欄位，待研究者審閱後才提交：
@@ -144,3 +144,5 @@ subprocess.run(base + ["record", "--project", str(project), "--output", str(outp
 **重現資訊。** 私有 `manifest.json` 記錄 CSV、sample、Test 輸入、權重、固定切分、程式檔 SHA-256 及推論環境。未提交版本的 Git SHA 指向 E4 基底，新增工具的實際內容以其檔案雜湊辨識。舊 CSV 或正式原件不會被覆蓋。後續 E2 或 E4-H 先改 `--model` 和輸出名稱；E5／E6 待有正式權重、推論方法及來源回執後，再接入同一套資料、序列化、驗證和追蹤流程。
 
 **常見問題。** 出現成員不符時，回到 Kaggle 確認下載的兩份檔案都屬 Stage 2；權重不符時核對 Run 與正式 SHA-256；SSD 不足時清理可安全重建的暫存或更換 Runtime。GPU OOM 時記錄並使用較小 Batch 重跑同一候選，維持尺寸、confidence、NMS 與 max_det。Kaggle 未向帳號開放提交時，保留 `CSV_VALIDATED` 狀態等待權限確認。
+
+- P1 提前於聯合 CSV 驗收前提交，Public 0.05555、Private 0.13961 為研究者回報。 [證據與順序差異](../results/E6/tta-external-acceptance.md)

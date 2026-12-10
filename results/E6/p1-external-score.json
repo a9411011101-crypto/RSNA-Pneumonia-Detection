@@ -1,0 +1,13 @@
+{
+  "candidate": "E6-P1-B-E2-point-rescue-stage2.csv",
+  "public": 0.05555,
+  "private": 0.13961,
+  "status": "researcher-reported",
+  "submission_sequence": 5,
+  "budget_used": 5,
+  "budget_total": 8,
+  "submitted_before_both_csv_acceptance": true,
+  "csv_sha256": null,
+  "submission_id": null,
+  "screenshot_verified": false
+}
