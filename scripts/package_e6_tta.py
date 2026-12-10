@@ -24,7 +24,7 @@ def package(commit, output):
     revision=git("rev-parse","--verify",f"{commit}^{{commit}}").decode().strip()
     files=sorted([f for f in git("ls-tree","-r","--name-only",revision,"src").decode().splitlines()
                   if f.startswith("src/") and f.endswith(".py")]+list(PUBLIC))
-    manifest={"source_commit":revision,"version":"e6-tta-pilot-v1","files":{}}
+    manifest={"source_commit":revision,"version":"e6-tta-pilot-v1.1","files":{}}
     output.parent.mkdir(parents=True,exist_ok=True)
     with ZipFile(output,"x",ZIP_DEFLATED) as z:
         for name in files:

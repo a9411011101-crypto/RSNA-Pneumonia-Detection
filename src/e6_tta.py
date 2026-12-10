@@ -6,9 +6,9 @@ from pathlib import Path
 
 import numpy as np
 
-from src.dataset import sha256
+from src.dataset import sha256, write_json
 from src.e6_roi_pilot import CONFIG, budget, candidate_metrics, detection, load_inputs, quality_records, read, stage_images
-from src.e7_quality_pilot import current_detector, immutable, infer
+from src.e7_quality_pilot import cuda_runtime, current_detector, immutable, infer
 from src.progress import event, stage, work_progress
 from src.rsna_reference import overlap
 from src.rsna_ap import score
@@ -49,7 +49,42 @@ def arms(score, stability):
     return {"T0":score,"T1":.95*score+.025,"T2":.95*score+.05*stability}
 
 
-def main(project, output, work):
+def smoke_differences(expected, actual):
+    """Check ordered parity. Geometry-only realignment is diagnostic."""
+    report = []
+    if len(expected)!=len(actual):
+        report.append({"expected_images":len(expected),"actual_images":len(actual)})
+    for index,(old,new) in enumerate(zip(expected,actual)):
+        a,b = old["predictions"],new["predictions"]
+        same_id = old["patientId"] == new["patientId"]
+        same_count = len(a) == len(b)
+        ordered = same_count and np.allclose(a,b,rtol=0,atol=1e-5)
+        if same_id and ordered:
+            continue
+        row = {"index":index,"id_matches":same_id,"expected_boxes":len(a),"actual_boxes":len(b)}
+        if same_id and a and b:
+            edges = sorted((-overlap(x[2:],y[2:]),i,j) for i,x in enumerate(a)
+                           for j,y in enumerate(b) if x[1]==y[1])
+            pairs, left, right = [],set(),set()
+            for neg,i,j in edges:
+                if neg<0 and i not in left and j not in right:
+                    pairs.append((i,j,-neg))
+                    left.add(i)
+                    right.add(j)
+            row["geometry_pairs"] = len(pairs)
+            row["reordered_pairs"] = sum(i!=j for i,j,_ in pairs)
+            row["ordered_max_conf_delta"] = max(abs(x[0]-y[0]) for x,y in zip(a,b))
+            row["ordered_max_xywh_delta"] = max(abs(v-w) for x,y in zip(a,b) for v,w in zip(x[2:],y[2:]))
+            if pairs:
+                row.update(min_paired_iou=min(v for _,_,v in pairs),
+                           paired_max_conf_delta=max(abs(a[i][0]-b[j][0]) for i,j,_ in pairs),
+                           paired_max_xywh_delta=max(abs(v-w) for i,j,_ in pairs
+                                                     for v,w in zip(a[i][2:],b[j][2:])))
+        report.append(row)
+    return report
+
+
+def main(project, output, work, smoke_only=False):
     from PIL import Image
     import torch
     if not torch.cuda.is_available() or "T4" not in torch.cuda.get_device_name(0):
@@ -62,6 +97,13 @@ def main(project, output, work):
         if stats["checkpoint_sha256"]!="6d9ec9038f78339b0198063cfa1e621ddcd81c961881ca7757de7e16c81e6532":
             raise ValueError("Frozen epoch 5 checkpoint differs")
         config=read(CONFIG.parent/"E7-pilot.json")
+        historical_runtime=read(proxy/"quality_dev/predictions_manifest.json")["settings"]
+        if historical_runtime["inference"]!=config["prediction"] or historical_runtime["coordinates"]!="1024px XYWH":
+            raise ValueError("Historical inference or coordinate contract differs")
+        runtime=cuda_runtime(config)
+        from importlib.metadata import version
+        runtime["torchvision"]=version("torchvision")
+        event(f"Archived runtime={historical_runtime['runtime']} | current={runtime} | inference={config['prediction']}")
         policy={**config["quality"],"pilot_blend":1.}
         cuts=read(CONFIG.parents[1]/"results/E7/round1/calibration.json")["protocol"]["gt_size_cutoffs"]
         records=quality_records(rows,cuts,"quality_dev")
@@ -73,7 +115,7 @@ def main(project, output, work):
     output.mkdir(parents=True,exist_ok=True)
     work.mkdir(parents=True,exist_ok=True)
     immutable(output/"identity.json",{"source":source,"roles":roles,"cache":cache,"weights":stats["checkpoint_sha256"],
-                                       "implementation":sha256(Path(__file__)), "torch":str(torch.__version__),
+                                       "implementation":sha256(Path(__file__)), "runtime":runtime,
                                        "tool_manifest":sha256(CONFIG.parents[1]/"tool-manifest.json")})
     images=stage_images(project,work,ids,cache)
     meta={r["patientId"]:(r["group"],r["gt"]) for r in rows}
@@ -90,11 +132,19 @@ def main(project, output, work):
         for r in sample:
             pid=r["patientId"]
             shutil.copyfile(images/f"{pid}.png",original_root/f"{pid}.png")
-        actual=infer(work/"identity-smoke",weight,meta,config)(ids[:32])
-        for a,b in zip(actual,sample,strict=True):
-            if a["patientId"]!=b["patientId"] or np.shape(a["predictions"])!=np.shape(b["predictions"]) or not np.allclose(a["predictions"],b["predictions"],rtol=0,atol=1e-5):
-                raise ValueError("Original view Smoke differs from archive")
+        predict_original=infer(work/"identity-smoke",weight,meta,config)
+        actual=predict_original(ids[:16])+predict_original(ids[16:32])
+        differences=smoke_differences(sample,actual)
+        report={"batch_sizes":[16,16],"rtol":0,"atol":1e-5,"differences":differences,
+                "archived_runtime":historical_runtime["runtime"],"runtime":runtime}
+        write_json(output/"identity-smoke-diagnostics.json",report)
+        if differences:
+            event(f"Smoke differs in {len(differences)}/32 images | first differences: {differences[:3]}")
+            raise ValueError("Original view Smoke differs from archive; see identity-smoke-diagnostics.json")
         immutable(marker,{"verified_images":32})
+    if smoke_only:
+        event("Original view Smoke passed | no flipped inference")
+        return
     all_features=[]
     from time import perf_counter
     start=perf_counter()
@@ -198,4 +248,5 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("project","output","work"):
         parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--smoke-only",action="store_true")
     main(**vars(parser.parse_args()))

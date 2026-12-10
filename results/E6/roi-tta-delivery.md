@@ -1,5 +1,11 @@
 # E6｜原 ROI 補件診斷與 TTA 工具交付
 
+## v1.1｜原視角 Smoke 修復
+
+Colab 已回報 v1 的 T0、來源與快取通過，但原視角 Smoke 未通過。E7 的 `generate → prediction_evidence → infer` 按原 quality-dev Manifest 順序，以每次 16 張呼叫同一 predictor。原樣轉回 1024 XYWH，保留 detector 輸出順序、浮點 confidence 與 FP32（`half=False`）。v1 將前 32 張一次傳入，本版恢復為 **0–15、16–31 兩次呼叫**。這是已確認的合約差異，實際不一致原因仍待 T4 重測。單張框的嚴格順序與 `rtol=0, atol=1e-5` 均維持。
+
+使用新版 ZIP 與 Notebook，保留同一 Colab Runtime。第二格沿用 `/content/e6-tta-ssd`，輸出改用 `E6/tta/e6-tta-pilot-v1.1`。細節看執行日誌及 `identity-smoke-diagnostics.json`。報告逐張列 ID、框數、原順序下最大 confidence／XYWH 誤差與診斷配對的 IoU／順序變化；幾何配對只用來診斷。Notebook 補釘 Ultralytics 8.3.40，並輸出原／現有 runtime。第二格預設 `smoke_only=True`。通過後可設 `False` 重跑，已驗收的 Smoke 回執可重用。若仍失敗，保留 JSON 與原始 traceback 供審核，原 v1 目錄與回執繼續保留。
+
 ## ROI 唯讀診斷
 
 原 ZIP 65,017,067 bytes，SHA-256 `2307db84567d521f9914648692ef3f7be9d293a11ea813d29cb0833168768ed4`，與 sidecar 相符。977 個原件及 479 批的雜湊、索引、FP32 陣列形狀與順序通過。重建索引允許跨環境浮點特徵微差，候選身分、座標及標籤以原件逐筆核對。使用原係數與 Scaler，三臂重現既有 dev AP 和正式偵測彙總。逐框輸出包含精確 PR／ROC、正負分位數、特徵與轉移資料，留在本機私有收件區。
