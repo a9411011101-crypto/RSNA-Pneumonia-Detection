@@ -1,13 +1,16 @@
 import ast
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from xml.etree import ElementTree
+from zipfile import ZipFile
 
 import numpy as np
 
-from results.E6.plot_roi_pilot import render
+from results.E6.plot_roi_pilot import export_run, render
+from src.analysis import publish_receipt
 from src.e6_roi_pilot import (
     CONFIG, budget, cached_batch, candidate_metrics, cpu_evaluate, quality_records,
     read, roi_pixels, selected_fit, verify_baseline,
@@ -92,12 +95,37 @@ class RoiPilotTest(unittest.TestCase):
             self.assertEqual(result["bootstrap"]["candidate_ap"]["valid_draws"],5)
             payload={"run_id":cfg["run_id"],**result}
             json.dumps(payload,allow_nan=False)
-            render(payload,root)
-            svg=root/"roi-pilot-diagnostics.svg"
-            original=svg.read_bytes()
-            render(payload,root)
-            self.assertEqual(original,svg.read_bytes())
-            ElementTree.parse(svg)
+            plots=render(payload,root)
+            originals={p.name:p.read_bytes() for p in plots}
+            self.assertEqual(len(plots),3)
+            self.assertEqual(originals,{p.name:p.read_bytes() for p in render(payload,root)})
+            for svg in plots:
+                ElementTree.parse(svg)
+            candidate=result["arms"]["B"]["candidate"]
+            self.assertEqual(candidate["roc_fpr"][0],0)
+            self.assertEqual(candidate["roc_tpr"][-1],1)
+            self.assertIn(f'{candidate["ap"]:.4f}'.encode(),originals["roi-pilot-diagnostics.svg"])
+            run=root/"run"
+            run.mkdir()
+            for path in ("features","smoke","logs"):
+                (run/path).mkdir()
+            for path in ("run-manifest.json","features/manifest.json","smoke/batch-00000.json"):
+                (run/path).write_text("{}",encoding="utf8")
+            identity={key:sha256(b"{}").hexdigest() for key in ("run_sha256","features_sha256")}
+            summary=run/"summary.json"
+            summary.write_text(json.dumps(payload),encoding="utf8")
+            arms=[(root/f"lr-{arm}.json").replace(run/f"lr-{arm}.json") for arm in "ABC"]
+            publish_receipt(run,"result-manifest.json",[summary,*arms],identity)
+            archive=root/"results.zip"
+            export_run(run,archive)
+            with ZipFile(archive) as package:
+                self.assertIsNone(package.testzip())
+                for name,raw in originals.items():
+                    self.assertEqual(raw,package.read("plots/"+name))
+            summary.write_text("{}",encoding="utf8")
+            with self.assertRaisesRegex(ValueError,"Committed ROI result"):
+                export_run(run,root/"invalid.zip")
+            self.assertFalse((root/"invalid.zip").exists())
 
     def test_colab_cells_are_executable(self):
         path=CONFIG.parents[1]/"notebooks/RSNA_E6_ROI_Pilot.ipynb"
@@ -107,4 +135,7 @@ class RoiPilotTest(unittest.TestCase):
         self.assertTrue(all(ast.parse(src).body for src in code))
         self.assertIn('monitored("preflight")',code[1])
         self.assertIn('monitored("run")',code[2])
+        self.assertIn("--drive",code[1])
+        self.assertIn("--export-run",code[3])
+        self.assertIn("v1.1/e6-roi-quality-pilot-v1",code[1])
         self.assertIn("colab_files.download",code[3])

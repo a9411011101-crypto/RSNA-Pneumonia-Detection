@@ -1,5 +1,33 @@
 # 視覺化索引與維護
 
+## 永久維護規範
+
+每次完成實驗、診斷、模型比較、研究階段或重要決策，從下表檢查需要新增或更新的圖。如果資料或研究問題不適用，記下理由。具研究價值的視覺比較須有對應圖與證據。
+
+| 類別 | 視當次內容檢查 |
+| --- | --- |
+| 研究設計與決策 | 研究流程、模型架構、實驗對照、里程碑與研究進度、決策及後續方向 |
+| 表現與錯誤 | 結果與 AP／Precision／Recall／F1、Small／Medium／Large Recall、Background／Duplicate／Localization FP、Gain／Loss 與病灶救援 |
+| 分數與統計 | Confidence 與候選品質分布、PR／ROC、多 IoU、統計不確定性與信賴區間 |
+| 外部評估 | Kaggle Public／Private 歷史成績、可比較的內外部表現與目標達成 |
+
+優先採 SVG、PNG 或 Mermaid。以繁體中文為主、保留技術術語，使用低飽和莫蘭迪配色、一致字體、圖例、格式與跨圖方法識別。標明實驗、切分、樣本數、單位及基準，區分正式、探索、Oracle 與研究假設。檢查座標尺度、文字可讀性、裁切、重疊及圖例遮擋。正式數據圖記錄來源 JSON／CSV、Run ID、評估條件、版本與生成指令。重要圖直接嵌入相應 GitHub Markdown。
+
+優先更新現行比較圖及 README、里程碑、實驗報告、本索引、目標總覽、外部成績與決策紀錄。歷史快照保留原檔、來源及定位。依[交付驗收規範](reporting-workflow.md#交付驗收規範)個別回報渲染、數值及重現證據。
+
+## E6 ROI Quality Pilot
+
+| 圖表 | 來源與狀態 |
+| --- | --- |
+| [架構、A／B／C 與雙軌流程](../results/E6/roi-pilot-runbook.md#pilot-流程與-roi-示意) | 預登記與正式配置，已嵌入；實驗設計示意 |
+| [裁切、擴張與 Padding](../results/E6/roi-pilot-crop.svg) | 預登記座標及尺寸；純幾何示意 |
+| 候選 PR／ROC 與低信心固定背景 FP 預算 | **Pending**，Notebook Cell 4 從驗收後的 ROI Pilot 摘要生成 |
+| 偵測 AP、分類品質、病灶分層、錯誤與配對區間 | **Pending**，同一正式摘要生成。歷史分數不併入 |
+
+生成入口及渲染範圍見 [Pilot 驗收](../results/E6/roi-pilot-runbook.md#visualization-acceptance)。
+
+## 既有成果
+
 E7 × E5 診斷新增 [候選歸因](../results/E7/round2/lq-e5-attribution.svg)、[分類分布與分離](../results/E7/round2/lq-e5-separation.svg)、[小病灶與特徵瓶頸](../results/E7/round2/lq-e5-bottlenecks.svg) 與 [Oracle 比較](../results/E7/round2/lq-e5-oracle.svg)。互補矩陣及待審架構見 [診斷報告](../results/E7/round2/e1-transfer-complement.md)。
 
 E7 0.05 Holdout 新增 [Calibration／Holdout 增益與 CI](../results/E7/round2/e1-transfer-holdout-ci.svg)、[Recall／FP 取捨](../results/E7/round2/e1-transfer-holdout-tradeoff.svg) 與 [各尺寸 Recall](../results/E7/round2/e1-transfer-holdout-size.svg)，使用唯一 Freeze 的正式彙總。

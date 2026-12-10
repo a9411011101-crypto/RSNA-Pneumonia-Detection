@@ -15,7 +15,7 @@ PUBLIC = (
     "results/E7/round2/e1_transfer.py","results/E7/round2/e1_transfer_holdout.py",
     "results/E7/round2/e1_transfer_complement.py","results/E7/round2/verify_quality_pilot.py",
     "results/external/update_milestones.py","results/E7/decision_review.py",
-    "results/E6/roi-pilot-runbook.md","results/E6/plot_roi_pilot.py",
+    "results/E6/roi-pilot-runbook.md","results/E6/roi-pilot-crop.svg","results/E6/plot_roi_pilot.py",
     "notebooks/RSNA_E6_ROI_Pilot.ipynb","tests/test_e6_roi_pilot.py",
 )
 
@@ -24,7 +24,7 @@ def package(commit, output):
     revision=git("rev-parse","--verify",f"{commit}^{{commit}}").decode().strip()
     files=sorted([f for f in git("ls-tree","-r","--name-only",revision,"src").decode().splitlines()
                   if f.startswith("src/") and f.endswith(".py")]+list(PUBLIC))
-    manifest={"source_commit":revision,"version":"e6-roi-quality-pilot-v1","files":{}}
+    manifest={"source_commit":revision,"version":"e6-roi-quality-pilot-v1.1","files":{}}
     output.parent.mkdir(parents=True,exist_ok=True)
     with ZipFile(output,"x",ZIP_DEFLATED) as z:
         for name in files:

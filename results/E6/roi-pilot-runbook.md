@@ -11,7 +11,7 @@
 | `E0_rerun/splits/stage2_seed42_v1/{train_split.csv,val_split.csv,manifest.json}` | 重建四角色。Validation ID 僅驗互斥 |
 | `stage_2/{stage_2_train_labels.csv,stage_2_detailed_class_info.csv}` | SHA-256、原 1024 XYWH GT、三類及候選對齊 |
 | `dataset_cache/stage2_yolo512_seed42_v1.{zip,json}` | 只從驗明完整 SHA 的官方快取解出已選 Train PNG。ROI 依原候選座標重建，無 DICOM 重轉換 |
-| `E6/roi-quality/e6-roi-quality-pilot-v1/` | 新私有 Run。保留 LR、索引、批次、Manifest、圖與日誌 |
+| `E6/roi-quality/v1.1/e6-roi-quality-pilot-v1/` | v1.1 的獨立私有輸出。研究 Run ID 不變，保留 LR、索引、批次、Manifest、圖與日誌 |
 
 使用 [Torchvision ResNet18 IMAGENET1K_V1](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet18.html) [官方權重](https://download.pytorch.org/models/resnet18-f37072fd.pth)，本機直接下載後 SHA-256 `f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec`。Colab 自動下載並核對完整 SHA。E5-B 的 RSNA 權重有 853 張 quality-dev 曾參與擬合、214 張曾參與選模，維持隔離禁用。候選庫若不符原始回執，程式停止，無候選補生成路徑。
 
@@ -39,13 +39,15 @@ B 相較 A 是唯一主要對照。C 供獨立訊號診斷。依原三組按患�
 
 ## Colab 步驟及續跑
 
-1. 開啟 [Notebook](../../notebooks/RSNA_E6_ROI_Pilot.ipynb)，選 T4。上傳同一次交付的工具 ZIP 及 `.zip.sha256`。Cell 1 核對版本、CRC、路徑、成員及 SHA。保留 Colab 自帶配對的 Torch/Torchvision，由 GPU Smoke 檢查並固定在 Run。
+1. 開啟 [Notebook](../../notebooks/RSNA_E6_ROI_Pilot.ipynb)，選 T4。上傳 `rsna-e6-roi-quality-pilot-v1.1.zip` 與同名 `.zip.sha256`。Cell 1 核對版本、CRC、路徑、成員及 SHA。保留 Colab 自帶配對的 Torch/Torchvision，由 GPU Smoke 檢查並固定在 Run。已用 v1 啟動的 Run 應續用 v1 Notebook、ZIP 和原資料夾。
 2. Cell 2 掛載 Drive、列出缺件，CPU 核對來源與歷史 baseline。原件缺失時以該格回報為準，單獨從 Drive 對應目錄找回兩份 JSONL。Cell 2 在沒有 T4 的情況下也可先執行。
-3. Cell 3 下載／驗證權重、將需用的 PNG 放 SSD、先完成真實 Smoke 並驗證第二次讀取同批回執。再寫正式 ROI batches。中斷後使用同 ZIP、雜湊、T4 及 Drive Run 重跑 Cells 1–3。已寫回執的批次先驗證 SHA-256、序列錨與 dtype/shape。未有回執的暫存 batch 才能重做。Tool 不覆寫任何舊 E7 Run。
-4. Cell 4 在正式結果存在後生成 SVG，下載私有結果 ZIP，含 summary、LR 回執、特徵與 Run Manifest、批次回執、日誌及結果雜湊。Embedding 與索引留 Drive，回傳 ZIP 至本機 `_inbox/E6/`。分析圖、統計及是否 Go 依回傳結果登錄，空報告不可當成結果。
+3. Cell 3 下載／驗證權重、將需用的 PNG 放 SSD、先完成真實 Smoke 並驗證第二次讀取同批回執。再寫 ROI batches。中斷後使用同 ZIP、雜湊、T4 及 Drive Run 重跑 Cells 1–3。帶回執的批次驗證 SHA-256、序列錨與 dtype/shape 後顯示已驗證量、最近保存時間及續跑位置。20 秒 heartbeat 回報 GPU、CPU、RAM、SSD 與 Drive，真實進度由批次計數顯示。未有回執的暫存 batch 才能重做。
+4. Cell 4 驗證已完成的結果回執，再生成、顯示並封裝 SVG。下載的私有 ZIP 包含 summary、LR 回執、特徵與 Run Manifest、批次回執、執行日誌及結果雜湊。Embedding 與索引留 Drive，匯出日誌另存 `export-logs/`。回傳 ZIP 至本機 `_inbox/E6/`。可用 `python -m results.E6.plot_roi_pilot <summary.json> <圖表目錄>` 從同一摘要重繪。
+
+## Pilot 流程與 ROI 示意
 
 ```mermaid
-flowchart LR
+flowchart TD
     I["既有 Train-only 候選與原 PNG"] --> V["來源、座標和 baseline 對帳"]
     V --> A["十項特徵 A"]
     V --> R["T4 Smoke → 凍結 ROI embedding"]
@@ -55,7 +57,36 @@ flowchart LR
     A --> D["同一 dev、固定政策、共用患者抽樣"]
     B --> D
     C --> D
-    D --> G["雙軌 Pilot Gate｜後續 Transfer 另審"]
+    D --> G["共同風險護欄｜Overall／Small Recall"]
+    G --> Q["研究軌｜低信心救援與固定背景 FP 預算"]
+    G --> P["競賽研究軌｜高 IoU 品質與固定操作點 AP"]
+    Q --> X["依預登記 Pilot Gate 判定"]
+    P --> X
+    X --> Y["通過｜提出 E1 Transfer 申請"]
+    X --> Z["未達｜保留局部證據或停止"]
+    classDef base fill:#e2e7ec,stroke:#70859a,color:#283741;
+    classDef roi fill:#dee8df,stroke:#5f8271,color:#283741;
+    classDef third fill:#eae1d9,stroke:#a88873,color:#283741;
+    classDef decision fill:#ebe6ed,stroke:#96869f,color:#283741;
+    class I,V,A,D base;
+    class R,B,Q roi;
+    class C third;
+    class G,P,X,Y,Z decision;
 ```
 
-交付狀態分為工具／CPU synthetic 可驗、Colab GPU Smoke、正式 Train-only Pilot。正式運行前無 ROI 效益、耗時、競賽成績或新 Transfer 結論。
+![ROI 裁切、上下文與 Padding 示意](roi-pilot-crop.svg)
+
+## Visualization Acceptance
+
+| 圖表／功能 | 狀態與驗證範圍 |
+| --- | --- |
+| 架構、A／B／C、雙軌與決策 | 上方沿用的 Mermaid 已補全決策節點。門檻以本頁預登記表為準 |
+| ROI 原座標、上下文與輸入 | 上方 SVG 為幾何示意，對照固定 crop 設定，不含影像或研究結果 |
+| `roi-pilot-diagnostics.svg` | **Pending 正式結果**。PR／ROC、Candidate AP／AUC、固定背景 FP 預算 |
+| `roi-pilot-detection.svg` | **Pending 正式結果**。固定操作點 AP／Precision／Recall／F1、依 GT 尺寸 Recall、FP 類型、八個 IoU 分數 |
+| `roi-pilot-intervals.svg` | **Pending 正式結果**。B 對 A 的配對區間及各尺寸命中新增／失去 |
+| 監控與匯出 | 批次進度與 Resume 核對、20 秒 Heartbeat、CPU／GPU／RAM／SSD／Drive、即時日誌與結果封裝。真實 Colab／T4 待驗 |
+
+正式數據圖先由 Cell 4 從同一已提交摘要生成。取得並驗收私有結果後，將適合公開的圖直接嵌入正式結果頁。合成測試圖只用於驗證生成程式。
+
+本機以 Edge 渲染 840／420 px 的 SVG 排版，確認中文字型與文字邊界，並以 Mermaid 渲染設計流程及研究里程碑。正式結果圖與真實 Colab 頁面仍待驗收。

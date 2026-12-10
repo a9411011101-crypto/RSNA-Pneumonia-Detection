@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜永久視覺化驗收與 E6 ROI 工具 v1.1
+
+- 將視覺化盤點、獨立驗收表與實驗交付格式寫入根目錄協作規範與報告流程。補充 ROI 設計圖、Drive 監控、批次回執顯示與結果匯出三份圖表。v1 保留，正式 ROI 結果與 Colab 渲染待驗。 [交付驗收規範](reporting-workflow.md#交付驗收規範) · [ROI 圖表與操作](../results/E6/roi-pilot-runbook.md#visualization-acceptance)
+
 ## 2026-12-10｜E6 ROI Quality Pilot 交付準備
 
 - 完成競賽解法、YOLOv8 定位品質與雙軌 Pilot 預登記。Colab 工具含原 baseline 對帳、凍結 ROI、私有批次續跑、Train-only LR 與結果封裝。正式執行待私有逐框原件及 T4。 [執行手冊](../results/E6/roi-pilot-runbook.md) · [競賽與文獻](../results/E6/competition-methods.md)

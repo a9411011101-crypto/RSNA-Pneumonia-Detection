@@ -16,8 +16,15 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
-def resources(work):
-    disk = shutil.disk_usage(work).free / 2**30
+def disk_status(path):
+    try:
+        usage = shutil.disk_usage(path)
+        return f"{usage.free / 2**30:.1f} GiB free / {usage.total / 2**30:.1f} GiB total"
+    except OSError:
+        return "unavailable"
+
+
+def resources(work, drive=None):
     try:
         import psutil
         ram = f"{psutil.virtual_memory().available / 2**30:.1f} GiB free"
@@ -36,7 +43,8 @@ def resources(work):
         gpu = gpu or "GPU unavailable"
     except (OSError, subprocess.SubprocessError, ValueError):
         gpu = "GPU unavailable"
-    return f"{gpu} | CPU {cpu} | RAM {ram} | disk {disk:.1f} GiB free"
+    drive_status = f" | Drive {disk_status(drive)}" if drive is not None else ""
+    return f"{gpu} | CPU {cpu} | RAM {ram} | disk {disk_status(work)}{drive_status}"
 
 
 class ProgressState:
@@ -90,7 +98,8 @@ def checkpoint_status(folder):
     return " | no committed epoch receipt"
 
 
-def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoints=None, cwd=None, progress=None):
+def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoints=None, cwd=None,
+                 progress=None, drive=None):
     """Stream both child channels and keep one complete log per invocation."""
     if not 10 <= heartbeat_seconds <= 30:
         raise ValueError("Heartbeat interval must be between 10 and 30 seconds")
@@ -115,12 +124,13 @@ def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoi
                     observed = progress.describe() if progress is not None else (
                         f"work progress unknown | elapsed {perf_counter()-start:.1f}s | "
                         "use native worker counters when available")
-                    report(f"Heartbeat | monitor alive | {process} | {observed} | {resources(work)}"
+                    report(f"Heartbeat | monitor alive | {process} | {observed} | {resources(work, drive)}"
                            f"{checkpoint_status(checkpoints)}")
                 except OSError as error:
                     print(f"[{name}] Warning | heartbeat report unavailable: {error}", flush=True)
 
-        report(f"Running | log {log}{checkpoint_status(checkpoints)}")
+        report(f"Running | log {log}{checkpoint_status(checkpoints)}"
+               + (f" | {resources(work, drive)}" if drive is not None else ""))
         try:
             child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cwd)
         except OSError as error:
@@ -161,6 +171,7 @@ def main():
     parser.add_argument("--stage", required=True)
     parser.add_argument("--log-dir", required=True, type=Path)
     parser.add_argument("--work", default=Path.cwd(), type=Path)
+    parser.add_argument("--drive", type=Path, help="Report filesystem capacity for a mounted Drive path")
     parser.add_argument("--checkpoints", type=Path)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -168,7 +179,7 @@ def main():
     if not command:
         parser.error("Provide a child command after --")
     raise SystemExit(run_streamed(command, name=args.stage, log_dir=args.log_dir,
-                                  work=args.work, checkpoints=args.checkpoints))
+                                  work=args.work, checkpoints=args.checkpoints, drive=args.drive))
 
 
 if __name__ == "__main__":

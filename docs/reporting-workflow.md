@@ -4,9 +4,9 @@
 
 新工具與改版須顯示整體階段、當前工作的實際完成數、elapsed／ETA／預計完成時間。已知總量用 tqdm 顯示 epoch、batch、影像、檔案或位元組；異質階段不以平均階段耗時推算 ETA，無法估算時標示未知。訓練顯示原生 Loss、驗證指標及已提交 checkpoint，Resume 位置以驗收後的回執與 trainer 訊息為準。
 
-每 10～30 秒須有 heartbeat，回報 GPU 使用率、VRAM、RAM、磁碟；裝置或資料不可取得時標示 unavailable。分開記錄 Running、Completed、Failed、Warning，以及由實際恢復流程確認的 Resuming。stdout／stderr 即時合流並逐程序保存完整私有日誌，錯誤保留原內容及退出碼。進度依實際完成單位更新，避免重複訊息與虛構進度。測試至少包含正常與失敗 subprocess、記錄可讀性、未完成 checkpoint 及版本隔離。監控只做觀測，不更動正式參數、結果、評分或實驗回執。
+每 10～30 秒須有 heartbeat，回報 GPU 使用率、VRAM、CPU、RAM、工作磁碟及已掛載 Drive 的可用容量。裝置或容量讀不到時標示 unavailable。分開記錄 Running、Completed、Failed、Warning，以及由實際恢復流程確認的 Resuming。stdout／stderr 即時合流並逐程序保存完整私有日誌，錯誤保留原內容及退出碼。顯示已核對的 checkpoint 或批次回執、最近保存時間與續跑位置。適用的訓練同時呈現 epoch、batch、Training／Validation Loss、評估指標趨勢、Learning Rate 與 Best Checkpoint。測試至少包含正常與失敗 subprocess、記錄可讀性、未完成 checkpoint 及版本隔離。監控只做觀測，不更動正式參數、結果、評分或實驗回執。
 
-`python -m src.execution_monitor --stage STAGE --log-dir PRIVATE_LOG_DIR --work WORK_DIR -- <command>` 可包裝長時間 CLI；以 `--checkpoints EPOCH_RECEIPT_DIR` 選擇顯示最近回執。新 Notebook 可使用 `run_streamed` 與 `ProgressState` 接入，並用 `from google.colab import files as colab_files` 下載。Heartbeat 的程序存活與工作計數分開呈現。既有正式封存 Notebook 按各自版本保存。
+`python -m src.execution_monitor --stage STAGE --log-dir PRIVATE_LOG_DIR --work WORK_DIR -- <command>` 可包裝長時間 CLI。加 `--drive DRIVE_DIR` 回報掛載容量，或用 `--checkpoints EPOCH_RECEIPT_DIR` 顯示最近的 epoch 回執。新 Notebook 可使用 `run_streamed` 與 `ProgressState` 接入，並用 `from google.colab import files as colab_files` 下載。Heartbeat 的程序存活與工作計數分開呈現。既有正式封存 Notebook 按各自版本保存。
 
 正式實驗、Freeze、外部驗證、最佳方法更新、研究決策、階段結案及 Checkpoint 必須完成視覺化與研究導覽的增量同步。只受新證據影響的現行圖重新生成，歷史快照保留其來源與版本。 [固定維護與驗收清單](visualization-index.md)
 
@@ -71,6 +71,45 @@ E2～E6 的匯出可集中放入 `_inbox/EX/`。先遞迴盤點資料夾及封�
 - 檢查 README 到指南、實驗、正式結果、公開圖的每段相對連結。從連結所在目錄解析相對路徑，確認大小寫及檔案存在，再核對 Markdown 標題錨點與 GitHub 對應規則。私有路徑保留為文字。
 - 用 `git status`、`git diff --check` 和擬提交檔案清單驗證範圍。只改文件時做連結、來源、數字及圖檔檢查。若變更程式或產圖流程，執行相關測試並區分 CPU、人工資料與真實 GPU 的驗證結果。
 - 保留 E0／E1 歷史正式結果及每個 Run 的身份。若後來取得新證據，在對應現有頁面增補來源、日期和核對狀態。新的實驗或重跑用新 Run ID 和增量變更，沿用實際 Git 歷史。未獲明確要求時，留在本機供審查。
+
+## 交付驗收規範
+
+每次實驗交付摘要使用以下固定表格，針對執行、成果或工具交付填寫本次證據及連結。適用但尚未驗證的項目記 **PARTIAL** 並寫明待驗原因，已觀察到不符記 **FAIL**。**PASS** 需要實際驗收證據，**N/A** 需交代本次不適用原因。計畫中的圖可另外標記 **Pending**，並記錄所需來源。
+
+| 驗收項目 | 判定 | 證據／連結 |
+| --- | --- | --- |
+| 資料來源與隔離 |  |  |
+| 實驗設計與執行 |  |  |
+| 數值與評分契約 |  |  |
+| 程式與測試 |  |  |
+| 即時執行監控 |  |  |
+| 研究成果視覺化 |  |  |
+| 圖表風格與排版 |  |  |
+| 圖表數值一致性 |  |  |
+| 圖表可重現性 |  |  |
+| GitHub 圖表嵌入 |  |  |
+| 研究里程碑更新 |  |  |
+| 隱私與安全 |  |  |
+| Git 同步 |  |  |
+
+### Visualization Acceptance
+
+另外獨立列出下列 12 項的 PASS／PARTIAL／FAIL／N/A、證據與缺口，不併入一般測試摘要。附本次新增／更新圖表清單、可直接閱讀的連結、待完成圖表與補件。SVG 結構、檔案數量及連結檢查可作佐證，渲染及畫面檢查各自記錄實際環境與結果。
+
+| # | 驗收項目 |
+| --- | --- |
+| 1 | 必要圖表是否完整 |
+| 2 | 繁體中文、莫蘭迪色系與跨圖識別是否一致 |
+| 3 | 圖表數值與正式來源及評分契約是否一致 |
+| 4 | 是否可依來源、版本與指令重現 |
+| 5 | 是否實際渲染，註明本機／GitHub／Colab 環境 |
+| 6 | 是否檢查文字重疊、裁切、跑版與圖例遮擋 |
+| 7 | GitHub Markdown 是否正確嵌入重要圖表 |
+| 8 | 圖檔及引用連結是否有效 |
+| 9 | 研究里程碑及歷史比較是否同步 |
+| 10 | 是否通過隱私與公開資料檢查 |
+| 11 | 長時間工作是否已實測真實進度視覺化 |
+| 12 | 尚未完成或不可驗證的項目及其影響 |
 
 ## 私有收件清理驗收
 

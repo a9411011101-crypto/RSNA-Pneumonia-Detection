@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from src.execution_monitor import ProgressState, checkpoint_status, run_streamed
+from src.execution_monitor import ProgressState, checkpoint_status, disk_status, run_streamed
 
 
 class ExecutionMonitorTest(unittest.TestCase):
@@ -48,3 +48,15 @@ class ExecutionMonitorTest(unittest.TestCase):
         self.assertIn("finish",state.describe())
         with self.assertRaises(ValueError):
             state.update(43,"Completed")
+
+    def test_monitor_reports_drive_separately_and_allows_unavailable_mount(self):
+        with TemporaryDirectory() as temp:
+            folder=Path(temp)
+            console=io.StringIO()
+            with contextlib.redirect_stdout(console):
+                code=run_streamed([sys.executable,"-u","-c","print('ok')"],name="drive-test",
+                                  log_dir=folder,work=folder,drive=folder/"mount-missing")
+            self.assertEqual(code,0)
+            self.assertIn("GiB free",disk_status(folder))
+            self.assertIn("Drive unavailable",console.getvalue())
+            self.assertIn("Completed | exit 0",console.getvalue())

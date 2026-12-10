@@ -324,23 +324,34 @@ def extract_all(records, images, model, run, config):
     new_roi=0
     started=perf_counter()
     torch.cuda.reset_peak_memory_stats()
-    with work_progress("Frozen ResNet18 embeddings",math.ceil(len(records)/batch),unit="batch") as tick:
+    total_batches=math.ceil(len(records)/batch)
+    saved_utc=None
+    with work_progress("Frozen ResNet18 embeddings",total_batches,unit="batch") as tick:
         for offset in range(0,len(records),batch):
             items=records[offset:offset+batch]
+            batch_index=offset//batch
             before=perf_counter()
-            values,cached=cached_batch(feature_dir,offset//batch,keys[offset:offset+len(items)],width,
+            values,cached=cached_batch(feature_dir,batch_index,keys[offset:offset+len(items)],width,
                                      lambda:extract_batch(items,images,model,config["crop"]))
+            receipt=feature_dir/f"batch-{batch_index:05d}.json"
+            stamp=datetime.fromtimestamp(receipt.stat().st_mtime,timezone.utc)
+            saved_utc=max(stamp,saved_utc) if saved_utc else stamp
             chunks.append(values)
+            if cached and not resumed:
+                event("Resuming | verified an existing ROI batch receipt")
             resumed+=len(values) if cached else 0
             if not cached:
                 new_roi+=len(values)
                 elapsed_new+=perf_counter()-before
             completed=min(offset+len(items),len(records))
             eta=(len(records)-completed)*elapsed_new/new_roi if new_roi else None
-            tick(roi=f"{completed}/{len(records)}",cached_roi=resumed,
+            tick(roi=f"{completed}/{len(records)}",cached_roi=resumed,next_batch=f"{batch_index+1}/{total_batches}",
+                 saved_utc=saved_utc.isoformat(timespec="seconds"),
                  eta_s=f"{eta:.1f}" if eta is not None else "unknown",
                  finish_utc=(datetime.now(timezone.utc)+timedelta(seconds=eta)).isoformat(timespec="seconds")
                  if eta is not None else "unknown")
+    event(f"Verified ROI batches {total_batches}/{total_batches} | reused ROI {resumed} | "
+          f"latest receipt UTC {saved_utc.isoformat(timespec='seconds') if saved_utc else 'unavailable'}")
     members=sorted([feature_dir/"index.json",*feature_dir.glob("batch-*.json"),*feature_dir.glob("batch-*.npy")])
     if len(members)!=2*len(chunks)+1:
         raise ValueError("Unexpected cache members")
@@ -353,19 +364,23 @@ def extract_all(records, images, model, run, config):
                                    "peak_cuda_bytes":torch.cuda.max_memory_allocated()}
 
 
-def candidate_metrics(y,p):
-    from sklearn.metrics import precision_recall_curve
+def candidate_metrics(y,p,*,include_roc=False):
+    from sklearn.metrics import precision_recall_curve, roc_curve
 
     if not any(y) or all(y):
         return {"positive":int(sum(y)),"negative":int(len(y)-sum(y)),"ap":None}
     precision,recall,_=precision_recall_curve(y,p)
     checkpoints=np.linspace(0,1,101)
-    return {"positive":int(sum(y)),"negative":int(len(y)-sum(y)),
+    report={"positive":int(sum(y)),"negative":int(len(y)-sum(y)),
             "ap":average_precision_score(y,p),"roc_auc":roc_auc_score(y,p),
             "precision_at_strict_050":float(np.mean(y[p>.50])) if (p>.50).any() else None,
             "recall_at_strict_050":float(sum(y[p>.50])/sum(y)),
             "pr_curve_recall_grid":checkpoints.tolist(),
             "pr_curve_precision_envelope":[float(max(precision[recall>=r],default=0.)) for r in checkpoints]}
+    if include_roc:
+        false_positive,true_positive,_=roc_curve(y,p)
+        report.update(roc_fpr=false_positive.tolist(),roc_tpr=true_positive.tolist())
+    return report
 
 
 def budget(y,p,background,fraction,weights=None,small=None):
@@ -488,7 +503,7 @@ def cpu_evaluate(rows,fit,dev,embed,config,cuts,run):
             for label,mask in (("Small_box",areas<=cuts[0]),("Medium_box",(areas>cuts[0])&(areas<=cuts[1])),
                                ("Large_box",areas>cuts[1])):
                 target_groups[label]=candidate_metrics(target[mask],score[mask])
-            report[name]={"candidate":candidate_metrics(target,score),"high_iou":candidate_metrics(high,score),
+            report[name]={"candidate":candidate_metrics(target,score,include_roc=True),"high_iou":candidate_metrics(high,score),
                 "subgroups":target_groups,"geometric_iou_ap":{f"{t:.2f}":candidate_metrics(
                     np.asarray([r["iou"]>t for r in dev]),score)["ap"] for t in (.4,.45,.5,.55,.6,.65,.7,.75)},
                 "low_confidence_budget":{str(rate):budget(target[low],score[low],bg[low],rate,small=small[low])
@@ -532,7 +547,8 @@ def cpu_evaluate(rows,fit,dev,embed,config,cuts,run):
             "recall_guard":bool(recall_safe),"low_subgroup_sufficient":bool(enough),"candidate_ap_delta":delta,
             "high_iou_ap_delta":high_delta,"low_positive":int(sum(target&low)),
             "low_small_positive":int(sum(small&low)),"low_background":int(sum(bg&low)),
-            "fit":len(fit),"dev":len(dev),"arms":report,"bootstrap":stats,"changes_vs_A":changes,
+            "fit":len(fit),"dev":len(dev),"dev_images":len(rows["quality_dev"]),
+            "arms":report,"bootstrap":stats,"changes_vs_A":changes,
             "wall_seconds":perf_counter()-started}
 
 
@@ -542,7 +558,8 @@ def run(args):
     if args.run.name!=config["run_id"] or not args.run.resolve().is_relative_to(
             (args.project/"E6/roi-quality").resolve()):
         raise ValueError("Use the assigned private Drive run directory E6/roi-quality/e6-roi-quality-pilot-v1")
-    with work_progress("ROI Pilot",5,unit="stage") as tick:
+    with work_progress("ROI source preflight" if args.action=="preflight" else "ROI Pilot",
+                       2 if args.action=="preflight" else 5,unit="stage") as tick:
         rows,original,historical,hashes,roles_hash,cache_sha=load_inputs(args.project,args.evidence)
         tick()
         records={role:quality_records(rows[role],cuts,role) for role in ROLES}
