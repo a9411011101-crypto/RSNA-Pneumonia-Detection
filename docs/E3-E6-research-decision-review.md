@@ -1,6 +1,8 @@
 # E3～E6 研究決策
 
-E7 路線 B 的隔離 Pilot 通過 Train-only 開發閘門，後續經唯一 0.05 Freeze 完成 Holdout 與外部驗證，維持 Research Value。E5 在固定 Calibration 的新增命中與新增背景框可分離度不足，建議停止追加本輪融合，交接 E6 審查。 [Pilot 結果](../results/E7/round2/quality-pilot-results.md) · [互補性診斷與決策](../results/E7/round2/e1-transfer-complement.md)
+E6 Phase 1 已完成 Calibration 元件篩選。B 固定加權未改善 AP，A-only 的可判別訊號弱，E2／E4-H 的獨有命中缺乏部署級選擇，建議以 A 作平衡結案、保留 B 為分數導向。 [最新 E6 決策](../results/E6/README.md)
+
+E7 路線 B 的隔離 Pilot 通過 Train-only 開發閘門，後續經唯一 0.05 Freeze 完成 Holdout 與外部驗證，維持 Research Value。E5 在固定 Calibration 的新增命中與新增背景框可分離度不足，當時建議停止追加本輪融合，交接 E6 審查。 [Pilot 結果](../results/E7/round2/quality-pilot-results.md) · [互補性診斷與決策](../results/E7/round2/e1-transfer-complement.md)
 
 路線 B 的單 detector 隔離 Pilot 已取得研究者核准，Colab 工具已準備並待執行。只評估 Train-only dev，完整 Go／Research Value／No-Go 依固定閘門；E1 Calibration、Holdout 與 Kaggle 另待授權。 [Pilot 手冊](../results/E7/round2/learned-quality-pilot-runbook.md)
 

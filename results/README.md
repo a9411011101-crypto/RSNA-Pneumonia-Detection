@@ -1,5 +1,7 @@
 # 實驗結果
 
+- [E6 Phase 1｜有效元件、四方向篩選與待審整合協議](E6/README.md)
+
 E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗收](E7/round2/soft-nms-dual-holdout.md)
 
 雙候選 Stage 2 CSV 已驗收，公開回執含雜湊、框數與確定性重跑。 [公開回執](E7/round2/soft_nms_dual_export_receipt.json)

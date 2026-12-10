@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E6 Phase 1 報告分開呈現四方向的診斷、Oracle 理論反事實與可部署證據。單模型 A 是建議平衡結案方案。E2 的獨有命中與反事實增益可報告為局部能力，尚無可實現的選框方案。 [篩選結果與待審協議](../results/E6/README.md)
+
 E7 互補性以固定 Calibration 描述。建議展示「共同跨越入場門檻」及「E5 在新增框群缺乏可分離程度」，Oracle 明列不可部署。正式 0.05 的 Research Value 與排名沿用現有紀錄。 [報告、圖表與方法矩陣](../results/E7/round2/e1-transfer-complement.md)
 
 雙候選正式報告分列 Balanced 0.050 與 Score-oriented 0.100，含 Bonferroni 區間與漏檢取捨。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)

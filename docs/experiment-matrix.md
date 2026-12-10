@@ -19,7 +19,7 @@ Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。
 | [S1](../results/S1/README.md) | 完成，探索性診斷 | 固定 E1 候選、GT 與配對 | 902 FN 中 839 個有合格的低信心候選，僅為診斷 | — | — | [Manifest](../results/S1/manifest.json) |
 | [S2](../results/S2/README.md) | 完成，固定網格 | E3 Calibration 五倍率，凍結後 Holdout | RSNA-style AP 選回 1.00，Calibration 0.176668 | — | — | [Manifest](../results/S2/manifest.json) |
 | [E5](../experiments/E5.md) | Completed | 分類融合對照原 E1 與 detector-only 門檻 | Holdout RSNA-style AP：F3 0.191873，D0／D1 0.191981；95% CI 跨零 | — | — | [E5-B 驗收](../results/E5/README.md) |
-| [E6](../experiments/E6.md) | Planned | 依有效結果選元件併入整合及消融 | — | — | — | — |
+| [E6](../experiments/E6.md) | Phase 1 完成 | A/B、Learned Quality、E2 與 E4-HNM 潛力篩選 | 建議沿用 A | — | — | [Calibration 證據](../results/E6/README.md)，正式整合待審 |
 | [S3](../results/S3/README.md) | Completed | E1 候選品質與 Oracle，E1／E4-H Calibration 互補 | E4-H 獨有 89 個命中，33 Small | — | — | [互補性回執](../results/E7/round1/external-acceptance.md) |
 | [External Evaluation](../results/external/README.md) | Completed（截圖證據） | 跨模型 Stage 2 後期提交 | [同切分比較與限制](internal-evaluation-reliability.md) | 見結果索引 | 見結果索引 | [首批矩陣](../results/external/external_evaluation_summary.csv) |
 | [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |

@@ -34,7 +34,7 @@ flowchart TB
       L -.-> C
     end
     subgraph P6["階段六｜最終整合與研究結案"]
-      E6("Planned｜E6 最小整合與消融<br/>最終模型、報告及重現封存")
+      E6("E6 既有元件篩選完成<br/>建議保留單模型 A<br/>最終消融與結案待審")
       CP3("Conditional｜Checkpoint 3")
       E6 -.-> CP3
     end

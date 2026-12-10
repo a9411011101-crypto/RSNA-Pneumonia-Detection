@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E6 Phase 1 潛力篩選
+
+- 驗證 E2 Calibration 封存，完成一次固定 B＋品質診斷、A-only 選框及 E2 Oracle。E2 有獨有命中，既有信號不足以部署；建議保留 A 並停止新融合。本輪沒有新 Freeze。 [篩選報告](../results/E6/README.md)
+
 ## 2026-12-10｜E7 Learned Quality × E5 互補性診斷
 
 - 固定 Calibration 完成逐框歸因、E5 分離與 Oracle 評分。0.05 新增命中 7、背景 FP 25，E5 AUC 0.497。建議停止追加融合並將證據交接 E6 審查。自主預算仍餘 2 次。 [診斷報告](../results/E7/round2/e1-transfer-complement.md)
