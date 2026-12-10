@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [E6 既有候選互補](../results/E6/existing-rescue-complement.md)｜Calibration 中 E2／E4-H 在原圖與翻轉封存之外的 GT 覆蓋，來源為同頁公開 JSON。
+
 - [E6 異質 detector 選擇性救援](../results/E6/heterogeneous-rescue-proposal.md)｜B＋E2 定點與 A＋E4-H／E2 獨立小框，待核准設計圖。
 
 - [E6 Multi-IoU 四臂正式比較](../results/E6/multi-iou-results.md)｜固定代理 dev、AP、背景 FP、低信心及八個 IoU，含獨立視覺化驗收。

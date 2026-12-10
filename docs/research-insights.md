@@ -44,6 +44,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 直接證據
 
+主線 B 的獨立 Calibration 診斷確認 B 與 TTA 在 IoU >.50 共同命中 457，TTA 獨有 95，B 獨有 0。P1 的兩個獨有 Small 由 E2 donor 命中。E2／E4-H 在原圖與翻轉完整封存之外各覆蓋 8／12 個 GT，仍缺乏可信選框訊號，保留 Research Value 並停止局部整合提案。[主線 B 正式報告](../results/E6/existing-rescue-complement.md)
+
 來源為 CPU Run `e6-background-ap-diagnostic-v1`。四個凍結方法以相同八 IoU 門檻重算，Calibration 2,668 張用於形成提案，歷史 Holdout 2,669 張供描述。 [設定與回執](../results/E6/background-ap-diagnostic.md) · [彙總 JSON](../results/E6/background-ap-diagnostic.json)
 
 1. **背景 FP 框數與逐影像 AP 代價不同。** 一張背景片已有框時，增加框數仍只貢獻同一個零分。原空的背景片新增預測才會增加一個零分分母項。陽性片已在分母，新增框可透過匹配與排序改變分子。
