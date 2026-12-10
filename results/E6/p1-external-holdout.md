@@ -30,3 +30,11 @@ Colab 的 Git 遠端讀取在認證階段返回 status 128。初始化改為驗�
 CPU 前置 Cell 在 GPU 前檢查正式快取 ZIP 成員、Validation 角色、Test DICOM 與 Sample 及兩個原始 ZIP SHA。新工具只抽取正式 Validation PNG 原位元，保留影像順序與既有翻轉設定。批次與日誌寫入新 flip-v1.3 目錄。實際 Drive 與 GPU 待研究者續跑。
 
 v1.3 ZIP SHA-256 為 `388bfbac038ea306d5ad75305c704436341a25b516e8b9d311067983e6128f45`，來源 commit `6fe3b47aff0cefe0ae2c617ee96033871e852ba7`。隔離啟動、來源 Freeze、三個 CLI 載入及 10 項增量測試通過。 [Colab Notebook](../../notebooks/RSNA_E6_External_Execution.ipynb)
+
+## v1.4｜翻轉批次契約與 GPU Smoke
+
+v1.3 在第一個批次寫入後交由通用 Stage 2 reader 讀回，缺少 native size，引發 KeyError。Validation PNG 的真實解碼尺寸以 source_png_size 記錄，Test size 為 DICOM native W/H。兩者 frame_size 均為候選的 512×512 flipped XYXY 窗格。專用 validator 在寫入前及讀回時核對欄位、型別、候選範圍與 ID 順序，通用批次仍驗 provenance、內容與 Manifest SHA。匹配轉接先換算至 1024 XYWH，再由既有 TTA matcher 反轉一次。
+
+v1.4 另用 flip-v1.4 私有目錄。v1.3 失敗批次不沿用、不清除。三組各首 16 張正式 E1 GPU Smoke 須通過實際推論、批次與 Manifest 回讀，續跑會重新驗既有回執。GPU Smoke 實際 Colab 尚待驗。CPU 已驗合成批次寫入、模擬中斷、續跑、讀回、格式拒絕、Manifest 竄改拒絕及座標映射。P1 已由研究者回報手動提交，Private 0.13961、Public 0.05555，本項工具修復未獨立核對分數截圖或伺服器端位元。
+
+工具 ZIP SHA-256 `7602a304bf6981f555ca8cb26308b8bc90ffb1f1db82605dad9a9e7b76bc2c57`，來源 commit `a909375c31b52e49bcda99e38ae53c80d222825e`。
