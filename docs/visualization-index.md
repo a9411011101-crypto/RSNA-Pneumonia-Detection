@@ -85,3 +85,4 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 - [E6 背景與定位 Oracle 圖](../results/E6/background-ap-diagnostic.svg) 取自 CPU Run `e6-background-ap-diagnostic-v1`。 [視覺化驗收](research-insights-acceptance.md)
 
 - [E6 固定 E5-B 選擇性背景抑制圖](../results/E6/e5-background-gate-calibration.svg) 取自 CPU Run `e6-e5-background-gate-calibration-v1`，正式判定 FAIL。 [結果與 Visualization Acceptance](../results/E6/e5-background-gate-calibration.md)
+E6 定位診斷的配對 AP 區間圖使用正式 Calibration 彙總，可由對應程式重繪。[圖與驗收](../results/E6/tta-localization.md#visualization-acceptance)

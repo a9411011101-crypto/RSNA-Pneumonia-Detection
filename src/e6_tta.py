@@ -19,7 +19,7 @@ def inverse(box):
     return [s,c,1024-x-w,y,w,h]
 
 
-def match(original, flipped):
+def match(original, flipped, *, include_source_index=False):
     flipped = [inverse(b) for b in flipped]
     ious = [[overlap(a[2:],b[2:]) if a[1]==b[1] else 0. for b in flipped] for a in original]
     edges = sorted((-v,i,j) for i,row in enumerate(ious) for j,v in enumerate(row) if v>=.50)
@@ -42,6 +42,8 @@ def match(original, flipped):
                          "log_width":math.log(fw/w),"log_height":math.log(fh/h),
                          "neighbors":sum(k>=.5 for k in ious[i]),
                          "stronger_neighbors":sum(k>=.5 and b[0]>s for k,b in zip(ious[i],flipped))})
+        if include_source_index:
+            features[-1]["flip_index"] = j
     return features
 
 

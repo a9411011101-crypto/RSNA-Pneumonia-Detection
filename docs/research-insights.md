@@ -6,6 +6,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 假設如何演變
 
+2026-12-11 補充診斷修正前次定位選框 No-Go 的證據解讀為 INCONCLUSIVE。正式 Calibration 的同病灶座標 Oracle 提升 AP +0.006525，較高 confidence 選框則為 −0.000386。互補存在，可信的可部署方向仍待證實。[補充診斷](../results/E6/tta-localization.md)
+
 | 階段 | 觀察如何改變下一個問題 |
 | --- | --- |
 | E0～E2 | 延長訓練後召回改善、誤報增加。容量對照中，E2 原生 mAP 略升，固定診斷 Recall 下降，因此以 E1 為低成本參照，開始看同圖錯誤轉移。 [研究決策](E3-E6-research-decision-review.md#研究問題與證據) |

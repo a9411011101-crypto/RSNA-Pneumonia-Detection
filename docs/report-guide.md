@@ -1,5 +1,7 @@
 # 組員報告指南
 
+TTA 定位補充診斷以 D0／D1／D2 固定框數與分數，呈現同病灶互補及 confidence 選框限制。[定位診斷與圖](../results/E6/tta-localization.md)
+
 E6 當前設計比較異質 detector 的定點救援與獨立小框救援。以既有 Oracle 說明空間，並列重疊誤報反證，兩案均待正式核准。 [設計圖與比較條件](../results/E6/heterogeneous-rescue-proposal.md)
 
 E6 TTA v1.1 已有探索結果。報告建議並列 T0 原分數、T1 單調位移與 T2 一致性，交代 AP 點估計改善、背景 FP 超限及兩個配對區間跨 0。 [正式結果及比較圖](../results/E6/tta-v11-results.md)
