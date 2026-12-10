@@ -202,3 +202,5 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 - E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)
 
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](../results/E6/p2-calibration.md)
+
+- 2026-12-10 登記 E6 P1／TTA 探索性外部驗證待審策略。自主預算已由 6 提高至 8，已用仍為 4。 [固定驗證提案](../results/E6/exploratory-external-plan.md)
