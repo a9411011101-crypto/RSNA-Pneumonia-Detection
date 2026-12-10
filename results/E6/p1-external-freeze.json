@@ -1,0 +1,36 @@
+{
+  "protocol": "e6-joint-exploratory-v1",
+  "candidate": "P1",
+  "status": "algorithm frozen; CSV pending",
+  "rule": {
+    "donor_gt": 0.1,
+    "weak_gt": 0.05,
+    "weak_le": 0.1,
+    "B_iou_lt": 0.2,
+    "mutual_iou_ge": 0.5,
+    "max_added": 1
+  },
+  "B_policy": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.1,
+    "tie_break": "ascending original candidate index"
+  },
+  "calibration_sha256": "2e03d6b2e550459c08114f4da4a3230d4d9cfcb3580669ca476e801f326a4bbc",
+  "joint_protocol_sha256": "1da3b9c8e3264894e89c5687467d64457304c65c0a343548e6f91f166464062f",
+  "selection_source_sha256": "6323e4e317f1af0cea134d997dd84478551a18cc313ef73cf3e7efbbd8aa26f1",
+  "E2_test_manifest_sha256": "9f94dfab5d50062715365132e975f0cde20fb95fc163591a5f0f3db3c4ec84d7",
+  "preflight_sha256": "1020e6aaad93d4e5f554e4eb0aa36021636bd9e65050ce056ec97a894df495df",
+  "test_settings": {
+    "checkpoint_sha256": "28addde7606d518c9318975c2364e2deb4ebede8cdc7cfc57f4060a5e919aa6b",
+    "test_zip_sha256": "c4297e18388f81adccd6712d5eb82c8c2d0c5c8c57d72f11bddee06ac030ec8e",
+    "sample_sha256": "12317532c65ce2a92a31159fb84b3cc4deb7ab832f423a294d0ddbac5f309498",
+    "candidate_floor": 0.001,
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "batch": 16,
+    "coordinates": "512x512 XYXY; native width,height stored per image; array order is candidate rank",
+    "preprocessing": "native uint8 Pillow bilinear 512; repeat grayscale to three channels"
+  }
+}
