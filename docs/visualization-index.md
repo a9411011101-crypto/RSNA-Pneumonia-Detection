@@ -31,6 +31,8 @@
 
 ## E6 補件與 TTA 待核准設計
 
+- [ROI 凍結模型 fit／dev 比較](../results/E6/roi-frozen-fit-dev.svg) 由已驗收的 v1 補件計算。TTA 為工具備妥，正式實測待執行。 [工具與驗收](../results/E6/roi-tta-delivery.md)
+
 - [ROI 補件與凍結模型診斷流程](../results/E6/roi-supplement.md#私有補件後的-cpu-診斷) 由既有 v1 Run／Feature Manifest 與私有資料交付契約建立。
 - [TTA 機制、配對、對照與決策](../results/E6/tta-consistency-protocol.md) 為水平翻轉設計圖。[座標逆映射 SVG](../results/E6/tta-flip-mapping.svg) 只使用幾何座標範例。新方法數據、ROC、fit/dev 比較及實驗結果圖仍 Pending。
 
