@@ -1,4 +1,4 @@
-﻿"""Evaluate and export frozen A + T2 from a private CPU intake bundle."""
+"""Evaluate and export frozen A + T2 from a private CPU intake bundle."""
 import argparse
 import json
 from functools import partial
@@ -11,9 +11,10 @@ from results.E6.archive_e1_flip import flipped_xywh1024, validate_flip_rows
 from results.E6.export_p1 import boxes
 from results.E6.run_p1 import HERE, RESULTS, bootstrap, load_e1, metrics, read, sha, trace, write
 from results.E7.round2.soft_nms_dual import frozen, load_holdout
+from results.E7.round2.e1_transfer_export import csv_rows
 from src import leaderboard as lb
 from src.e6_tta import arms, match
-from src.leaderboard_batch import batches, csv_bytes
+from src.leaderboard_batch import batches, csv_bytes, strings
 from src.progress import work_progress
 
 
@@ -48,6 +49,9 @@ def load_flip(bundle, folder, partition, ids, acceptance):
 
 def run(args):
     start=perf_counter()
+    intake_hash=lb.sha256(args.intake,show_progress=True)
+    if intake_hash != args.intake.with_suffix(".zip.sha256").read_text().strip().split()[0]:
+        raise ValueError("Private intake SHA differs")
     acceptance_path=RESULTS/"E6/tta-external-source-receipt.json"
     acceptance=read(acceptance_path)
     _,policies=frozen()
@@ -59,7 +63,7 @@ def run(args):
     args.output.mkdir()
     freeze={"candidate":"A+T2","joint_protocol_sha256":sha((RESULTS/"E6/exploratory-external-protocol.json").read_bytes()),
             "accepted_manifest_receipt_sha256":sha(acceptance_path.read_bytes()),"policy":policy,
-            "weight":.05,"control":"T1 = .95s + .025","matching":"src.e6_tta.match",
+            "intake_sha256":intake_hash,"weight":.05,"control":"T1 = .95s + .025","matching":"src.e6_tta.match",
             "implementation_sha256":sha(Path(__file__).read_bytes()),
             "matcher_sha256":sha((lb.REPO/"src/e6_tta.py").read_bytes())}
     write(args.output/"tta-freeze.json",freeze)
@@ -81,10 +85,6 @@ def run(args):
                 raise ValueError("Frozen A reference differs")
             write(args.output/f"{partition}.json",{"metrics":results,"source":source,"images":len(rows),
                                                    "paired_bootstrap":bootstrap(rows,selected,names)})
-        ids=lb.sample_ids(args.sample)
-        if lb.sha256(args.sample)!=official["sample_sha256"] or len(ids)!=3000 or len(set(ids))!=3000:
-            raise ValueError("Official sample identity differs")
-        flips=load_flip(bundle,temp/"test","test",ids,acceptance)
         original=temp/"original"
         original.mkdir()
         with ZipFile(args.test_e1) as z:
@@ -97,7 +97,21 @@ def run(args):
                 if Path(name).name!=name:
                     raise ValueError("Invalid original filename")
                 (original/name).write_bytes(z.read("E1/"+name))
+        if args.sample:
+            ids=lb.sample_ids(args.sample)
+            if lb.sha256(args.sample)!=official["sample_sha256"]:
+                raise ValueError("Official sample identity differs")
+        else:
+            # Original archive is already bound to the official Sample by its verified Manifest.
+            ids=[row["patientId"] for name in sorted(meta["files"])
+                 for row in read(original/name)["rows"]]
+        if (len(ids)!=3000 or len(set(ids))!=3000 or meta["settings"]["sample_sha256"]!=official["sample_sha256"]
+                or sha("\n".join(ids).encode())!=acceptance["partitions"]["test"]["settings"]["ordered_ids_sha256"]):
+            raise ValueError("Official Test order differs")
         base=batches(original,meta["settings"],ids)
+        if sha(csv_bytes(strings(base,"D0",{"t":.10})))!=official["csvs"]["E1"]["submission_csv_sha256"]:
+            raise ValueError("Historical E1 CSV byte parity failed")
+        flips=load_flip(bundle,temp/"test","test",ids,acceptance)
         def render(mode):
             with work_progress(f"Serialize {mode}",len(base),unit="image") as tick:
                 for raw,fl in zip(base,flips,strict=True):
@@ -119,11 +133,12 @@ def run(args):
         write(args.output/"export-receipt.json",{"csv_sha256":sha(encoded),"name":path.name,
                                                 "freeze_sha256":sha((args.output/"tta-freeze.json").read_bytes()),
                                                 "validation":result,"deterministic_recomputation":True,
+                                                "sample_order_evidence":"sample CSV" if args.sample else "official archive and E1 byte parity",
                                                 "wall_seconds":perf_counter()-start})
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for key in ("archive","split","e1","e1-receipt","test-e1","sample","intake","output"):
-        p.add_argument("--"+key,type=Path,required=True)
+        p.add_argument("--"+key,type=Path,required=key!="sample")
     run(p.parse_args())

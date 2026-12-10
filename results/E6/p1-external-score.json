@@ -7,7 +7,11 @@
   "budget_used": 5,
   "budget_total": 8,
   "submitted_before_both_csv_acceptance": true,
-  "csv_sha256": null,
+  "csv_sha256": "69a8cf763efd96eb8be81a4bdd272a6c372dbe001665f7a5f308a7378209cc33",
   "submission_id": null,
-  "screenshot_verified": false
+  "screenshot_verified": false,
+  "local_export_receipt": "PASS",
+  "freeze_sha256": "1d76206d5060599135de2ef4bb3eac103df88e704ee5ea16e3a5061c8451f7dc",
+  "csv_rows": 3000,
+  "official_upload_bytes_verified": false
 }

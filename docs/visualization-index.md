@@ -75,3 +75,5 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 - E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)
 
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](../results/E6/p2-calibration.md)
+
+- 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](../results/E6/tta-external-results.md)

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 325" role="img">
+<title>正式 E1 TTA 評分比較</title><rect width="760" height="325" fill="#f4f1ec"/>
+<g fill="#293c45" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+<text x="22" y="35" font-size="24">正式 E1 TTA｜AP 與背景誤報</text>
+<text x="22" y="62" font-size="15">固定 A／T1／T2 · Calibration 2,668 張 · Holdout 2,669 張</text>
+<text x="155" y="100" font-size="16">RSNA-style AP</text><text x="465" y="100" font-size="16">背景 FP</text>
+<text x="22" y="136" font-size="14">Calibration A</text>
+<rect x="155" y="124" width="174.86" height="15" fill="#78908a"/>
+<text x="360" y="136" font-size="14">0.194293</text>
+<rect x="465" y="124" width="128.34" height="15" fill="#78908a"/>
+<text x="701" y="136" font-size="14">414</text>
+<text x="22" y="164" font-size="14">Calibration T1</text>
+<rect x="155" y="152" width="163.80" height="15" fill="#8694a6"/>
+<text x="360" y="164" font-size="14">0.182003</text>
+<rect x="465" y="152" width="179.49" height="15" fill="#8694a6"/>
+<text x="701" y="164" font-size="14">579</text>
+<text x="22" y="192" font-size="14">Calibration T2</text>
+<rect x="155" y="180" width="156.39" height="15" fill="#ae8575"/>
+<text x="360" y="192" font-size="14">0.173769</text>
+<rect x="465" y="180" width="223.20" height="15" fill="#ae8575"/>
+<text x="701" y="192" font-size="14">720</text>
+<text x="22" y="246" font-size="14">Holdout A</text>
+<rect x="155" y="234" width="189.05" height="15" fill="#78908a"/>
+<text x="360" y="246" font-size="14">0.210057</text>
+<rect x="465" y="234" width="127.41" height="15" fill="#78908a"/>
+<text x="701" y="246" font-size="14">411</text>
+<text x="22" y="274" font-size="14">Holdout T1</text>
+<rect x="155" y="262" width="183.79" height="15" fill="#8694a6"/>
+<text x="360" y="274" font-size="14">0.204214</text>
+<rect x="465" y="262" width="174.22" height="15" fill="#8694a6"/>
+<text x="701" y="274" font-size="14">562</text>
+<text x="22" y="302" font-size="14">Holdout T2</text>
+<rect x="155" y="290" width="176.51" height="15" fill="#ae8575"/>
+<text x="360" y="302" font-size="14">0.196126</text>
+<rect x="465" y="290" width="215.76" height="15" fill="#ae8575"/>
+<text x="701" y="302" font-size="14">696</text>
+</g></svg>

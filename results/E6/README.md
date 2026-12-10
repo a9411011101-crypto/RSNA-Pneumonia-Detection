@@ -50,3 +50,5 @@ Oracle 只保留由 E2 匹配且基準漏掉的 GT 對應框，沿用原 E2 分�
 - E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](p1-calibration.md)
 
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](p2-calibration.md)
+
+- 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](tta-external-results.md)

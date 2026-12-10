@@ -146,3 +146,5 @@ subprocess.run(base + ["record", "--project", str(project), "--output", str(outp
 **常見問題。** 出現成員不符時，回到 Kaggle 確認下載的兩份檔案都屬 Stage 2；權重不符時核對 Run 與正式 SHA-256；SSD 不足時清理可安全重建的暫存或更換 Runtime。GPU OOM 時記錄並使用較小 Batch 重跑同一候選，維持尺寸、confidence、NMS 與 max_det。Kaggle 未向帳號開放提交時，保留 `CSV_VALIDATED` 狀態等待權限確認。
 
 - P1 提前於聯合 CSV 驗收前提交，Public 0.05555、Private 0.13961 為研究者回報。 [證據與順序差異](../results/E6/tta-external-acceptance.md)
+
+- 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](../results/E6/tta-external-results.md)
