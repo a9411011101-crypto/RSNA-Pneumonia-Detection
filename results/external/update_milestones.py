@@ -94,6 +94,15 @@ def main():
     rows.append({"method":"E7-LQ","holdout":transfer["arms"]["transfer"]["ap"],
                  "public":learned["public_score"],"private":learned["private_score"],
                  "evidence":learned["score_evidence"]})
+    e6 = ROOT.parent / "E6"
+    p1 = load(e6/"p1-external-score.json")
+    tta = load(e6/"tta-external-score.json")
+    for name,receipt,ap in (
+        ("E6-P1",p1,load(e6/"p1-external-holdout.json")["metrics"]["P1"]["ap"]),
+        ("E6-TTA",tta,load(e6/"tta-external-results.json")["validation"]["held_out"]["metrics"]["T2"]["ap"]),
+    ):
+        rows.append({"method":name,"holdout":ap,"public":receipt["public"],
+                     "private":receipt["private"],"evidence":receipt["score_evidence"]})
     base = next(r for r in rows if r["method"] == "E1")
     for r in rows:
         r.update({f"delta_{k}_vs_e1":r[k]-base[k] if r[k] is not None else None
@@ -114,7 +123,7 @@ def main():
     summary={"associations":stats,"holdout_pareto":[name for name,keep in zip(armdata,frontier(variants,metrics)) if keep],
              "public_top":max(rows,key=lambda r:r["public"])["method"],
              "private_top":max(rows,key=lambda r:r["private"])["method"],
-             "source":"E7-R2 and Learned Quality external receipts plus archived Stage 2 scores and fixed Holdout aggregates"}
+             "source":"Archived Stage 2 scores, E7 and E6 external receipts and fixed Holdout aggregates"}
     (ROOT/"current_analysis.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf8")
     panels("current_performance.svg",f"Research performance | {len(rows)} methods",
            "Separate protocols. E0 Historical and E1 Kaggle scores are researcher-reported. Aliases omitted.",
@@ -122,7 +131,7 @@ def main():
             for label,key,fmt in (("Common Holdout AP","holdout",".6f"),("Kaggle Private","private",".5f"),
                                   ("Kaggle Public","public",".5f"),("Private change vs E1","delta_private_vs_e1","+.5f"),
                                   ("Public change vs E1","delta_public_vs_e1","+.5f"))])
-    order=("E0-Historical","E1","E4-H","E7-R1","E7-B")
+    order=("E0-Historical","E1","E4-H","E7-R1","E7-B","E6-P1","E6-TTA")
     panels("private_progression.svg","Selected Private best milestones",
            "Selected record improvements, not every experiment. E0 Historical and E1 researcher-reported.",
            [("Private Score",[(name,next(r["private"] for r in rows if r["method"]==name)) for name in order],".5f")],1)
@@ -131,7 +140,7 @@ def main():
            "Independent metric targets. Balanced and exploratory results refer to distinct frozen policies.",
            [("Common Holdout AP", [("E1",base["holdout"]),("Balanced A",by_name["E7-A"]["holdout"]),
               ("Exploratory B",by_name["E7-B"]["holdout"]),("Basic",.197),("Ideal",.210)],".6f"),
-            ("Private score",[("E1",base["private"]),("B",by_name["E7-B"]["private"]),("Ideal",.150)],".5f"),
+            ("Private score",[("E1",base["private"]),("E6-TTA",by_name["E6-TTA"]["private"]),("Ideal",.150)],".5f"),
             ("Public score",[("E1",base["public"]),("E5-F2",by_name["E5-F2"]["public"]),("Ideal",.100)],".5f"),
             ("Small Recall (%)",[(n,100*result["arms"][n]["by_size"]["Small"]["recall"]) for n in ("E1","A","B")]
                 +[("Basic",29.66),("Ideal",35)],".2f"),

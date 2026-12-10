@@ -26,17 +26,19 @@ flowchart TB
       T --> G("回顧 280 筆決策<br/>四級制度與一次性探索例外")
       G --> H("雙候選 Freeze → Holdout<br/>CPU CSV → Kaggle Stage 2")
       H --> A("A｜Balanced Research Best<br/>Holdout 0.210057｜完整 Go<br/>Public 0.07936｜Private 0.12976")
-      H --> B("B｜Private Best 與探索 AP 最佳<br/>Holdout 0.225822｜Private 0.13407<br/>Public 0.05555｜歷史 No-Go<br/>Small Recall −3.04 pp")
+      H --> B("B｜當時 Private Best 與探索 AP 最佳<br/>Holdout 0.225822｜Private 0.13407<br/>Public 0.05555｜歷史 No-Go<br/>Small Recall −3.04 pp")
     end
     subgraph P5["階段五｜候選框品質學習"]
-      L("已完成｜Pilot、唯一 Freeze Holdout 與賽後驗證<br/>AP 0.212865｜Private 0.13177（第二）<br/>E5 互補診斷完成｜Research Value")
+      L("已完成｜Pilot、唯一 Freeze Holdout 與賽後驗證<br/>AP 0.212865｜Private 0.13177<br/>E5 互補診斷完成｜Research Value")
       C("Conditional｜ROI CNN")
       L -.-> C
     end
     subgraph P6["階段六｜最終整合與研究結案"]
-      E6("E6 既有元件篩選完成<br/>Train-only ROI Pilot｜Research Value<br/>待審 TTA 一致性；E6 未結案")
+      E6("E6 既有元件篩選完成<br/>Train-only ROI Pilot｜Research Value<br/>P1 探索提交｜Private 0.13961")
       CP3("Conditional｜Checkpoint 3")
-      E6 -.-> CP3
+      E6 --> TTA("TTA｜Research Value<br/>外部 Private Best 0.14064")
+      TTA -.-> BG("待審｜背景誤判改善 · #7")
+      BG -.-> CP3
     end
     E2 --> E3
     E5 --> S1

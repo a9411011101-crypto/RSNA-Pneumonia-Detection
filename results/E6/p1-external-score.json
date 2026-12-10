@@ -2,16 +2,18 @@
   "candidate": "E6-P1-B-E2-point-rescue-stage2.csv",
   "public": 0.05555,
   "private": 0.13961,
-  "status": "researcher-reported",
+  "status": "Complete (after deadline)",
   "submission_sequence": 5,
   "budget_used": 5,
   "budget_total": 8,
   "submitted_before_both_csv_acceptance": true,
   "csv_sha256": "69a8cf763efd96eb8be81a4bdd272a6c372dbe001665f7a5f308a7378209cc33",
   "submission_id": null,
-  "screenshot_verified": false,
+  "screenshot_verified": true,
   "local_export_receipt": "PASS",
   "freeze_sha256": "1d76206d5060599135de2ef4bb3eac103df88e704ee5ea16e3a5061c8451f7dc",
   "csv_rows": 3000,
-  "official_upload_bytes_verified": false
+  "official_upload_bytes_verified": false,
+  "score_evidence": "Kaggle screenshot; truncated P1 filename and both scores visible",
+  "screenshot_sha256": "1977a2c83e6417886130f7945d6c81688d4408df069d52d5f6dd244840f18e2d"
 }

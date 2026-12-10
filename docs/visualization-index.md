@@ -77,3 +77,5 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](../results/E6/p2-calibration.md)
 
 - 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](../results/E6/tta-external-results.md)
+
+- E6 TTA 賽後外部驗收完成，Private Best 0.14064，保留 Research Value。TTA 探索結束，背景 FP 方案待審。 [驗收與圖表](../results/E6/tta-external-closure.md)

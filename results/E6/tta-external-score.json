@@ -1,0 +1,18 @@
+{
+  "candidate": "E6-A-TTA-consistency-stage2.csv",
+  "status": "Complete (after deadline)",
+  "public": 0.06423,
+  "private": 0.14064,
+  "score_evidence": "Kaggle screenshot; full filename, status and both scores visible",
+  "screenshot_sha256": "6b57924eb3922bb080f98ae2a599ebc7ebb9a50a5a47c703c15cf9cb82ec8aab",
+  "csv_sha256": "6db5ec54a074508eb19fe91cb96dd09e1413be1f0389c8c3ea58ee3cb276973c",
+  "freeze_sha256": "a312e4dab5b6171935fbd643bf945732431fb96a64ae814482dafbe821ba5acd",
+  "export_receipt_sha256": "9e9a4b8ceb113d75e4943b88612e81eabc901c57ecda2fecbfba9be90dd0793e",
+  "submission_sequence": 6,
+  "budget_used": 6,
+  "budget_total": 8,
+  "submission_id": null,
+  "official_upload_bytes_verified": false,
+  "research_status": "Research Value",
+  "external_status": "External Private Best"
+}

@@ -12,16 +12,18 @@ E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新�
 | --- | --- | --- |
 | Balanced Research Best · 共同 Holdout RSNA-style AP | **E7-R2 Soft-NMS 0.050 · 0.210057** | +0.018076（**+9.42%**） |
 | Score-oriented Exploratory AP Best · 共同 Holdout | **Soft-NMS B · 0.225822** | +0.033841（+17.63%），歷史 No-Go |
-| Kaggle Private Best | **Soft-NMS B · 0.13407** | +0.01110（**+9.03%**） |
+| Kaggle Private Best | **E6 TTA · 0.14064** | +0.01767（**+14.37%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 
-Plan B 已用 5 次，8 次自主預算剩餘 3 次。第 5 次 P1 已由研究者提交，第 6 次 TTA 待驗收，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。平台額度另計。 [探索性外部驗證提案](results/E6/exploratory-external-plan.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
+Plan B 已用 **6／8** 次。第 5 次 P1 與第 6 次 TTA 已完成賽後外部驗證，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。平台額度另計。 [探索性外部驗證提案](results/E6/exploratory-external-plan.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
+
+E6 TTA 賽後 Private **0.14064**、Public **0.06423**。TTA 維持 Research Value，外部 Private Best 與內部 Balanced Best 分開記錄。 [TTA 外部驗收](results/E6/tta-external-closure.md)
 
 ![共同 Holdout 與 Stage 2 完整比較](results/external/current_performance.svg)
 
 ## 研究路線與實驗里程碑
 
-E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Holdout AP 0.212865，較 A +0.002808，配對 95% CI 跨零。Kaggle Private 0.13177 為目前第二高，Public 為 0.05555。維持 **Research Value**，Balanced Research Best 仍為 A。 [外部驗證](results/E7/round2/e1-transfer-external.md) · [Calibration](results/E7/round2/e1-transfer-results.md) · [Holdout](results/E7/round2/e1-transfer-holdout.md)
+E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Holdout AP 0.212865，較 A +0.002808，配對 95% CI 跨零。Kaggle Private 0.13177，Public 為 0.05555。維持 **Research Value**，Balanced Research Best 仍為 A。 [外部驗證](results/E7/round2/e1-transfer-external.md) · [Calibration](results/E7/round2/e1-transfer-results.md) · [Holdout](results/E7/round2/e1-transfer-holdout.md)
 
 路線 B 的 Train-only v1.2 Pilot 通過既定閘門。全特徵候選 AP 0.336542，較 confidence-only +0.055136，背景 FP 從 41 增至 55。 [正式驗收](results/E7/round2/quality-pilot-results.md)
 
@@ -65,8 +67,10 @@ E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與
 | E5-F3 | — | — | 0.191873 | 0.07936 | 0.12320 |
 | E7-R1 | — | — | 0.204820 | 0.07936 | 0.13029 |
 | Soft-NMS A | — | — | **0.210057** | 0.07936 | 0.12976 |
-| Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | **0.13407** |
+| Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | 0.13407 |
 | Learned Quality 0.05 | — | — | 0.212865 | 0.05555 | 0.13177 |
+| E6 P1 | — | — | 0.223488 | 0.05555 | 0.13961 |
+| E6 TTA | — | — | 0.196126 | 0.06423 | **0.14064** |
 
 † Kaggle 歷史回報；其餘分數有官方截圖。E3 Selected、S2 Selected、E5-D0／D1 已驗證與 E1 提交相同，合併列示。— 表示此處沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 來自不同樣本或計分口徑，分欄判讀。 [跨模型來源及別名](results/external/README.md) · [內部評分可靠性分析](docs/internal-evaluation-reliability.md)
 

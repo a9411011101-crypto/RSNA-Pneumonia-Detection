@@ -32,3 +32,5 @@ S1 是錯誤分析，無獨立預測。E3 Selected 採 E1 已選操作點；E2 �
 - [Validation／Hidden Test 預測分布，含 E4 兩臂](prediction_distribution_comparison.png)
 
 重繪使用 `python results/external/plot_external.py`，讀取 [正式比較表](external_evaluation_summary.csv) 與 [預測分布彙總](prediction_distributions.json)。原始提交、逐圖封存及截圖留在私有儲存。
+
+- E6 TTA 賽後外部驗收完成，Private Best 0.14064，保留 Research Value。TTA 探索結束，背景 FP 方案待審。 [驗收與圖表](../E6/tta-external-closure.md)

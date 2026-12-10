@@ -9,7 +9,7 @@ E7-R1 正式提交已驗收。新版 Notebook 仍使用 v1.1 ZIP。第 2 格建�
 | 項目 | 目前紀錄 |
 |---|---|
 | Kaggle 帳號當前可用額度 | 研究者回報高於自主剩餘預算。確切數量以登入後介面為準，尚未獨立核對。 |
-| Plan B 自主研究預算 | 已核准 8 次，已用 5 次，剩餘 3 次。第 5 次 P1 提前提交，第 6 次 TTA 待驗收，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。逐次提交另審。 [提案與固定程序](../results/E6/exploratory-external-plan.md) |
+| Plan B 自主研究預算 | 已核准 8 次，已用 6 次，剩餘 2 次。第 5 次 P1 提前提交，第 6 次 TTA 賽後完成，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。逐次提交另審。 [提案與固定程序](../results/E6/exploratory-external-plan.md) |
 | 超出自主預算的例外 | 目前 0 次核准、0 次使用。與原預算分開計數。 |
 
 提交前在研究決策紀錄保存以下欄位，待研究者審閱後才提交：
@@ -148,3 +148,5 @@ subprocess.run(base + ["record", "--project", str(project), "--output", str(outp
 - P1 提前於聯合 CSV 驗收前提交，Public 0.05555、Private 0.13961 為研究者回報。 [證據與順序差異](../results/E6/tta-external-acceptance.md)
 
 - 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](../results/E6/tta-external-results.md)
+
+- 第 6 次 TTA 賽後提交，Public 0.06423、Private 0.14064；維持內部 Research Value。P1 分數亦已核對截圖，截圖未綁定上傳位元。 [外部驗收](../results/E6/tta-external-closure.md)
