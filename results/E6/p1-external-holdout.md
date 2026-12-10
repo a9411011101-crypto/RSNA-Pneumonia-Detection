@@ -16,3 +16,9 @@ Hidden Test 原始批次留在私有 Drive。CPU 匯出入口驗證 E1 與 B CSV
 | TTA 正式結果視覺化 | N/A | 正式翻轉批次待產出 |
 
 ![P1 固定 Holdout 配對 AP 差](p1-external-holdout.svg)
+
+## Colab ZIP 初始化修復
+
+Colab 的 Git 遠端讀取在認證階段返回 status 128。初始化改為驗證與安全解開本機私有收件工具包，不調整 URL、實驗參數或既有 Freeze。來源工具 commit `d682b5710de3ca6ce491c53c5fb5d0d15fe3cc1b`。工具包 `rsna-e6-external-execution-v1.2.zip` 的 SHA-256 為 `df7674e866231a18ce1f1db6b09a396c65fb4431c016e645af4fde3ae51dcd55`，含 178 個成員。封裝保留 P1 Freeze 綁定的 CRLF 源碼位元。Drive、P1 匯出和 TTA 推論 Cells 沿用原流程。實際 Colab 私有資料與 GPU 執行仍待實測。
+
+重建工具包使用 `python -m results.E6.package_external <新 ZIP 路徑>`。在安裝 Pillow 的本機執行 `python -m results.E6.smoke_external_zip <ZIP 路徑>` 以檢查隔離啟動與封裝契約。
