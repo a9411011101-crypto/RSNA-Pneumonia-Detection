@@ -71,3 +71,5 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 在 repo 根目錄執行 `python -m results.external.update_milestones`。共用輸入為正式 JSON／CSV，輸出最新 CSV、描述統計 JSON 及八張 SVG。程式只重算彙總與圖，不載入候選原件或執行模型。里程碑的可編輯來源為 Markdown Mermaid；只有新增正式證據時更新節點與連結。Notebook 先沿用正式報告引用，不重跑已保存的訓練與驗證輸出。
 
 正式實驗完成、最佳方法更新、Kaggle 外部驗證、研究決策變更、Freeze、研究結案或 Checkpoint 完成時，均核對首頁、實驗矩陣、開發日誌、結果索引、決策、里程碑、最新圖及歷史快照、報告指引、Notebook 引用、最佳分數、研究目標、進度、資源與提交預算，以及重現與來源回執。只有受影響的現行圖重新生成。驗收至少檢查確定性、各協議數值、缺值、圖表渲染與可讀性、相對連結及私有資料掃描。
+
+- E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)

@@ -140,3 +140,5 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 | 10. Ablation Study | E6 完成後加一張逐項移除的對照表。 [E6 紀錄](../experiments/E6.md) | 「每次拿掉一項，觀察模型表現及成本變化。」 | 一次移除多項後把差異全歸給單一策略。 |
 | 11. 研究限制 | 列出切分來源、單次訓練、環境與原始資料核對範圍。 [E1 限制](../results/E1/E1_analysis_summary.md) | 「結果限於目前的資料切分、環境與評估條件。」 | 由單次驗證結果推論外部泛化或臨床效用。 |
 | 12. 結論與下一步 | 用一張「證據 → 決策 → 下一組比較」表。 [實驗總表](experiment-matrix.md) | 「E1 仍是融合對照。F3 的校準優勢未延續至保留集，因此 E6 暫以 E1 為參考。」 | 把 E5 校準優勢當成 Holdout 優勢，或提前承諾 E6 會改善。 |
+
+- E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)

@@ -198,3 +198,5 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 ## 2026-12-08｜Sprint S2 固定倍率縮框
 
 在 E3 的 Calibration 比較五組固定倍率，主 AP 選回 1.00，凍結後才讀取 Holdout 評分。三張公開圖、彙總與回執已保存。全局縮框暫不納入 E6，E5 維持 Planned。 [S2 報告](../results/S2/README.md)
+
+- E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)
