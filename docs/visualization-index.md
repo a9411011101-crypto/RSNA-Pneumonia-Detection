@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [E6 局部救援配對區間與增量驗收](../results/E6/tta-local-audit.md)｜T2 對 T1，已核對私有逐框回執，原三臂結果圖維持。
+
 - [E6 TTA v1.1 三臂正式比較](../results/E6/tta-v11-results.md)｜Train-only 代理 quality-dev、固定原框操作點；顯示 AP、Small Recall、背景 FP 與低信心救援。
 
 ## 永久維護規範
