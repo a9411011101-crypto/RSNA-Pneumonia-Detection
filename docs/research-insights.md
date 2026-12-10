@@ -6,6 +6,24 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 假設如何演變
 
+### E6 剩餘方向評估（2026-12-11，待核准）
+
+唯一優先提案為固定 E1 權重的單視角 512／768 解析度 Pilot，檢查較高輸入解析度能否改善 Small 候選覆蓋及正式操作點命中。次選是核對 P1 在 TTA 底下剩餘的獨立救援及可辨識性。若兩者欠缺進展條件，保留分用途最佳結果並結案。先前 P2、背景 gate 與定位診斷的判定照原紀錄。
+
+| 方向 | 證據、缺口與下一步 |
+| --- | --- |
+| 解析度 PRIORITY | 337 個 Small GT 中，232 個有合格定位框但信心不足，29 個定位不足、3 個無候選。解析度可改變特徵與候選生成，結果未知。採相同權重雙臂控制，先不訓練。[瓶頸分解](../results/E6/competition-methods.md) · [解析度提案沿革](../results/E6/p2-calibration.md) |
+| P1 × TTA CONDITIONAL | Calibration 四法比較僅 P1 獨有 2 個 Small；此數字不能替代 P1 對 TTA 的完整增量，也缺等介入數證據與固定的無 GT 訊號。只在有清楚獨立候選群及不同於廣域 Union 的介入前提時再審。B × TTA 另缺共同底座上的直接證據。[互補診斷](../results/E6/background-ap-diagnostic.md) · [P1 對照](../results/E6/p1-calibration.md) |
+| E2／E4-H RESEARCH VALUE | E2 對 B 有 58 個獨有命中；E4-H 對 E1 有 89 個，含 33 個 Small。現有重疊條件對背景亦常成立，P2 零介入發生在完整 E1 排斥階段。換底座、重開 WBF 或放寬原 P2 均缺可靠依據。[來源診斷](../results/E6/heterogeneous-rescue-proposal.md) |
+| 背景辨識 INCONCLUSIVE；肺遮罩 BLOCKED | Calibration TTA 新入分母背景 152 張，GT Oracle +0.030820；E5-B 真實規則僅 +0.000587。B 的抑制能力尚缺可轉用到 TTA 新觸發影像的訊號。遮罩需要合法來源與肺緣覆蓋證據。[背景診斷](../results/E6/background-ap-diagnostic.md) · [Gate](../results/E6/e5-background-gate-calibration.md) |
+| 定位選框 INCONCLUSIVE | 同病灶 Oracle +0.006525，較高 confidence −0.000386；幾何關聯尚不足以選框。只在取得新的局部訊號及獨立驗證資料時再審。既有全域縮框、ROI＋LR、Multi-IoU 重排不重開。[定位](../results/E6/tta-localization.md) · [品質模型](../results/E6/multi-iou-results.md) |
+| 重新訓練 CONDITIONAL | 小病灶取樣、定位監督或針對非肺炎異常的 HNM 須先有固定單因素假設及 Train-only 對照。解析度 Pilot 可指出生成、信心或定位哪一環仍卡住。E4-H 相對 E4-R 的改善支持保留 HNM 問題，現有證據不足以支持再增加模型容量。[模型證據](../results/external/current_scores.csv) |
+| 分用途結案 PRIORITY 的退出選項 | A 平衡、B 內部 AP、F2 Public、TTA Private；P1 與 LQ 保留各自研究定位。若固定 Pilot 失敗且沒有獨立救援訊號即可提案結案。 |
+
+**最小驗證草案。** 只比較原 512 與固定 768，E1 權重、原圖視角、前處理契約、NMS、max_det、候選保存下限及 A 後處理相同。512 先核對已驗收封存，真實 GPU smoke 驗證映射及批次契約後才可採集 768。固定 Calibration 2,668 張，禁止用 GT 選框。等影像、等模型、等後處理，不強制等框數，另報候選及介入數。TTA 只作既有同切分參考。配對分層 bootstrap 20,000 次、seed 42；報八 IoU、尺寸、GT 轉移、高 IoU、FP 分類及新增零分影像。以 A 為唯一主要比較。沿用完整 Go 與 Conditional Go 政策；若以 Small 互補申請，沿用 Small ≥+3 pp、ΔAP ≥−0.002、背景 FP 至多 +5% 及各尺寸護欄。若以 AP 路徑申請 Conditional Go，沿用 ΔAP ≥+0.005 且背景或重複 FP 至少降 5%。完整 Go 保留 Overall Recall 最多 −1 pp，並須有既定錯誤改善。若新增零分影像、高 IoU 或 TTA 的既有召回優勢無法保持，先列風險，不能由 Pilot 自動升級為最終模型。來源或 parity 失敗即停；若無跨門檻或操作點實質改善則停止解析度路線，區間過寬標 INCONCLUSIVE。[既有政策](../results/E7/decision-review.md)
+
+規劃估算為 CPU 驗收與評分 10–25 分鐘、T4 smoke 與單視角推論 15–45 分鐘，另計快取與傳輸；768 像素量為 512 的 2.25 倍，VRAM 和吞吐需實測。若後續有足夠依據提出單因素訓練，另審配對 runs、資料切分及 GPU 預算。#7 建議留待通過驗收的新機制，#8 保留最後一份已凍結候選的外部驗證；本輪提交規劃仍為 6/8 已用。僅增量整理既有證據，Visualization Acceptance N/A，歷史圖表狀態沿用。
+
 2026-12-11 補充診斷修正前次定位選框 No-Go 的證據解讀為 INCONCLUSIVE。正式 Calibration 的同病灶座標 Oracle 提升 AP +0.006525，較高 confidence 選框則為 −0.000386。互補存在，可信的可部署方向仍待證實。[補充診斷](../results/E6/tta-localization.md)
 
 | 階段 | 觀察如何改變下一個問題 |
