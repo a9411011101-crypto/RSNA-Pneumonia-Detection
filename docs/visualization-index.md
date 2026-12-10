@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [E6 異質 detector 選擇性救援](../results/E6/heterogeneous-rescue-proposal.md)｜B＋E2 定點與 A＋E4-H／E2 獨立小框，待核准設計圖。
+
 - [E6 Multi-IoU 四臂正式比較](../results/E6/multi-iou-results.md)｜固定代理 dev、AP、背景 FP、低信心及八個 IoU，含獨立視覺化驗收。
 
 - [E6 Multi-IoU 四臂設計圖](../results/E6/multi-iou-protocol.md)｜Train-only 候選盤點與待核准協議，正式效果待驗。

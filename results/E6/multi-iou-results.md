@@ -60,3 +60,22 @@ Q2 找到 12 個 Q1 原本未命中的 GT，同時失去 2 個，背景／重複
 | 隱私及監控 | PASS | 僅公布彙總；本機以真實影像、模型頭及 bootstrap 計數 |
 
 重現程式為 `python -m results.E6.run_multi_iou <私有ZIP> <新輸出JSON>`，圖表用 `python -m results.E6.plot_multi_iou`。quality-dev 已多次使用，這次只支持代理資料上的探索判斷。未使用 Holdout、Kaggle 或正式 E1 Transfer。
+
+## 分數公平性與模型保存補充
+
+四臂共用候選與幾何、GT、入場 >0.10、Linear Soft-NMS IoU >0.50 與終值 >0.05。Q0 入場分數為原 confidence，Q1～Q3 用 `0.9s+0.1q`。各品質分數均在 [0,1]，其分布與意義可不同：Q1 是單門檻一對一標籤分數，Q2 是裁切後的連續 IoU 回歸值，Q3 是八個超門檻分數的平均。共同門檻可比較各固定策略的實際取捨，但未對齊出框量或 FP 成本，故包含入場、衰減後門檻及排序效應。
+
+Candidate AP 與高 IoU Candidate AP 使用同一 dev 候選及各臂未混合分數，和固定操作點 AP 分開。純嚴格單調位移保留排序與 AP，裁切或其他新平手會影響排序結果。在 5% 背景預算下四臂實際皆為 7 個背景 FP，Q2/Q3 只有 3 個低信心真命中，Q1 有 2、Q0 有 5；相對 Q1 的區間跨 0，且 Q2/Q3 的全域與高 IoU Candidate AP 均下滑。現有證據無法將固定操作點的差異精確拆分為分數位移與重排，也沒有同輸出量的反事實對照。
+
+Q2 用 fit-only StandardScaler、Ridge alpha=1，輸出裁至 [0,1]。Q3 同樣使用 fit-only StandardScaler，八頭 Logistic Regression 皆為 C=1、lbfgs、max_iter=500，依序預測 `m>t`，t=0.40、0.45、0.50、0.55、0.60、0.65、0.70、0.75。校正為 `p'_j=min(p_1,…,p_j)`，最後用 `q=sum(p'_j)/8`。
+
+| 正式來源 | SHA-256 |
+| --- | --- |
+| 原私有補件 ZIP | `2307db84567d521f9914648692ef3f7be9d293a11ea813d29cb0833168768ed4` |
+| 凍結協議 | `a5c5b32439e6f2f43ccce94f881db91be45f19cf3c3d26b8ade577a00796fcc1` |
+| CPU 執行程式 | `f00b049e6e14328366e9cd3e8cacf8c5504ac1869d26a3bfa03231e3ab0dfb3e` |
+| 原 E7 操作設定 | `5793eab4d36cf4fd41276c0f5d72a6e7b0c6f2a08ece7343a8e9643f24f13ae3` |
+| 凍結 Q1 原模型 | `3a90f9c22920256956dd0ec24bac5589070f6611a3bc9803bc908cbe77d82d3a` |
+| 正式結果 JSON | `1159165c05fecef20383d10358ce165cfb9696c051b698746d48e8bb52fe7d82` |
+
+原執行僅輸出彙總，未序列化 Q2／Q3 的係數、截距或 Scaler mean／scale，逐框分數也未保存。無法從彙總反推原模型。若獲准另做一次固定的 fit-only 重建，需逐一保存上述參數、特徵順序、八頭次序、環境和檔案雜湊，並標示為重建產物。原未通過的 Pilot 判定及 E1 Transfer 授權維持。

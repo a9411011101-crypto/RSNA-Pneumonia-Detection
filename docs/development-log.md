@@ -1,5 +1,7 @@
 # 開發日誌
 
+- E6 將優先方向轉至兩個有界的異質 detector 選擇性救援方案。接受 Multi-IoU 結果與模型保存限制。第 5 次自主提交留給新機制，第 6 次留給 E6 整合。 [兩案與停止條件](../results/E6/heterogeneous-rescue-proposal.md)
+
 - E6 TTA v1.1 原視角 Smoke 通過，正式代理 dev 結果的 Research、Competition、Guardrails 均未通過。低信心局部救援保留研究價值。 [正式彙總與回執缺口](../results/E6/tta-v11-results.md)
 
 ## 2026-12-10｜E6 ROI 私有補件與 TTA 一致性待核准設計
