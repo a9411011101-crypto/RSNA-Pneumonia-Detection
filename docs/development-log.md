@@ -208,3 +208,8 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 - E6 TTA 賽後外部驗收完成，Private Best 0.14064，保留 Research Value。TTA 探索結束，背景 FP 方案待審。 [驗收與圖表](../results/E6/tta-external-closure.md)
 
 2026-12-10 接續 E6 CPU 診斷歸檔，彙整假設演變與 Discussion。 [Research Insights](research-insights.md)
+## 2026-12-10｜E6 固定 E5-B 選擇性背景抑制
+
+- 完成 CPU Calibration Run `e6-e5-background-gate-calibration-v1`。固定 p=0.25，未搜尋門檻；ΔAP +0.000587，判定 FAIL，不啟動 Holdout。
+- 正式 Run 2,668 張、20,000 次配對 Bootstrap，壁鐘 36.56 秒。工具另實測從 1,000／20,000 checkpoint Resume。
+- 公開成果只含群組彙總、圖表與程式；逐影像封存、checkpoint 及串流日誌留在 `_inbox/E6/`。

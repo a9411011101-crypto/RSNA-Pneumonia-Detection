@@ -1,0 +1,17 @@
+{
+  "run_id": "e6-e5-background-gate-calibration-v1",
+  "partition": "calibration",
+  "images": 2668,
+  "gt": 957,
+  "policy": {"gate": 0.25, "trigger": "A empty and TTA nonempty", "action": "emit empty when E5-B p < 0.25"},
+  "intervention": {"trigger_images": 213, "suppressed_images": 18},
+  "arms": {
+    "A": {"ap": 0.19429279879979997, "recall": 0.4994775339602926, "small_recall": 0.19881305637982197, "background_fp_boxes": 414, "new_zero_background_images": 256, "high_iou_hits": 330},
+    "TTA": {"ap": 0.1737685237623295, "recall": 0.5768025078369906, "small_recall": 0.2551928783382789, "background_fp_boxes": 720, "new_zero_background_images": 408, "high_iou_hits": 377},
+    "E5_gate": {"ap": 0.17435550699718202, "delta_ap_vs_tta": 0.0005869832348525117, "recall": 0.5736677115987461, "recall_drop": 0.003134796238244531, "small_recall": 0.24925816023738873, "small_recall_drop": 0.005934718100890181, "background_fp_boxes": 708, "new_zero_background_images": 396, "high_iou_hits": 375, "tta_incremental_hits_retained": 71, "tta_incremental_hits_total": 74, "tta_incremental_retention": 0.9594594594594594, "unique_hit_loss": 3},
+    "confidence_control": {"ap": 0.17423013086879688, "delta_ap_vs_tta": 0.00046160710646736547, "recall": 0.5736677115987461, "recall_drop": 0.003134796238244531, "small_recall": 0.2551928783382789, "small_recall_drop": 0.0, "background_fp_boxes": 708, "new_zero_background_images": 396, "high_iou_hits": 376, "tta_incremental_hits_retained": 71, "tta_incremental_hits_total": 74, "tta_incremental_retention": 0.9594594594594594, "unique_hit_loss": 3}
+  },
+  "bootstrap": {"draws": 20000, "seed": 42, "E5_gate_delta_ap_ci95": [-0.001634118119625383, 0.0025427622243705816], "confidence_control_delta_ap_ci95": [-0.001829489811497692, 0.0024473640530066343]},
+  "acceptance": {"delta_ap_at_least_0.005": false, "new_zero_background_reduced": true, "better_than_equal_count_control": true, "overall_recall_drop_at_most_0.01": true, "small_recall_drop_at_most_0.02": true, "status": "FAIL"},
+  "timing": {"final_wall_seconds": 36.56, "resume_verified": true}
+}

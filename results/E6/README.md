@@ -56,3 +56,5 @@ Oracle 只保留由 E2 匹配且基準漏掉的 GT 對應框，沿用原 E2 分�
 - E6 背景 FP 逐影像 AP 歸因完成，新增影像介入方案待審。 [正式診斷與比較圖](background-ap-diagnostic.md)
 
 - [Research Insights 與 Discussion](../../docs/research-insights.md)
+
+- 固定 E5-B 選擇性背景抑制完成 Calibration，ΔAP +0.000587，未達 +0.005 門檻，判定 FAIL 且不啟動 Holdout。 [正式結果與圖表](e5-background-gate-calibration.md)
