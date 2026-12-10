@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 288"><title>E6 P2 固定候選篩選</title><rect width="760" height="288" fill="#f4f1ec"/><g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#293c45"><text x="24" y="36" font-size="24">E6 P2｜獨立小框救援候選篩選</text><text x="24" y="66" font-size="15">Calibration 2,668 張 · E4-H 原始候選框數 · 固定順序</text>
+<text x="24" y="103" font-size="16">E4-H Confidence &gt;0.10</text>
+<rect x="300" y="86" width="380.000" height="23" rx="4" fill="#7e9890"/>
+<text x="704" y="103" font-size="16">2194</text>
+<text x="24" y="142" font-size="16">預測框面積符合上限</text>
+<rect x="300" y="125" width="84.348" height="23" rx="4" fill="#7e9890"/>
+<text x="704" y="142" font-size="16">487</text>
+<text x="24" y="181" font-size="16">與 A 輸出 IoU &lt;0.20</text>
+<rect x="300" y="164" width="37.931" height="23" rx="4" fill="#7e9890"/>
+<text x="704" y="181" font-size="16">219</text>
+<text x="24" y="220" font-size="16">與完整 E1 封存 IoU &lt;0.50</text>
+<rect x="300" y="203" width="0.000" height="23" rx="4" fill="#7e9890"/>
+<text x="704" y="220" font-size="16">0</text>
+<text x="24" y="268" font-size="16">E2 交叉確認無可驗證候選 · 三臂 AP 均為 0.194293 · ΔAP 95% CI [0, 0]</text></g></svg>

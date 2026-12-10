@@ -48,3 +48,5 @@ Oracle 只保留由 E2 匹配且基準漏掉的 GT 對應框，沿用原 E2 分�
 重現參數可由 `python -m results.E6.phase1 --help` 查詢，使用 `src.execution_monitor` 包裝，只向指定的全新私有輸出路徑寫入彙總。增量驗收含 **3 項 E6 合成測試、32 項 E7 回歸、4 項共用監控測試**。核對三份既有 Freeze、九組八門檻 AP 與 TP／FN 對帳，公開摘要無影像 ID 或逐框資料。本階段沿用現有視覺化和比較表。
 
 - E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](p1-calibration.md)
+
+- P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](p2-calibration.md)

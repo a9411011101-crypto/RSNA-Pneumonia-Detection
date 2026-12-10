@@ -1,4 +1,4 @@
-﻿"""Run only the preregistered E6 P1 Calibration arms."""
+"""Run only the preregistered E6 P1 Calibration arms."""
 import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -72,13 +72,13 @@ def load_e1(archive, split):
                   "E1_checkpoint":settings["models"]["E1"]["best_sha256"]}
 
 
-def bootstrap(rows, arms):
+def bootstrap(rows, arms, names=NAMES):
     groups = defaultdict(list)
     with work_progress("Compute paired bootstrap inputs", len(rows), unit="image") as tick:
         for i in sorted(range(len(rows)), key=lambda i: rows[i]["patientId"]):
             row = rows[i]
             values = []
-            for name in NAMES:
+            for name in names:
                 boxes = [(b[0], b[2:]) for _, b in arms[name][i]]
                 ap = [image_precision(boxes, row["gt"], t) for t in IOU_THRESHOLDS]
                 values.append((sum(a for a in ap if a is not None)/len(ap), ap[0] is not None))
@@ -95,7 +95,7 @@ def bootstrap(rows, arms):
             tick()
     return {key: dict(ci95=np.quantile(series,[.025,.975]).tolist(),
                       ci97_5=np.quantile(series,[.0125,.9875]).tolist())
-            for key,series in zip(("P1_vs_B","P1_vs_control","control_vs_B"),zip(*effects),strict=True)}
+            for key,series in zip((f"{names[2]}_vs_{names[0]}",f"{names[2]}_vs_control",f"control_vs_{names[0]}"),zip(*effects),strict=True)}
 
 
 def run(args):

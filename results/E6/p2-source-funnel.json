@@ -1,0 +1,9 @@
+{
+  "run_id": "e6-p2-calibration-v1",
+  "unit": "candidate",
+  "counts": {
+    "confidence": 2194,
+    "area": 487,
+    "A_exclusion": 219
+  }
+}
