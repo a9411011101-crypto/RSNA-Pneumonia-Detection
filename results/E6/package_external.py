@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-SOURCE = "d682b5710de3ca6ce491c53c5fb5d0d15fe3cc1b"
+SOURCE = "6fe3b47aff0cefe0ae2c617ee96033871e852ba7"
 ROOT = Path(__file__).resolve().parents[2]
 PREFIXES = ("src/", "configs/")
 FILES = {
