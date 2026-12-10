@@ -1,0 +1,110 @@
+{
+  "quality_fit": {
+    "images": 3202,
+    "boxes": 68830,
+    "kinds": {
+      "Localization": 20292,
+      "TP": 1055,
+      "Duplicate": 5242,
+      "Other": 4715,
+      "Background": 37526
+    },
+    "threshold_counts": {
+      "0.40": [
+        10704,
+        1090
+      ],
+      "0.45": [
+        8332,
+        1076
+      ],
+      "0.50": [
+        6297,
+        1055
+      ],
+      "0.55": [
+        4557,
+        1032
+      ],
+      "0.60": [
+        3128,
+        1000
+      ],
+      "0.65": [
+        2068,
+        933
+      ],
+      "0.70": [
+        1250,
+        785
+      ],
+      "0.75": [
+        689,
+        574
+      ]
+    },
+    "low_high_iou": 165,
+    "small_positive": 307,
+    "prediction_sha256": "7be6965b25b0f5aee916e1cc19dbf35a4d9fbe6e29adb8360ecf9b847840b5ec"
+  },
+  "quality_dev": {
+    "images": 1067,
+    "boxes": 22599,
+    "kinds": {
+      "Localization": 7089,
+      "TP": 360,
+      "Duplicate": 1770,
+      "Other": 1662,
+      "Background": 11718
+    },
+    "threshold_counts": {
+      "0.40": [
+        3649,
+        372
+      ],
+      "0.45": [
+        2841,
+        366
+      ],
+      "0.50": [
+        2130,
+        360
+      ],
+      "0.55": [
+        1543,
+        354
+      ],
+      "0.60": [
+        1098,
+        332
+      ],
+      "0.65": [
+        741,
+        313
+      ],
+      "0.70": [
+        417,
+        264
+      ],
+      "0.75": [
+        218,
+        186
+      ]
+    },
+    "low_high_iou": 48,
+    "small_positive": 121,
+    "prediction_sha256": "1484bd3d3812ba8b2e797791d771193309195377d85e9bf00e5e0c68aeaa51df"
+  },
+  "features": [
+    "confidence",
+    "area_fraction",
+    "log_aspect",
+    "center_x",
+    "center_y",
+    "max_neighbor_iou",
+    "neighbors_iou_ge_010",
+    "stronger_neighbors_iou_ge_010",
+    "linear_score",
+    "linear_loss"
+  ]
+}
