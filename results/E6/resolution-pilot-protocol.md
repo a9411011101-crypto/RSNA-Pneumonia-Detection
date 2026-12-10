@@ -18,6 +18,24 @@ Smoke 固定切分順序最前 16 張，沿用原 batch 16；512 按 ID／候選
 
 ## 操作與成本
 
+## 原始 DICOM 來源模式（v1.1）
+
+Cell 2 可接受兩種等價的原始來源：原始 DICOM ZIP，或已解壓縮的
+`stage_2_train_images` 資料夾。兩者都只讀取固定 Calibration 2,668 個
+patient ID；不會重新壓縮或掃描整個資料集。
+
+ZIP 模式仍要求研究者提供獨立的 ZIP SHA-256，並以檔案雜湊核對來源。
+資料夾模式不要求不存在的 ZIP 雜湊；工具會依固定 ID 順序建立
+`native_source` 紀錄，包含每個 DICOM 的相對名稱、大小與 SHA-256，並拒絕
+缺件、重複 ID、未預期的 DICOM 檔名或多重路徑。這是本次執行的完整性紀錄，
+不是獨立歷史來源證明；若沒有原始來源收據，報告必須保留該限制。
+
+Notebook 會自動尋找常見資料夾與 ZIP；多個候選時要求研究者明確選取。
+在進入 GPU Smoke 前，`preflight` 會驗證 Calibration ID、原始解析度、
+native→512 像素與正式 PNG cache 的逐像素一致性，以及既有 E3 split、候選
+封存與來源契約。這些新來源模式不改變 512／768 模型、座標映射、評分器或
+任何研究門檻。
+
 Cell 1 上傳 ZIP 並驗 SHA/成員，Cell 2 掛 Drive 填路徑做 CPU preflight，Cell 3 授權後 Smoke，Cell 4 授權後 archive，Cell 5 CPU 評估及私有 ZIP 下載。Work 在 Colab SSD；持久收據、批次及日誌位於 `MyDrive/RSNA_Project/E6/resolution/e6-e1-resolution-v1/`。新 Runtime 重做來源與 SSD 暫存檢查，Drive 上同身分已驗證批次可續用。保持工具 SHA、來源及輸出目錄。CPU 可解包私有 Intake，用同版 CLI `evaluate --archive ... --split ... --output ...`，毋須 CUDA；要保留首份摘要，選用尚無 `summary.json` 的私有副本。
 
 T4 15–45 分、CPU 評估 10–25 分為估計，另計原始 ZIP 雜湊、逐圖解碼、SSD 暫存與傳輸。512／768 皆先用 batch 16，768 像素量 2.25 倍；VRAM、吞吐與封存大小待 Smoke／回執實測。以已封存 47,884 框作儲存量參考，768 未知。完整 R512 若另案需要，須多一趟 2,668 張，時間自 512 Smoke 吞吐外推。監控顯示真實批次、ETA、資源與日志。

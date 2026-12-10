@@ -61,6 +61,39 @@ def members(z, ids):
     return selected
 
 
+def folder_members(folder, ids):
+    selected = {}
+    for pid in ids:
+        matches = list(folder.rglob(pid + ".dcm"))
+        if len(matches) != 1 or matches[0].name != pid + ".dcm":
+            raise ValueError(f"Expected exactly one DICOM for {pid}, found {len(matches)}")
+        selected[pid] = matches[0]
+    return selected
+
+
+def native_source(path, ids):
+    if path.is_dir():
+        selected = folder_members(path, ids)
+        return "directory", lambda pid: selected[pid].read_bytes()
+    if path.is_file():
+        archive = ZipFile(path)
+        selected = members(archive, ids)
+        return "zip", lambda pid: archive.read(selected[pid])
+    raise FileNotFoundError(path)
+
+
+def source_manifest(path, ids):
+    mode, read_member = native_source(path, ids)
+    entries = {}
+    with work_progress("Hash native Calibration source", len(ids), unit="file") as tick:
+        for pid in ids:
+            raw = read_member(pid)
+            entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
+            tick()
+    return {"mode": mode, "ordered_ids_sha256": sha("\n".join(ids).encode()),
+            "files": entries, "source_path_name": path.name}
+
+
 def stage(args, ids, identity):
     from PIL import Image
     from pydicom import dcmread
@@ -81,15 +114,15 @@ def stage(args, ids, identity):
                 tick()
         return dest
     require_ssd(args.work, 4 * 2**30)
-    with ZipFile(args.native) as native, ZipFile(args.cache) as cache, TemporaryDirectory(dir=args.work) as temp:
-        entries = members(native, ids)
+    _, read_native = native_source(args.native, ids)
+    with ZipFile(args.cache) as cache, TemporaryDirectory(dir=args.work) as temp:
         pending = Path(temp)/"pixels"
         for size in (512, 768):
             (pending/str(size)).mkdir(parents=True)
         digests = {}
         with work_progress("Verify native-to-512 parity and stage 768", len(ids), unit="image") as tick:
             for pid in ids:
-                pixels = dcmread(io.BytesIO(native.read(entries[pid]))).pixel_array
+                pixels = dcmread(io.BytesIO(read_native(pid))).pixel_array
                 if pixels.shape != (1024, 1024) or pixels.dtype != np.uint8:
                     raise ValueError("Expected native square 1024 uint8 image")
                 source = Image.fromarray(pixels)
@@ -201,10 +234,11 @@ def run(args):
     weight, proof = lb.checkpoint_source(args.project, "E1")
     if proof["checkpoint_sha256"] != sources["E1_checkpoint"]:
         raise ValueError("Checkpoint receipts disagree")
-    native_digest = sha256(args.native, show_progress=True)
-    if native_digest != args.native_sha256:
-        raise ValueError("Native ZIP differs from independently supplied source digest")
-    identity = {**sources, "native_zip": native_digest, "cache": expected}
+    native_record = source_manifest(args.native, ids)
+    if args.native.is_file():
+        if not args.native_sha256 or args.native_sha256 != sha256(args.native):
+            raise ValueError("Native ZIP requires a matching independent SHA-256")
+    identity = {**sources, "native_source": native_record, "cache": expected}
     pixels = stage(args, ids, identity)
     if args.stage == "preflight":
         return

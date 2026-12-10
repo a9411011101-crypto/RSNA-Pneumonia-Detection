@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from results.E6.resolution_pilot import compare_smoke, geometry, members, validate
+from results.E6.resolution_pilot import compare_smoke, folder_members, geometry, members, native_source, source_manifest, validate
 from src.leaderboard_batch import batches
 
 
@@ -25,6 +25,22 @@ class ResolutionContracts(unittest.TestCase):
             z.writestr("a.dcm", b"duplicate")
             with self.assertRaises(ValueError):
                 members(z, ["a"])
+
+    def test_directory_source_contract(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "stage_2_train_images"
+            root.mkdir()
+            (root / "a.dcm").write_bytes(b"dicom-a")
+            mode, read_member = native_source(root, ["a"])
+            self.assertEqual(mode, "directory")
+            self.assertEqual(read_member("a"), b"dicom-a")
+            record = source_manifest(root, ["a"])
+            self.assertEqual(record["mode"], "directory")
+            self.assertEqual(record["files"]["a"]["bytes"], 7)
+            archive = Path(temp) / "source.zip"
+            with ZipFile(archive, "w") as z:
+                z.writestr("stage_2_train_images/a.dcm", b"dicom-a")
+            self.assertEqual(source_manifest(archive, ["a"])["mode"], "zip")
 
     def test_smoke_and_archive_resume(self):
         def row(pid):
