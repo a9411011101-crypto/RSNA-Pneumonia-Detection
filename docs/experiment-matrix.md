@@ -33,3 +33,5 @@ External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B �
 [歷史 ResNet18](../results/resnet18/README.md) Validation AUC 0.8852 為回報值，來源及隔離待核。正式 [E5-B](../results/E5/README.md) Train-only Development ROC-AUC 0.883089，來源及隔離已驗收。表中的 E0 Historical／E1 Kaggle 分數仍為作者回報。 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
 每完成一組實驗，更新紀錄、設定、可公開的結果、本總表、開發日誌及 README。
+
+E6 背景與定位 CPU 歸因已完成，最終整合未結案。 [診斷結果](../results/E6/background-ap-diagnostic.md)

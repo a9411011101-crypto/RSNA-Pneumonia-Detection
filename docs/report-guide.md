@@ -144,3 +144,5 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 - E6 P1 Calibration 已完成（Research Value），兩組均救回 15 個 GT，定點選擇沒有淨新增命中。P2 待核准。 [正式結果](../results/E6/p1-calibration.md)
 
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](../results/E6/p2-calibration.md)
+
+E6 Discussion 可引用逐影像 AP 歸因、TTA 的高 IoU 與獨有命中，以及定位 Oracle 的適用範圍。 [Research Insights](research-insights.md)

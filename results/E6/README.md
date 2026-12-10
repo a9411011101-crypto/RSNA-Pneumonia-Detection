@@ -52,3 +52,7 @@ Oracle 只保留由 E2 匹配且基準漏掉的 GT 對應框，沿用原 E2 分�
 - P2 Calibration ???No-Go??????P1 ?? Research Value?? 5?6 ?????? [????](p2-calibration.md)
 
 - 正式 E1 TTA 已完成 CPU 評分與 CSV 驗收，維持 Research Value，第 6 次建議保留。 [報告與圖表](tta-external-results.md)
+
+- E6 背景 FP 逐影像 AP 歸因完成，新增影像介入方案待審。 [正式診斷與比較圖](background-ap-diagnostic.md)
+
+- [Research Insights 與 Discussion](../../docs/research-insights.md)

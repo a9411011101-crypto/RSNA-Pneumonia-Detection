@@ -206,3 +206,5 @@ v1 曾約 50 分鐘沒有階段輸出，實際等待點未能追溯。v2 增加 
 - 2026-12-10 登記 E6 P1／TTA 探索性外部驗證待審策略。自主預算已由 6 提高至 8，已用仍為 4。 [固定驗證提案](../results/E6/exploratory-external-plan.md)
 
 - E6 TTA 賽後外部驗收完成，Private Best 0.14064，保留 Research Value。TTA 探索結束，背景 FP 方案待審。 [驗收與圖表](../results/E6/tta-external-closure.md)
+
+2026-12-10 接續 E6 CPU 診斷歸檔，彙整假設演變與 Discussion。 [Research Insights](research-insights.md)

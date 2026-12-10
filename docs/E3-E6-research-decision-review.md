@@ -148,3 +148,5 @@ E2 結案圖支持同時監看背景 FP/image 與陽性完全無 TP 率。E3 的
 E3 已完成兩階段。Confidence 與 NMS 各自掃描都選回原設定 0.10／0.70。較低的 NMS 降低背景 FP 卻未達 Recall 下限。E4 因此值得以 E1 固定操作點為基準，檢驗僅由訓練分割挖掘異常無陰影負例能否降低 FP 並維持 Recall。 [E3 正式結果](../results/E3/README.md)
 
 E4-H 主 AP 優於 E4-R 且 FP 減少，Recall 同時下降；E1 主 AP 仍最高。E5 建議先以 E1 測試分類軟融合，追蹤相同 Recall 下限及背景錯誤。 [E4 報告](../results/E4/README.md)
+
+最新 E6 假設演變及待審規則見 [Research Insights](research-insights.md)。

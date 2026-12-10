@@ -111,3 +111,5 @@ E1 Replay v2 在 5,337 張 Validation 影像上精確重現。**Official Metric 
 | [tests/](tests/) | 測試程式 |
 
 模型權重、原始影像及大型資料保存在 Google Drive。
+
+E6 已完成背景與定位 CPU 診斷，後續規則待審。 [Research Insights 與 Discussion](docs/research-insights.md)

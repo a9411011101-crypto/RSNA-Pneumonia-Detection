@@ -59,3 +59,5 @@ flowchart TB
 ```
 
 實線表示已取得證據的研究路徑，虛線表示待核准或待來源驗收。最佳值使用各自協議。 [最新全表](../results/external/current_scores.csv) · [Soft-NMS 結案](../results/E7/round2/soft-nms-closure.md)
+
+E6 TTA 後已完成背景與定位 CPU 診斷。 [假設演變及 Discussion](research-insights.md)

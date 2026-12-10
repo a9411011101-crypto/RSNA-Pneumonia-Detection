@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 335" role="img">
+<title>新增背景影像的 AP 代價</title><rect width="760" height="335" fill="#f4f1ec"/>
+<g fill="#293c45" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+<text x="24" y="34" font-size="23">新增背景影像的 AP 代價</text>
+<text x="24" y="62" font-size="14">固定候選 · Oracle ΔAP · 各效果分開計算</text>
+<text x="24" y="100" font-size="16">Calibration · 2,668 張</text>
+<text x="24" y="132" font-size="14">P1 移除新入分母的背景片</text>
+<rect x="24" y="141" width="46.52" height="13" fill="#8b99a6" rx="2"/>
+<text x="309" y="153" font-size="13">+0.008778</text>
+<text x="24" y="195" font-size="14">TTA 移除新入分母的背景片</text>
+<rect x="24" y="204" width="163.35" height="13" fill="#78908a" rx="2"/>
+<text x="309" y="216" font-size="13">+0.030820</text>
+<text x="24" y="258" font-size="14">TTA 矯正已命中框的位置</text>
+<rect x="24" y="267" width="226.15" height="13" fill="#ae8575" rx="2"/>
+<text x="309" y="279" font-size="13">+0.042670</text>
+<text x="394" y="100" font-size="16">Holdout · 2,669 張</text>
+<text x="394" y="132" font-size="14">P1 移除新入分母的背景片</text>
+<rect x="394" y="141" width="35.24" height="13" fill="#8b99a6" rx="2"/>
+<text x="679" y="153" font-size="13">+0.006648</text>
+<text x="394" y="195" font-size="14">TTA 移除新入分母的背景片</text>
+<rect x="394" y="204" width="164.13" height="13" fill="#78908a" rx="2"/>
+<text x="679" y="216" font-size="13">+0.030967</text>
+<text x="394" y="258" font-size="14">TTA 矯正已命中框的位置</text>
+<rect x="394" y="267" width="262.99" height="13" fill="#ae8575" rx="2"/>
+<text x="679" y="279" font-size="13">+0.049621</text>
+<text x="24" y="320" font-size="13">GT 僅用於診斷。個別增益不可相加，亦不代表部署收益。</text>
+</g></svg>
