@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [E6 Multi-IoU 四臂正式比較](../results/E6/multi-iou-results.md)｜固定代理 dev、AP、背景 FP、低信心及八個 IoU，含獨立視覺化驗收。
+
 - [E6 Multi-IoU 四臂設計圖](../results/E6/multi-iou-protocol.md)｜Train-only 候選盤點與待核准協議，正式效果待驗。
 
 - [E6 局部救援配對區間與增量驗收](../results/E6/tta-local-audit.md)｜T2 對 T1，已核對私有逐框回執，原三臂結果圖維持。
