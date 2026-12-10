@@ -1,6 +1,6 @@
 # 組員報告指南
 
-E6 Train-only ROI Pilot 已執行。報告並列 Candidate AP 明顯下降、固定操作點的 Recall／AP 增益與 FP 代價，以及低信心受限預算區間跨 0 的限制。ROI 判定 Research Value。可使用正式結果圖、A／B／C 對照與裁切示意。 [驗收與圖表](../results/E6/roi-pilot-results.md) · [文獻比較](../results/E6/competition-methods.md) · [固定評估協議](../results/E6/roi-pilot-runbook.md)
+E6 Train-only ROI Pilot 已執行。報告並列 Candidate AP 明顯下降、固定操作點的 Recall／AP 增益與 FP 代價，以及低信心受限預算區間跨 0 的限制。ROI 判定 Research Value。可使用正式結果圖、A／B／C 對照與裁切示意。水平翻轉一致性為待核准設計，具備幾何映射、對照及判定流程圖。 [ROI 驗收與圖表](../results/E6/roi-pilot-results.md) · [補件](../results/E6/roi-supplement.md) · [TTA 待核准協議](../results/E6/tta-consistency-protocol.md)
 
 E6 Phase 1 報告分開呈現四方向的診斷、Oracle 理論反事實與可部署證據。單模型 A 是建議平衡結案方案。E2 的獨有命中與反事實增益可報告為局部能力，尚無可實現的選框方案。 [篩選結果與待審協議](../results/E6/README.md)
 

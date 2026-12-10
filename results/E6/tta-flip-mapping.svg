@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 312" role="img" aria-labelledby="title desc">
+  <title id="title">水平翻轉與連續座標逆映射</title>
+  <desc id="desc">純幾何示意，以 1024 連續座標表達。原框 x 為 192、w 為 256，翻轉框 x 為 576。逆映射回 192，y、w、h 不變。</desc>
+  <rect width="824" height="312" rx="12" fill="#fbfaf7"/>
+  <g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#283741">
+    <text x="28" y="38" font-size="22" font-weight="700">E6｜水平翻轉與座標逆映射</text>
+    <text x="28" y="65" font-size="14">純幾何示意 · 連續 XYWH · 原坐標寬 W = 1024</text>
+    <g font-size="16" font-weight="600">
+      <text x="32" y="104">原視角</text>
+      <text x="307" y="104">翻轉視角</text>
+      <text x="580" y="104">逆映射回原座標</text>
+    </g>
+    <rect x="32" y="120" width="196" height="109" rx="6" fill="#e2e7ed"/>
+    <rect x="307" y="120" width="196" height="109" rx="6" fill="#e6ebe4"/>
+    <rect x="580" y="120" width="196" height="109" rx="6" fill="#eee7df"/>
+    <path d="M130 126 V222 M405 126 V222 M678 126 V222" stroke="#929ba1" stroke-dasharray="5 4"/>
+    <path d="M247 173 H285 m-8 -5 8 5 -8 5 M522 173 H562 m-8 -5 8 5 -8 5" fill="none" stroke="#5d6d77" stroke-width="2"/>
+    <rect x="68.75" y="147" width="49" height="42" rx="2" fill="#70859a"/>
+    <rect x="417.25" y="147" width="49" height="42" rx="2" fill="#62826e"/>
+    <rect x="616.75" y="147" width="49" height="42" rx="2" fill="#a88873"/>
+    <g font-size="13">
+      <text x="32" y="254">x = 192，w = 256</text>
+      <text x="307" y="254">x′ = 1024 − 192 − 256 = 576</text>
+      <text x="580" y="254">x = 1024 − 576 − 256 = 192</text>
+      <text x="28" y="287">框邊界用 x′ = W − x − w，像素索引用 u′ = W − 1 − u。配對前 y、w、h 保持原值。</text>
+    </g>
+  </g>
+</svg>

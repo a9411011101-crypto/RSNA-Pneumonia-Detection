@@ -29,6 +29,11 @@
 
 生成指令、正式圖表與來源限制見 [Pilot 正式驗收](../results/E6/roi-pilot-results.md)。
 
+## E6 補件與 TTA 待核准設計
+
+- [ROI 補件與凍結模型診斷流程](../results/E6/roi-supplement.md#私有補件後的-cpu-診斷) 由既有 v1 Run／Feature Manifest 與私有資料交付契約建立。
+- [TTA 機制、配對、對照與決策](../results/E6/tta-consistency-protocol.md) 為水平翻轉設計圖。[座標逆映射 SVG](../results/E6/tta-flip-mapping.svg) 只使用幾何座標範例。新方法數據、ROC、fit/dev 比較及實驗結果圖仍 Pending。
+
 ## 既有成果
 
 E7 × E5 診斷新增 [候選歸因](../results/E7/round2/lq-e5-attribution.svg)、[分類分布與分離](../results/E7/round2/lq-e5-separation.svg)、[小病灶與特徵瓶頸](../results/E7/round2/lq-e5-bottlenecks.svg) 與 [Oracle 比較](../results/E7/round2/lq-e5-oracle.svg)。互補矩陣及待審架構見 [診斷報告](../results/E7/round2/e1-transfer-complement.md)。

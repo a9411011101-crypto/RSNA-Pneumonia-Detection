@@ -2,6 +2,8 @@
 
 **Train-only Pilot 已執行，判定 RESEARCH_VALUE。** B 的全量 Candidate AP 由 **0.290047 降為 0.138870**，差 **−0.151177**，名目配對 95% CI **[−0.199847, −0.106027]**。同一代理 detector 的固定操作點則由 **0.164562 升為 0.178726 RSNA-style AP**，Small Recall **4.14% → 6.21%**，同時背景 FP **67 → 74**、定位 FP **65 → 81**。維持原 Pilot 判定與現行模型定位，暫停全域 ROI 融合與 E1 Transfer。 [固定預登記](roi-pilot-runbook.md) · [公開彙總 JSON](roi-pilot-summary.json)
 
+[原 v1 Colab 補件與凍結模型診斷](roi-supplement.md) · [TTA 一致性 Pilot 待核准協議](tta-consistency-protocol.md)
+
 ## 正式來源與完整性
 
 | 項目 | 判定 | 證據 |

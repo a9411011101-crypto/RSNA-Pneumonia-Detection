@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E6 ROI 私有補件與 TTA 一致性待核准設計
+
+- 原 v1 逐框資料補件採唯讀、SHA-256 錨定的 CPU ZIP。翻轉設計固定三臂、原框一對一及雙軌護欄，quality-dev 僅作探索。無新模型、GPU 結果或 Freeze。 [補件與診斷](../results/E6/roi-supplement.md) · [TTA 協議](../results/E6/tta-consistency-protocol.md)
+
 ## 2026-12-10｜E6 ROI Quality Pilot 正式回執驗收
 
 - 收到並核對原 v1 Run。493 個成員、479 個批次回執及歷史 baseline 對帳一致。B 的 Candidate AP −0.151177，代理固定操作點 AP +0.014164，低信心 5% 背景預算多 6 個命中但 CI 跨 0，重建判定 RESEARCH_VALUE。保留原 Freeze，未追加訓練或推論。 [正式驗收與資料缺口](../results/E6/roi-pilot-results.md)
