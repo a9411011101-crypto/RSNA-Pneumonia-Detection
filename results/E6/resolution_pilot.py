@@ -4,9 +4,11 @@ import functools
 import io
 import json
 import math
+import os
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 
@@ -16,7 +18,7 @@ from results.E7.round2.soft_nms_last import size_index
 from src import leaderboard as lb
 from src.dataset import require_ssd, sha256
 from src.leaderboard_batch import batches
-from src.progress import work_progress
+from src.progress import stage as phase, work_progress
 from src.rsna_ap import IOU_THRESHOLDS
 from src.rsna_reference import overlap
 
@@ -62,39 +64,44 @@ def members(z, ids):
 
 
 def folder_members(folder, ids):
+    wanted = {pid + ".dcm": pid for pid in ids}
     selected = {}
-    for pid in ids:
-        matches = list(folder.rglob(pid + ".dcm"))
-        if len(matches) != 1 or matches[0].name != pid + ".dcm":
-            raise ValueError(f"Expected exactly one DICOM for {pid}, found {len(matches)}")
-        selected[pid] = matches[0]
+
+    def fail(error):
+        raise error
+
+    for root, _, names in os.walk(folder, onerror=fail):
+        for name in wanted.keys() & set(names):
+            pid = wanted[name]
+            if pid in selected:
+                raise ValueError(f"Repeated native DICOM member: {pid}")
+            selected[pid] = Path(root) / name
+    if len(selected) != len(wanted):
+        raise ValueError(f"Native DICOM coverage {len(selected)}/{len(wanted)}")
     return selected
 
 
+@contextmanager
 def native_source(path, ids):
     if path.is_dir():
-        selected = folder_members(path, ids)
-        return "directory", lambda pid: selected[pid].read_bytes()
-    if path.is_file():
-        archive = ZipFile(path)
-        selected = members(archive, ids)
-        return "zip", lambda pid: archive.read(selected[pid])
-    raise FileNotFoundError(path)
+        with phase("DICOM ID and file coverage"):
+            selected = folder_members(path, ids)
+        yield "directory", lambda pid: selected[pid].read_bytes()
+    elif path.is_file():
+        with ZipFile(path) as archive:
+            with phase("DICOM ID and ZIP member coverage"):
+                selected = members(archive, ids)
+            yield "zip", lambda pid: archive.read(selected[pid])
+    else:
+        raise FileNotFoundError(path)
 
 
-def source_manifest(path, ids):
-    mode, read_member = native_source(path, ids)
-    entries = {}
-    with work_progress("Hash native Calibration source", len(ids), unit="file") as tick:
-        for pid in ids:
-            raw = read_member(pid)
-            entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
-            tick()
+def native_manifest(path, ids, mode, entries):
     return {"mode": mode, "ordered_ids_sha256": sha("\n".join(ids).encode()),
             "files": entries, "source_path_name": path.name}
 
 
-def stage(args, ids, identity):
+def stage(args, ids, base_identity):
     from PIL import Image
     from pydicom import dcmread
     from importlib.metadata import version
@@ -104,25 +111,39 @@ def stage(args, ids, identity):
     dest = args.work/"pixels"
     if dest.exists():
         receipt = read(dest/"receipt.json")
+        if receipt.get("checks") != dict(dicom_hash=len(ids), native_decode=len(ids), pixel_parity_512=len(ids)):
+            raise ValueError("SSD receipt predates the single-read contract; use a fresh work directory")
+        entries = {}
+        with native_source(args.native, ids) as (mode, read_native), phase("Recheck DICOM SHA-256"):
+            with work_progress("Recheck DICOM SHA-256", len(ids), unit="file") as tick:
+                for pid in ids:
+                    raw = read_native(pid)
+                    entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
+                    tick(ok=len(entries), failed=0)
+        identity = {**base_identity, "native_source": native_manifest(args.native, ids, mode, entries)}
         if receipt["identity"] != identity or set(receipt["images"]) != set(ids):
             raise ValueError("SSD cache receipt differs")
-        with work_progress("Verify staged pixels", len(ids), unit="image") as tick:
-            for pid in ids:
+        with phase("Verify completed SSD receipt and staged pixels"), work_progress(
+                "Verify staged pixels", len(ids), unit="image") as tick:
+            for index, pid in enumerate(ids, 1):
                 if any(sha256(dest/str(size)/(pid+".png")) != expected
                        for size, expected in zip((512, 768), receipt["images"][pid], strict=True)):
                     raise ValueError("SSD pixel file differs")
-                tick()
-        return dest
+                tick(ok=index, failed=0)
+        return dest, identity
     require_ssd(args.work, 4 * 2**30)
-    _, read_native = native_source(args.native, ids)
-    with ZipFile(args.cache) as cache, TemporaryDirectory(dir=args.work) as temp:
+    with native_source(args.native, ids) as (mode, read_native), ZipFile(args.cache) as cache, TemporaryDirectory(dir=args.work) as temp:
         pending = Path(temp)/"pixels"
         for size in (512, 768):
             (pending/str(size)).mkdir(parents=True)
         digests = {}
-        with work_progress("Verify native-to-512 parity and stage 768", len(ids), unit="image") as tick:
+        entries = {}
+        with phase("DICOM SHA-256 / native decode / 512 pixel parity / stage 768"), work_progress(
+                "DICOM hash + decode + pixel parity", len(ids), unit="image") as tick:
             for pid in ids:
-                pixels = dcmread(io.BytesIO(read_native(pid))).pixel_array
+                raw = read_native(pid)
+                entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
+                pixels = dcmread(io.BytesIO(raw)).pixel_array
                 if pixels.shape != (1024, 1024) or pixels.dtype != np.uint8:
                     raise ValueError("Expected native square 1024 uint8 image")
                 source = Image.fromarray(pixels)
@@ -135,10 +156,12 @@ def stage(args, ids, identity):
                 high = pending/"768"/(pid+".png")
                 source.resize((768, 768), Image.Resampling.BILINEAR).save(high)
                 digests[pid] = [sha(png), sha256(high)]
-                tick()
-        write(pending/"receipt.json", {"identity": identity, "images": digests})
+                tick(ok=len(digests), failed=0)
+        identity = {**base_identity, "native_source": native_manifest(args.native, ids, mode, entries)}
+        write(pending/"receipt.json", {"identity": identity, "images": digests,
+              "checks": dict(dicom_hash=len(entries), native_decode=len(digests), pixel_parity_512=len(digests))})
         pending.rename(dest)
-    return dest
+    return dest, identity
 
 
 def infer(detector, folder, size, ids):
@@ -167,10 +190,16 @@ def compare_smoke(expected, actual):
 def evaluate(rows, prediction, output):
     cuts = read(HERE.parent/"round1/calibration.json")["protocol"]["gt_size_cutoffs"]
     policy = frozen()[1]["A"]
-    old = [trace(row["predictions"], policy)[0] for row in rows]
-    new = [trace(row["predictions"], policy)[0] for row in prediction]
-    a, old_hits, _ = summarize(rows, old, cuts)
-    b, new_hits, _ = summarize(rows, new, cuts)
+    old, new = [], []
+    with phase("Apply frozen A policy"), work_progress("Post-processing", len(rows), unit="image") as tick:
+        for left, right in zip(rows, prediction, strict=True):
+            old.append(trace(left["predictions"], policy)[0])
+            new.append(trace(right["predictions"], policy)[0])
+            tick(ok=len(old), failed=0)
+    with phase("R512 scoring"):
+        a, old_hits, _ = summarize(rows, old, cuts)
+    with phase("R768 scoring"):
+        b, new_hits, _ = summarize(rows, new, cuts)
     expected = read(RESULTS/"E6/tta-external-results.json")["validation"]["calibration"]["metrics"]["A"]
     if abs(a["ap"]-expected["ap"]) > 1e-12:
         raise ValueError("Frozen A AP parity failed")
@@ -203,7 +232,8 @@ def evaluate(rows, prediction, output):
     for report, arm in ((a, old), (b, new)):
         report["fp_types"] = dict(sum((Counter(classify(k, r["gt"])[1].values())
                                       for k, r in zip(arm, rows, strict=True)), Counter()))
-    intervals = bootstrap(rows, {"base": old, "copy": old, "high": new}, ("base", "copy", "high"))
+    with phase("Paired bootstrap", "20,000 draws"):
+        intervals = bootstrap(rows, {"base": old, "copy": old, "high": new}, ("base", "copy", "high"))
     write(output, {"run_id": RUN, "R512": a, "R768": b, "coverage": dict(coverage),
                    "GT_gained_by_size": dict(Counter(s for _, _, s in new_hits-old_hits)),
                    "GT_lost_by_size": dict(Counter(s for _, _, s in old_hits-new_hits)),
@@ -213,7 +243,35 @@ def evaluate(rows, prediction, output):
 
 
 def run(args):
-    rows, sources = load_e1(args.archive, args.split)
+    if args.stage == "export":
+        paths = [args.output/"smoke.json", args.output/"summary.json",
+                 *sorted((args.output/"R768").glob("*.json")),
+                 *sorted((args.output/"logs").glob("*.log"))]
+        # The monitor is writing this invocation's log concurrently.
+        paths = [p for p in paths if p.parent.name != "logs" or p.stat().st_size > 0]
+        target = args.work/"e6-resolution-private-intake.zip"
+        if target.exists():
+            raise FileExistsError(target)
+        with phase("Intake ZIP packing"), TemporaryDirectory(dir=args.work) as temp:
+            pending = Path(temp)/target.name
+            with ZipFile(pending, "x", ZIP_DEFLATED) as bundle, work_progress(
+                    "Intake members", len(paths), unit="file") as tick:
+                for index, path in enumerate(paths, 1):
+                    name = path.relative_to(args.output).as_posix()
+                    if path.parent.name == "logs":
+                        bundle.writestr(name, path.read_bytes())
+                    else:
+                        bundle.write(path, name)
+                    tick(ok=index, failed=0)
+            with phase("Intake ZIP SHA-256"):
+                digest = sha256(pending, show_progress=True)
+            pending.rename(target)
+        print(f"Private Intake SHA-256 {digest}", flush=True)
+        return
+    with phase("Frozen policies"):
+        frozen()
+    with phase("E3 Calibration archive and fixed split"):
+        rows, sources = load_e1(args.archive, args.split)
     ids = [r["patientId"] for r in rows]
     marker = args.output/"smoke.json"
     folder = args.output/"R768"
@@ -225,22 +283,28 @@ def run(args):
                 or settings["implementation"] != sha256(Path(__file__))
                 or any(settings[k] != v for k, v in sources.items())):
             raise ValueError("CPU Intake is not bound to verified Calibration/Smoke")
-        predictions = batches(folder, settings, ids, validator=validate)
-        evaluate(rows, predictions, args.output/"summary.json")
+        with phase("Verify archived batches"):
+            predictions = batches(folder, settings, ids, validator=validate)
+        with phase("CPU score / coverage / paired bootstrap"):
+            evaluate(rows, predictions, args.output/"summary.json")
         return
     expected = read(RESULTS/"E3/phase2/manifest.json")["settings"]["cache"]["zip_sha256"]
-    if sha256(args.cache, show_progress=True) != expected:
-        raise ValueError("Formal PNG cache digest differs")
-    weight, proof = lb.checkpoint_source(args.project, "E1")
-    if proof["checkpoint_sha256"] != sources["E1_checkpoint"]:
-        raise ValueError("Checkpoint receipts disagree")
-    native_record = source_manifest(args.native, ids)
+    with phase("Formal PNG cache SHA-256"):
+        if sha256(args.cache, show_progress=True) != expected:
+            raise ValueError("Formal PNG cache digest differs")
+    with phase("E1 checkpoint verification"):
+        weight, proof = lb.checkpoint_source(args.project, "E1")
+        if proof["checkpoint_sha256"] != sources["E1_checkpoint"]:
+            raise ValueError("Checkpoint receipts disagree")
     if args.native.is_file():
-        if not args.native_sha256 or args.native_sha256 != sha256(args.native):
-            raise ValueError("Native ZIP requires a matching independent SHA-256")
-    identity = {**sources, "native_source": native_record, "cache": expected}
-    pixels = stage(args, ids, identity)
+        with phase("Independent original DICOM ZIP SHA-256"):
+            if not args.native_sha256 or args.native_sha256 != sha256(args.native, show_progress=True):
+                raise ValueError("Native ZIP requires a matching independent SHA-256")
+    pixels, identity = stage(args, ids, {**sources, "cache": expected})
     if args.stage == "preflight":
+        with phase("Final source acceptance", f"{len(ids)} images verified"):
+            print("Directory hashes record current bytes; independent historical provenance requires separate evidence."
+                  if args.native.is_dir() else "Independent original ZIP digest matched.", flush=True)
         return
     import torch
     import ultralytics
@@ -252,20 +316,23 @@ def run(args):
     args.output.mkdir(parents=True, exist_ok=True)
     if args.stage == "smoke":
         detector = ultralytics.YOLO(str(weight))
-        compare_smoke(rows[:16], infer(detector, pixels, 512, ids[:16]))
-        high = infer(detector, pixels, 768, ids[:16])
+        with phase("512 GPU Smoke", "batch 1/1, 16 images"):
+            compare_smoke(rows[:16], infer(detector, pixels, 512, ids[:16]))
+        with phase("768 GPU Smoke", "batch 1/1, 16 images"):
+            high = infer(detector, pixels, 768, ids[:16])
         write(marker, {"settings": settings, "count": len(high), "status": "PASS"})
         return
     if read(marker) != {"settings": settings, "count": 16, "status": "PASS"}:
         raise ValueError("A compatible 512/768 Smoke receipt is required")
     folder.mkdir(exist_ok=True)
     predictor = functools.partial(infer, ultralytics.YOLO(str(weight)), pixels, 768)
-    batches(folder, settings, ids, predictor, validator=validate)
+    with phase("R768 inference and verified batch resume"):
+        batches(folder, settings, ids, predictor, validator=validate)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("preflight", "smoke", "archive", "evaluate"))
+    parser.add_argument("stage", choices=("preflight", "smoke", "archive", "evaluate", "export"))
     for arg in ("archive", "split", "output"):
         parser.add_argument("--"+arg, type=Path, required=True)
     for arg in ("project", "native", "cache", "work"):

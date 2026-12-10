@@ -43,6 +43,7 @@ def build(output):
             bind("results/E3/phase2/manifest.json", record["source"]["e3_manifest_sha256"])
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     payload["tool-manifest.json"] = json.dumps({"base_commit": head, "run_id": "e6-e1-resolution-v1",
+        "tool_version": "1.3",
         "files": {name: digest(raw) for name, raw in sorted(payload.items())}}, indent=2).encode()
     with ZipFile(output, "x", ZIP_DEFLATED) as archive:
         for name, raw in sorted(payload.items()):

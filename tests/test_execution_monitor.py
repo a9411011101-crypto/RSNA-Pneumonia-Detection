@@ -9,6 +9,23 @@ from src.execution_monitor import ProgressState, checkpoint_status, disk_status,
 
 
 class ExecutionMonitorTest(unittest.TestCase):
+    def test_interruption_keeps_flushed_work_and_status(self):
+        class InterruptOnce(io.StringIO):
+            def write(self, value):
+                if value.strip() == "before interruption":
+                    raise KeyboardInterrupt
+                return super().write(value)
+
+        with TemporaryDirectory() as temp:
+            work = Path(temp)
+            with contextlib.redirect_stdout(InterruptOnce()), self.assertRaises(KeyboardInterrupt):
+                run_streamed([sys.executable, "-c", "import time; print('before interruption'); time.sleep(60)"],
+                             name="interrupt-test", log_dir=work, work=work, gpu_enabled=False)
+            status, = work.glob("*.heartbeat.log")
+            raw, = (p for p in work.glob("*.log") if p != status)
+            self.assertIn(b"before interruption", raw.read_bytes())
+            self.assertIn("Interrupted or failed", status.read_text())
+
     def test_streams_original_error_and_preserves_nonzero_exit(self):
         with TemporaryDirectory() as temp:
             work = Path(temp)

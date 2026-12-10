@@ -2,6 +2,8 @@
 
 import argparse
 import codecs
+import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import shutil
@@ -24,7 +26,7 @@ def disk_status(path):
         return "unavailable"
 
 
-def resources(work, drive=None):
+def resources(work, drive=None, *, gpu_enabled=True):
     try:
         import psutil
         ram = f"{psutil.virtual_memory().available / 2**30:.1f} GiB free"
@@ -32,7 +34,10 @@ def resources(work, drive=None):
     except (ImportError, OSError):
         ram = "unavailable"
         cpu = "unavailable"
+    drive_status = f" | Drive {disk_status(drive)}" if drive is not None else ""
     try:
+        if not gpu_enabled:
+            return f"CPU {cpu} | RAM {ram} | disk {disk_status(work)}{drive_status}"
         result = subprocess.run(
             ["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.used,memory.total",
              "--format=csv,noheader,nounits"], capture_output=True, text=True,
@@ -43,8 +48,24 @@ def resources(work, drive=None):
         gpu = gpu or "GPU unavailable"
     except (OSError, subprocess.SubprocessError, ValueError):
         gpu = "GPU unavailable"
-    drive_status = f" | Drive {disk_status(drive)}" if drive is not None else ""
     return f"{gpu} | CPU {cpu} | RAM {ram} | disk {disk_status(work)}{drive_status}"
+
+
+def worker_resources(pid):
+    try:
+        import psutil
+    except ImportError:
+        return "unavailable", "unavailable"
+    try:
+        worker = psutil.Process(pid)
+        memory = f"{worker.memory_info().rss / 2**20:.0f} MiB"
+    except (OSError, psutil.Error):
+        return "unavailable", "unavailable"
+    try:
+        traffic = worker.io_counters()
+        return memory, f"read {traffic.read_bytes / 2**20:.1f} MiB / wrote {traffic.write_bytes / 2**20:.1f} MiB"
+    except (AttributeError, OSError, psutil.Error):
+        return memory, "unavailable"
 
 
 class ProgressState:
@@ -99,7 +120,7 @@ def checkpoint_status(folder):
 
 
 def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoints=None, cwd=None,
-                 progress=None, drive=None):
+                 progress=None, drive=None, gpu_enabled=True):
     """Stream both child channels and keep one complete log per invocation."""
     if not 10 <= heartbeat_seconds <= 30:
         raise ValueError("Heartbeat interval must be between 10 and 30 seconds")
@@ -109,6 +130,8 @@ def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoi
     stopped = Event()
     start = perf_counter()
     decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    active = name
+    pending = ""
 
     with log.open("xb") as output, log.with_suffix(".heartbeat.log").open("x", encoding="utf-8") as status:
         def report(message):
@@ -124,15 +147,18 @@ def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoi
                     observed = progress.describe() if progress is not None else (
                         f"work progress unknown | elapsed {perf_counter()-start:.1f}s | "
                         "use native worker counters when available")
-                    report(f"Heartbeat | monitor alive | {process} | {observed} | {resources(work, drive)}"
+                    memory, io_status = worker_resources(child.pid)
+                    report(f"Heartbeat | monitor alive | {process} | active: {active} | {observed} | "
+                           f"worker RSS {memory} | process I/O {io_status} | {resources(work, drive, gpu_enabled=gpu_enabled)}"
                            f"{checkpoint_status(checkpoints)}")
                 except OSError as error:
                     print(f"[{name}] Warning | heartbeat report unavailable: {error}", flush=True)
 
         report(f"Running | log {log}{checkpoint_status(checkpoints)}"
-               + (f" | {resources(work, drive)}" if drive is not None else ""))
+               + (f" | {resources(work, drive, gpu_enabled=gpu_enabled)}" if drive is not None else ""))
         try:
-            child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cwd)
+            env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+            child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cwd, env=env)
         except OSError as error:
             report(f"Failed | could not launch child: {type(error).__name__}: {error}")
             raise
@@ -143,7 +169,14 @@ def run_streamed(command, *, name, log_dir, work, heartbeat_seconds=20, checkpoi
                 for chunk in iter(lambda: child.stdout.read1(4096), b""):
                     output.write(chunk)
                     output.flush()
-                    sys.stdout.write(decoder.decode(chunk))
+                    message = decoder.decode(chunk)
+                    lines = (pending + message).replace("\r", "\n").split("\n")
+                    pending = lines.pop()[-4096:]
+                    for line in lines:
+                        marker = re.match(r"^\S+ \[(.+?)\] START(?: |$)", line)
+                        if marker:
+                            active = marker[1]
+                    sys.stdout.write(message)
                     sys.stdout.flush()
                 sys.stdout.write(decoder.decode(b"", final=True))
                 sys.stdout.flush()
@@ -173,13 +206,16 @@ def main():
     parser.add_argument("--work", default=Path.cwd(), type=Path)
     parser.add_argument("--drive", type=Path, help="Report filesystem capacity for a mounted Drive path")
     parser.add_argument("--checkpoints", type=Path)
+    parser.add_argument("--cpu-only", action="store_true")
+    parser.add_argument("--heartbeat-seconds", type=int, default=20)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("Provide a child command after --")
     raise SystemExit(run_streamed(command, name=args.stage, log_dir=args.log_dir,
-                                  work=args.work, checkpoints=args.checkpoints, drive=args.drive))
+                                  work=args.work, checkpoints=args.checkpoints, drive=args.drive,
+                                  heartbeat_seconds=args.heartbeat_seconds, gpu_enabled=not args.cpu_only))
 
 
 if __name__ == "__main__":
