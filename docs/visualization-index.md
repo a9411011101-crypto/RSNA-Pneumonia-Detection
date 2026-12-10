@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+E7 × E5 診斷新增 [候選歸因](../results/E7/round2/lq-e5-attribution.svg)、[分類分布與分離](../results/E7/round2/lq-e5-separation.svg)、[小病灶與特徵瓶頸](../results/E7/round2/lq-e5-bottlenecks.svg) 與 [Oracle 比較](../results/E7/round2/lq-e5-oracle.svg)。互補矩陣及待審架構見 [診斷報告](../results/E7/round2/e1-transfer-complement.md)。
+
 E7 0.05 Holdout 新增 [Calibration／Holdout 增益與 CI](../results/E7/round2/e1-transfer-holdout-ci.svg)、[Recall／FP 取捨](../results/E7/round2/e1-transfer-holdout-tradeoff.svg) 與 [各尺寸 Recall](../results/E7/round2/e1-transfer-holdout-size.svg)，使用唯一 Freeze 的正式彙總。
 
 E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learning.svg)、[候選排序與 Recall／FP 取捨](../results/E7/round2/pilot-quality-tradeoff.svg) 及 [分尺寸覆蓋](../results/E7/round2/pilot-coverage.svg)。僅從本次已驗收彙總生成；外部圖、Soft-NMS 與其 Freeze 保留。

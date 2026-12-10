@@ -25,6 +25,8 @@ E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Hol
 
 路線 B 的 Train-only v1.2 Pilot 通過既定閘門。全特徵候選 AP 0.336542，較 confidence-only +0.055136，背景 FP 從 41 增至 55。 [正式驗收](results/E7/round2/quality-pilot-results.md)
 
+E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與新增背景 FP 的描述性 AUC 為 0.497。建議停止本輪追加融合，保留 Oracle 證據供 E6 審查。 [診斷與待審方案](results/E7/round2/e1-transfer-complement.md)
+
 從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證。A 通過完整 Go；B 的 Private 新高伴隨 Small Recall 較 R1 下降 3.04 pp。 [六階段流程圖](docs/research-milestones.md) · [Soft-NMS 取捨圖](results/external/soft_nms_tradeoff.svg) · [Private 改善節點](results/external/private_progression.svg)
 
 ## 研究進度

@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E7 互補性以固定 Calibration 描述。建議展示「共同跨越入場門檻」及「E5 在新增框群缺乏可分離程度」，Oracle 明列不可部署。正式 0.05 的 Research Value 與排名沿用現有紀錄。 [報告、圖表與方法矩陣](../results/E7/round2/e1-transfer-complement.md)
+
 雙候選正式報告分列 Balanced 0.050 與 Score-oriented 0.100，含 Bonferroni 區間與漏檢取捨。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 雙候選外部驗證準備已完成。Test 框數差異以無標籤輸出比較呈現。 [公開回執](../results/E7/round2/soft_nms_dual_export_receipt.json)

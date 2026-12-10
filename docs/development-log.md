@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E7 Learned Quality × E5 互補性診斷
+
+- 固定 Calibration 完成逐框歸因、E5 分離與 Oracle 評分。0.05 新增命中 7、背景 FP 25，E5 AUC 0.497。建議停止追加融合並將證據交接 E6 審查。自主預算仍餘 2 次。 [診斷報告](../results/E7/round2/e1-transfer-complement.md)
+
 ## 2026-12-10｜E7 Learned Quality Kaggle 結果
 
 - 賽後手動提交完成。截圖支持 Public 0.05555、Private 0.13177。Private 目前第二高，維持 Research Value。自主預算 6 次已用 4 次。 [外部驗證](../results/E7/round2/e1-transfer-external.md)
