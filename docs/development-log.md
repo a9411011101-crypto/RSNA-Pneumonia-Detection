@@ -1,5 +1,7 @@
 # 開發日誌
 
+- E6 TTA v1.1 原視角 Smoke 通過，正式代理 dev 結果的 Research、Competition、Guardrails 均未通過。低信心局部救援保留研究價值。 [正式彙總與回執缺口](../results/E6/tta-v11-results.md)
+
 ## 2026-12-10｜E6 ROI 私有補件與 TTA 一致性待核准設計
 
 - 原 v1 逐框資料補件採唯讀、SHA-256 錨定的 CPU ZIP。翻轉設計固定三臂、原框一對一及雙軌護欄，quality-dev 僅作探索。無新模型、GPU 結果或 Freeze。 [補件與診斷](../results/E6/roi-supplement.md) · [TTA 協議](../results/E6/tta-consistency-protocol.md)
