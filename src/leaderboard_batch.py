@@ -113,12 +113,15 @@ def policy():
     return result
 
 
-def read_batch(path, ids, identity):
+def read_batch(path, ids, identity, validator=None):
     record = read_json(path)
     rows = record["rows"]
     if (record["provenance"] != digest(identity) or record["sha256"] != digest(rows)
             or [row["patientId"] for row in rows] != ids):
         raise ValueError("Archive batch provenance or inventory differs")
+    if validator is not None:
+        validator(rows, ids)
+        return rows
     for row in rows:
         if len(row["size"]) != 2 or any(type(v) is not int or v <= 0 for v in row["size"]):
             raise ValueError("Invalid native image dimensions")
@@ -133,7 +136,7 @@ def read_batch(path, ids, identity):
     return rows
 
 
-def batches(folder, settings, ids, predictor=None):
+def batches(folder, settings, ids, predictor=None, *, validator=None):
     size = settings["batch"]
     groups = [(f"batch-{i//size:05d}.json", ids[i:i+size]) for i in range(0, len(ids), size)]
     paths = [folder / name for name, _ in groups]
@@ -149,8 +152,10 @@ def batches(folder, settings, ids, predictor=None):
             started = perf_counter()
             if not path.exists():
                 items = predictor(batch)
+                if validator is not None:
+                    validator(items, batch)
                 write_json(path, {"provenance": digest(settings), "sha256": digest(items), "rows": items})
-            rows.extend(read_batch(path, batch, settings))
+            rows.extend(read_batch(path, batch, settings, validator))
             times.append(perf_counter()-started)
             advance(images=f"{len(rows)}/{len(ids)}", eta_s=f"{remaining_time(times,len(paths)-i):.1f}")
     if not complete:
