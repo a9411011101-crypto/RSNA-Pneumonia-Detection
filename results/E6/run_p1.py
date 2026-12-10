@@ -72,7 +72,7 @@ def load_e1(archive, split):
                   "E1_checkpoint":settings["models"]["E1"]["best_sha256"]}
 
 
-def bootstrap(rows, arms, names=NAMES):
+def bootstrap(rows, arms, names=NAMES, *, checkpoint=None, binding=None):
     groups = defaultdict(list)
     with work_progress("Compute paired bootstrap inputs", len(rows), unit="image") as tick:
         for i in sorted(range(len(rows)), key=lambda i: rows[i]["patientId"]):
@@ -87,11 +87,27 @@ def bootstrap(rows, arms, names=NAMES):
     arrays = [np.asarray(groups[g]) for g in sorted(groups)]
     rng = np.random.default_rng(42)
     effects = []
-    with work_progress("Stratified paired bootstrap", 20000, unit="draw") as tick:
-        for _ in range(20000):
+    from src.dataset import write_json
+    from src.leaderboard_batch import digest
+    contract = {"source": binding, "seed": 42, "draws": 20000, "numpy": np.__version__}
+    if checkpoint is not None and checkpoint.exists():
+        state = read(checkpoint)
+        payload = state["payload"]
+        if (state["sha256"] != digest(payload) or payload["contract"] != contract
+                or not 0 <= payload["done"] == len(payload["effects"]) <= 20000):
+            raise ValueError("Bootstrap checkpoint integrity or source differs")
+        effects = payload["effects"]
+        rng.bit_generator.state = payload["rng"]
+    print(f"Bootstrap verified on entry: {len(effects)}/20000 draws", flush=True)
+    with work_progress("Stratified paired bootstrap remaining", 20000-len(effects), unit="draw") as tick:
+        for draw in range(len(effects), 20000):
             total = sum(a[rng.integers(len(a), size=len(a))].sum(axis=0) for a in arrays)
             b, control, p1 = total[:, 0]/total[:, 1]
             effects.append((p1-b, p1-control, control-b))
+            if checkpoint is not None and (draw+1) % 500 == 0:
+                payload = {"contract": contract, "done": draw+1, "effects": effects,
+                           "rng": rng.bit_generator.state}
+                write_json(checkpoint, {"payload": payload, "sha256": digest(payload)})
             tick()
     return {key: dict(ci95=np.quantile(series,[.025,.975]).tolist(),
                       ci97_5=np.quantile(series,[.0125,.9875]).tolist())

@@ -7,16 +7,17 @@ import math
 import os
 from contextlib import contextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 
 from results.E6.run_p1 import HERE, RESULTS, bootstrap, frozen, load_e1, read, sha, trace, write
+from results.E6.resolution_resume import pixel_batch
 from results.E6.run_e5_background_gate import summarize
 from results.E7.round2.soft_nms_last import size_index
 from src import leaderboard as lb
-from src.dataset import require_ssd, sha256
+from src.analysis import verified_receipt
+from src.dataset import atomic_output, require_ssd, sha256, write_json
 from src.leaderboard_batch import batches
 from src.progress import stage as phase, work_progress
 from src.rsna_ap import IOU_THRESHOLDS
@@ -67,15 +68,12 @@ def folder_members(folder, ids):
     wanted = {pid + ".dcm": pid for pid in ids}
     selected = {}
 
-    def fail(error):
-        raise error
-
-    for root, _, names in os.walk(folder, onerror=fail):
-        for name in wanted.keys() & set(names):
-            pid = wanted[name]
-            if pid in selected:
-                raise ValueError(f"Repeated native DICOM member: {pid}")
-            selected[pid] = Path(root) / name
+    with os.scandir(folder) as children:
+        for entry in children:
+            if entry.is_dir(follow_symlinks=False) or entry.is_symlink():
+                raise ValueError("Specify the flat original DICOM directory directly")
+            if entry.name in wanted and entry.is_file():
+                selected[wanted[entry.name]] = Path(entry.path)
     if len(selected) != len(wanted):
         raise ValueError(f"Native DICOM coverage {len(selected)}/{len(wanted)}")
     return selected
@@ -108,59 +106,71 @@ def stage(args, ids, base_identity):
     if (version("Pillow"), version("pydicom")) != ("11.3.0", "3.0.1"):
         raise ValueError("Use Pillow 11.3.0 and pydicom 3.0.1")
     args.work.mkdir(parents=True, exist_ok=True)
-    dest = args.work/"pixels"
-    if dest.exists():
-        receipt = read(dest/"receipt.json")
-        if receipt.get("checks") != dict(dicom_hash=len(ids), native_decode=len(ids), pixel_parity_512=len(ids)):
-            raise ValueError("SSD receipt predates the single-read contract; use a fresh work directory")
-        entries = {}
-        with native_source(args.native, ids) as (mode, read_native), phase("Recheck DICOM SHA-256"):
-            with work_progress("Recheck DICOM SHA-256", len(ids), unit="file") as tick:
-                for pid in ids:
-                    raw = read_native(pid)
-                    entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
-                    tick(ok=len(entries), failed=0)
-        identity = {**base_identity, "native_source": native_manifest(args.native, ids, mode, entries)}
-        if receipt["identity"] != identity or set(receipt["images"]) != set(ids):
-            raise ValueError("SSD cache receipt differs")
-        with phase("Verify completed SSD receipt and staged pixels"), work_progress(
-                "Verify staged pixels", len(ids), unit="image") as tick:
-            for index, pid in enumerate(ids, 1):
-                if any(sha256(dest/str(size)/(pid+".png")) != expected
-                       for size, expected in zip((512, 768), receipt["images"][pid], strict=True)):
-                    raise ValueError("SSD pixel file differs")
-                tick(ok=index, failed=0)
-        return dest, identity
+    dest = args.work / "pixels"
     require_ssd(args.work, 4 * 2**30)
-    with native_source(args.native, ids) as (mode, read_native), ZipFile(args.cache) as cache, TemporaryDirectory(dir=args.work) as temp:
-        pending = Path(temp)/"pixels"
-        for size in (512, 768):
-            (pending/str(size)).mkdir(parents=True)
-        digests = {}
-        entries = {}
-        with phase("DICOM SHA-256 / native decode / 512 pixel parity / stage 768"), work_progress(
-                "DICOM hash + decode + pixel parity", len(ids), unit="image") as tick:
-            for pid in ids:
-                raw = read_native(pid)
-                entries[pid] = {"bytes": len(raw), "sha256": sha(raw)}
-                pixels = dcmread(io.BytesIO(raw)).pixel_array
-                if pixels.shape != (1024, 1024) or pixels.dtype != np.uint8:
-                    raise ValueError("Expected native square 1024 uint8 image")
-                source = Image.fromarray(pixels)
-                png = cache.read(f"images/val/{pid}.png")
-                original = Image.open(io.BytesIO(png))
-                scaled = source.resize((512, 512), Image.Resampling.BILINEAR)
-                if original.mode != "L" or not np.array_equal(np.asarray(original), np.asarray(scaled)):
-                    raise ValueError("Native-to-512 pixel parity failed; stop and review R512")
-                (pending/"512"/(pid+".png")).write_bytes(png)
-                high = pending/"768"/(pid+".png")
-                source.resize((768, 768), Image.Resampling.BILINEAR).save(high)
-                digests[pid] = [sha(png), sha256(high)]
-                tick(ok=len(digests), failed=0)
-        identity = {**base_identity, "native_source": native_manifest(args.native, ids, mode, entries)}
-        write(pending/"receipt.json", {"identity": identity, "images": digests,
-              "checks": dict(dicom_hash=len(entries), native_decode=len(digests), pixel_parity_512=len(digests))})
-        pending.rename(dest)
+    for size in (512, 768):
+        (dest / str(size)).mkdir(parents=True, exist_ok=True)
+    entries, images = {}, {}
+    saved = args.output / "preflight-batches"
+    implementation = sha256(Path(__file__))
+    legacy = getattr(args, "legacy_work", None)
+    legacy_receipt = read(legacy / "pixels/receipt.json") if legacy and (legacy / "pixels/receipt.json").is_file() else None
+    if legacy_receipt and legacy_receipt.get("checks") != dict(
+            dicom_hash=len(ids), native_decode=len(ids), pixel_parity_512=len(ids)):
+        raise ValueError("v1.3 SSD receipt incomplete")
+    with native_source(args.native, ids) as (mode, source), ZipFile(args.cache) as cache:
+        with phase("Preflight batch verification"), work_progress("Verified images", len(ids), unit="image") as tick:
+            for offset in range(0, len(ids), 32):
+                group = ids[offset:offset+32]
+                raw = {pid: source(pid) for pid in group}
+                hashes = {pid: {"bytes": len(data), "sha256": sha(data)} for pid, data in raw.items()}
+                binding = {**base_identity, "native": hashes, "mode": mode,
+                           "implementation": implementation, "batch_format": 1}
+
+                def build():
+                    result = {}
+                    for pid in group:
+                        png = cache.read(f"images/val/{pid}.png")
+                        if legacy_receipt:
+                            identity = legacy_receipt["identity"]
+                            if (any(identity.get(k) != v for k, v in base_identity.items())
+                                    or identity["native_source"]["files"].get(pid) != hashes[pid]):
+                                raise ValueError("v1.3 SSD source binding differs")
+                            pair = [(legacy / "pixels" / str(size) / (pid + ".png")).read_bytes()
+                                    for size in (512, 768)]
+                            if pair[0] != png or list(map(sha, pair)) != legacy_receipt["images"][pid]:
+                                raise ValueError("v1.3 SSD pixels differ from their receipt")
+                        else:
+                            pixels = dcmread(io.BytesIO(raw[pid])).pixel_array
+                            if pixels.shape != (1024, 1024) or pixels.dtype != np.uint8:
+                                raise ValueError("Expected native square 1024 uint8 image")
+                            image = Image.fromarray(pixels)
+                            with Image.open(io.BytesIO(png)) as original:
+                                scaled = image.resize((512, 512), Image.Resampling.BILINEAR)
+                                if original.mode != "L" or not np.array_equal(np.asarray(original), np.asarray(scaled)):
+                                    raise ValueError("Native-to-512 pixel parity failed")
+                            high = io.BytesIO()
+                            image.resize((768, 768), Image.Resampling.BILINEAR).save(high, format="PNG")
+                            pair = [png, high.getvalue()]
+                        for size, data in zip((512, 768), pair, strict=True):
+                            result[f"{size}/{pid}.png"] = data
+                    return result
+
+                data = pixel_batch(saved / f"batch-{offset//32:05d}.zip", binding, group, sha, build)
+                entries.update(hashes)
+                for pid in group:
+                    images[pid] = [sha(data[f"{size}/{pid}.png"]) for size in (512, 768)]
+                    for size in (512, 768):
+                        name = f"{size}/{pid}.png"
+                        target = dest / name
+                        if not target.exists() or sha256(target) != sha(data[name]):
+                            target.write_bytes(data[name])
+                    tick(ok=len(images), failed=0)
+    identity = {**base_identity, "native_source": native_manifest(args.native, ids, mode, entries)}
+    write_json(args.output / "preflight.json", {
+        "identity": identity, "images": images, "status": "PASS", "implementation": implementation,
+        "checks": dict(dicom_hash=len(entries), native_decode=len(images), pixel_parity_512=len(images)),
+    })
     return dest, identity
 
 
@@ -187,7 +197,7 @@ def compare_smoke(expected, actual):
             raise ValueError("Ordered 512 Smoke differs from E3 archive")
 
 
-def evaluate(rows, prediction, output):
+def evaluate(rows, prediction, output, binding):
     cuts = read(HERE.parent/"round1/calibration.json")["protocol"]["gt_size_cutoffs"]
     policy = frozen()[1]["A"]
     old, new = [], []
@@ -233,8 +243,9 @@ def evaluate(rows, prediction, output):
         report["fp_types"] = dict(sum((Counter(classify(k, r["gt"])[1].values())
                                       for k, r in zip(arm, rows, strict=True)), Counter()))
     with phase("Paired bootstrap", "20,000 draws"):
-        intervals = bootstrap(rows, {"base": old, "copy": old, "high": new}, ("base", "copy", "high"))
-    write(output, {"run_id": RUN, "R512": a, "R768": b, "coverage": dict(coverage),
+        intervals = bootstrap(rows, {"base": old, "copy": old, "high": new}, ("base", "copy", "high"),
+                              checkpoint=output.with_name("bootstrap.json"), binding=binding)
+    write_json(output, {"run_id": RUN, "R512": a, "R768": b, "coverage": dict(coverage),
                    "GT_gained_by_size": dict(Counter(s for _, _, s in new_hits-old_hits)),
                    "GT_lost_by_size": dict(Counter(s for _, _, s in old_hits-new_hits)),
                    "confidence_quantiles": {k: np.quantile(v, [.05,.5,.95]).tolist() if v else []
@@ -242,19 +253,36 @@ def evaluate(rows, prediction, output):
                    "paired_intervals": intervals})
 
 
+def verified_summary(output, binding):
+    summary = output / "summary.json"
+    receipt = output / "summary-receipt.json"
+    return summary.is_file() and receipt.is_file() and read(receipt) == {
+        "binding": binding, "sha256": sha256(summary)}
+
+
 def run(args):
     if args.stage == "export":
-        paths = [args.output/"smoke.json", args.output/"summary.json",
-                 *sorted((args.output/"R768").glob("*.json")),
+        binding = evaluation_binding(args.output)
+        if not verified_summary(args.output, binding):
+            raise ValueError("Complete and verify evaluation before exporting")
+        with phase("Verify R768 archive before export"):
+            settings = read(args.output/"smoke.json")["settings"]
+            required = [f"batch-{i:05d}.json" for i in range(167)]
+            if not verified_receipt(args.output/"R768", "manifest.json", settings, required):
+                raise ValueError("R768 archive differs from its verified manifest")
+        paths = [args.output/"smoke.json", args.output/"summary.json", args.output/"summary-receipt.json",
+                 args.output/"R768/manifest.json", *(args.output/"R768"/n for n in required),
                  *sorted((args.output/"logs").glob("*.log"))]
         # The monitor is writing this invocation's log concurrently.
         paths = [p for p in paths if p.parent.name != "logs" or p.stat().st_size > 0]
-        target = args.work/"e6-resolution-private-intake.zip"
-        if target.exists():
-            raise FileExistsError(target)
-        with phase("Intake ZIP packing"), TemporaryDirectory(dir=args.work) as temp:
-            pending = Path(temp)/target.name
-            with ZipFile(pending, "x", ZIP_DEFLATED) as bundle, work_progress(
+        target = args.output/"e6-resolution-private-intake.zip"
+        sidecar = target.with_suffix(".zip.sha256.json")
+        if sidecar.is_file() and target.is_file() and read(sidecar) == {
+                "binding": binding, "sha256": sha256(target, show_progress=True)}:
+            print(f"Verified existing Intake: {target}", flush=True)
+            return
+        with phase("Intake ZIP packing"), atomic_output(target) as pending:
+            with ZipFile(pending, "w", ZIP_DEFLATED) as bundle, work_progress(
                     "Intake members", len(paths), unit="file") as tick:
                 for index, path in enumerate(paths, 1):
                     name = path.relative_to(args.output).as_posix()
@@ -263,9 +291,12 @@ def run(args):
                     else:
                         bundle.write(path, name)
                     tick(ok=index, failed=0)
-            with phase("Intake ZIP SHA-256"):
+            with phase("Intake ZIP CRC and SHA-256"):
+                with ZipFile(pending) as bundle:
+                    if bundle.testzip() is not None:
+                        raise ValueError("Intake ZIP CRC differs")
                 digest = sha256(pending, show_progress=True)
-            pending.rename(target)
+        write_json(sidecar, {"binding": binding, "sha256": digest})
         print(f"Private Intake SHA-256 {digest}", flush=True)
         return
     with phase("Frozen policies"):
@@ -286,7 +317,11 @@ def run(args):
         with phase("Verify archived batches"):
             predictions = batches(folder, settings, ids, validator=validate)
         with phase("CPU score / coverage / paired bootstrap"):
-            evaluate(rows, predictions, args.output/"summary.json")
+            binding = evaluation_binding(args.output)
+            if not verified_summary(args.output, binding):
+                evaluate(rows, predictions, args.output/"summary.json", binding)
+                write_json(args.output/"summary-receipt.json", {
+                    "binding": binding, "sha256": sha256(args.output/"summary.json")})
         return
     expected = read(RESULTS/"E3/phase2/manifest.json")["settings"]["cache"]["zip_sha256"]
     with phase("Formal PNG cache SHA-256"):
@@ -315,12 +350,17 @@ def run(args):
                 "ultralytics": ultralytics.__version__, "implementation": sha256(Path(__file__))}
     args.output.mkdir(parents=True, exist_ok=True)
     if args.stage == "smoke":
+        if marker.exists():
+            if read(marker) != {"settings": settings, "count": 16, "status": "PASS"}:
+                raise ValueError("Existing Smoke receipt is incompatible")
+            print("Verified existing Smoke receipt", flush=True)
+            return
         detector = ultralytics.YOLO(str(weight))
         with phase("512 GPU Smoke", "batch 1/1, 16 images"):
             compare_smoke(rows[:16], infer(detector, pixels, 512, ids[:16]))
         with phase("768 GPU Smoke", "batch 1/1, 16 images"):
             high = infer(detector, pixels, 768, ids[:16])
-        write(marker, {"settings": settings, "count": len(high), "status": "PASS"})
+        write_json(marker, {"settings": settings, "count": len(high), "status": "PASS"})
         return
     if read(marker) != {"settings": settings, "count": 16, "status": "PASS"}:
         raise ValueError("A compatible 512/768 Smoke receipt is required")
@@ -328,6 +368,12 @@ def run(args):
     predictor = functools.partial(infer, ultralytics.YOLO(str(weight)), pixels, 768)
     with phase("R768 inference and verified batch resume"):
         batches(folder, settings, ids, predictor, validator=validate)
+
+
+def evaluation_binding(output):
+    return {name: sha256(output / name) for name in ("smoke.json", "R768/manifest.json")} | {
+        "implementation": sha256(Path(__file__)),
+        "bootstrap_implementation": sha256(Path(__file__).with_name("run_p1.py"))}
 
 
 if __name__ == "__main__":
@@ -338,4 +384,5 @@ if __name__ == "__main__":
     for arg in ("project", "native", "cache", "work"):
         parser.add_argument("--"+arg, type=Path)
     parser.add_argument("--native-sha256")
+    parser.add_argument("--legacy-work", type=Path)
     run(parser.parse_args())
