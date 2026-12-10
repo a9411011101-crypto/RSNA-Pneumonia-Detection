@@ -39,7 +39,7 @@ E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與
 | [E3](experiments/E3.md) | Completed | Confidence／NMS 凍結對照選回 E1 的 0.10／0.70 操作點。 |
 | [E4](experiments/E4.md) | Completed | E4-H Full Validation AP 0.172011，高於 E4-R；固定門檻下較少 FP、較多 FN。 |
 | [E5](experiments/E5.md) | Completed | 影像級分類融合。F3 Holdout AP 相對 E1 −0.000108，95% CI 跨零。 |
-| [E6](experiments/E6.md) | Phase 1 完成 | Calibration 四方向篩選已完成，建議保留 A，正式整合待審。 [篩選證據](results/E6/README.md) |
+| [E6](experiments/E6.md) | Phase 1 完成，ROI Pilot 已核准 | 保留 A 的平衡定位。Train-only ROI Pilot 工具已備妥，正式結果待 Colab。 [篩選證據](results/E6/README.md) · [預登記與 Colab](results/E6/roi-pilot-runbook.md) |
 | [S1](results/S1/README.md) | Completed | 902 個 FN 中，839 個有低信心且 IoU ≥0.50 的封存候選；實際可救回量須另外驗證。 |
 | [S2](results/S2/README.md) | Completed | 五倍率 Calibration 選回原框 1.00。 |
 | [S3](results/S3/README.md) | Completed | E1 候選品質與 Oracle 已完成；另取得 E1／E4-H 同圖互補性回執。 |

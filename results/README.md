@@ -1,6 +1,7 @@
 # 實驗結果
 
 - [E6 Phase 1｜有效元件、四方向篩選與待審整合協議](E6/README.md)
+- [E6 ROI Quality Pilot｜預登記與 Colab](E6/roi-pilot-runbook.md) · [競賽和品質研究](E6/competition-methods.md)
 
 E7-R2 雙候選正式 Holdout、Freeze、統計及 Test CSV 準備。 [正式驗收](E7/round2/soft-nms-dual-holdout.md)
 

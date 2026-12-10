@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E6 ROI Quality Pilot 交付準備
+
+- 完成競賽解法、YOLOv8 定位品質與雙軌 Pilot 預登記。Colab 工具含原 baseline 對帳、凍結 ROI、私有批次續跑、Train-only LR 與結果封裝。正式執行待私有逐框原件及 T4。 [執行手冊](../results/E6/roi-pilot-runbook.md) · [競賽與文獻](../results/E6/competition-methods.md)
+
 ## 2026-12-10｜E6 Phase 1 潛力篩選
 
 - 驗證 E2 Calibration 封存，完成一次固定 B＋品質診斷、A-only 選框及 E2 Oracle。E2 有獨有命中，既有信號不足以部署；建議保留 A 並停止新融合。本輪沒有新 Freeze。 [篩選報告](../results/E6/README.md)
