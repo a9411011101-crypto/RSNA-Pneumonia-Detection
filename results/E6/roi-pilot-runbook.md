@@ -1,6 +1,6 @@
 # E6｜ROI Quality Pilot v1 執行與預登記
 
-**已核准單次 T4 Train-only Pilot。正式原件及 GPU 執行待 Colab。** 執行這套工具前的候選、分類器、Soft-NMS 與評分契約維持原樣。結果僅判定新訊號是否值得進入 E1 Transfer 申請。
+本頁保留已核准的單次 T4 Train-only Pilot 預登記與工具操作。原 v1 已於 Colab 執行，實際數據、視覺化與限制見 [正式結果](roi-pilot-results.md)。v1.1 為後續工具版本。
 
 ## 資料入口
 
@@ -82,11 +82,11 @@ flowchart TD
 | --- | --- |
 | 架構、A／B／C、雙軌與決策 | 上方沿用的 Mermaid 已補全決策節點。門檻以本頁預登記表為準 |
 | ROI 原座標、上下文與輸入 | 上方 SVG 為幾何示意，對照固定 crop 設定，不含影像或研究結果 |
-| `roi-pilot-diagnostics.svg` | **Pending 正式結果**。PR／ROC、Candidate AP／AUC、固定背景 FP 預算 |
-| `roi-pilot-detection.svg` | **Pending 正式結果**。固定操作點 AP／Precision／Recall／F1、依 GT 尺寸 Recall、FP 類型、八個 IoU 分數 |
-| `roi-pilot-intervals.svg` | **Pending 正式結果**。B 對 A 的配對區間及各尺寸命中新增／失去 |
+| `roi-pilot-diagnostics.svg` | [原 v1 正式圖](roi-pilot-diagnostics.svg)。PR、Candidate AP／ROC-AUC、固定背景 FP 預算。v1 ROC 曲線待逐框分數 |
+| `roi-pilot-detection.svg` | [原 v1 正式圖](roi-pilot-detection.svg)。固定操作點四指標、三尺寸 Recall、FP 類型與八個 IoU |
+| `roi-pilot-intervals.svg` | [原 v1 正式圖](roi-pilot-intervals.svg)。B 對 A 的配對區間、各尺寸命中新增／失去 |
 | 監控與匯出 | 批次進度與 Resume 核對、20 秒 Heartbeat、CPU／GPU／RAM／SSD／Drive、即時日誌與結果封裝。真實 Colab／T4 待驗 |
 
-正式數據圖先由 Cell 4 從同一已提交摘要生成。取得並驗收私有結果後，將適合公開的圖直接嵌入正式結果頁。合成測試圖只用於驗證生成程式。
+正式公開圖由原 v1 已提交的摘要重繪並嵌入 [正式結果頁](roi-pilot-results.md)。v1.1 工具的完整 ROC／匯出功能仍按該版本回執驗收。
 
-本機以 Edge 渲染 840／420 px 的 SVG 排版，確認中文字型與文字邊界，並以 Mermaid 渲染設計流程及研究里程碑。正式結果圖與真實 Colab 頁面仍待驗收。
+本機以 Edge 渲染 840／420 px 的原設計 SVG 排版，並以 Mermaid 渲染設計流程及研究里程碑。正式圖及 Colab v1 的執行範圍請見結果頁。

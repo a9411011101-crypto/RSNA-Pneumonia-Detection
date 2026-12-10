@@ -1,5 +1,9 @@
 # 開發日誌
 
+## 2026-12-10｜E6 ROI Quality Pilot 正式回執驗收
+
+- 收到並核對原 v1 Run。493 個成員、479 個批次回執及歷史 baseline 對帳一致。B 的 Candidate AP −0.151177，代理固定操作點 AP +0.014164，低信心 5% 背景預算多 6 個命中但 CI 跨 0，重建判定 RESEARCH_VALUE。保留原 Freeze，未追加訓練或推論。 [正式驗收與資料缺口](../results/E6/roi-pilot-results.md)
+
 ## 2026-12-10｜永久視覺化驗收與 E6 ROI 工具 v1.1
 
 - 將視覺化盤點、獨立驗收表與實驗交付格式寫入根目錄協作規範與報告流程。補充 ROI 設計圖、Drive 監控、批次回執顯示與結果匯出三份圖表。v1 保留，正式 ROI 結果與 Colab 渲染待驗。 [交付驗收規範](reporting-workflow.md#交付驗收規範) · [ROI 圖表與操作](../results/E6/roi-pilot-runbook.md#visualization-acceptance)

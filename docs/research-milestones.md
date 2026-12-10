@@ -34,7 +34,7 @@ flowchart TB
       L -.-> C
     end
     subgraph P6["階段六｜最終整合與研究結案"]
-      E6("E6 既有元件篩選完成<br/>Train-only ROI Pilot v1.1 工具備妥<br/>正式結果與最終結案待審")
+      E6("E6 既有元件篩選完成<br/>Train-only ROI Pilot｜Research Value<br/>待審 TTA 一致性；E6 未結案")
       CP3("Conditional｜Checkpoint 3")
       E6 -.-> CP3
     end

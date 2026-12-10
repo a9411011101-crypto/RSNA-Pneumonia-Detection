@@ -48,19 +48,29 @@ def render(summary, output):
     legend += [line(180+i*208,79,202+i*208,79,color,5) for i,color in enumerate(SERIES.values())]
     title="E6｜ROI 候選品質與低信心救援"
     blocks=[text(28,35,title,22),text(28,61,scope),*legend]
+    have_roc=all("roc_fpr" in r["candidate"] for r in reports.values())
     for x,title_x,axis in ((55,"Candidate PR｜Precision","Recall"),
-                          (325,"Candidate ROC｜True-positive rate","False-positive rate"),
+                          (325,"Candidate ROC｜True-positive rate" if have_roc else "Candidate ROC-AUC",
+                           "False-positive rate" if have_roc else "原摘要未保存 ROC 曲線"),
                           (595,"低信心命中率｜背景 FP 預算","")):
         blocks.extend([text(x,122,title_x),line(x,145,x,305),line(x,305,x+205,305),
-                       text(x-22,151,"1.0",11),text(x-17,307,"0",11),text(x,332,axis,12)])
-    blocks.append(line(325,305,530,145,"#b4b8ba"))
+                       text(x-22,151,"1.0",11),text(x-17,307,"0",11),
+                       text(x,346 if x==325 and not have_roc else 332,axis,12)])
+    if have_roc:
+        blocks.append(line(325,305,530,145,"#b4b8ba"))
     for i,arm in enumerate(SERIES):
         report=reports[arm]
         m=report["candidate"]
         color=SERIES[arm]
         blocks.append(curve(m["pr_curve_recall_grid"],m["pr_curve_precision_envelope"],55,305,color))
-        if "roc_fpr" in m:
+        if have_roc:
             blocks.append(curve(m["roc_fpr"],m["roc_tpr"],325,305,color))
+        else:
+            x=363+i*61
+            h=160*m["roc_auc"]
+            blocks.append(f'<rect x="{x}" y="{305-h:.1f}" width="25" height="{h:.1f}" fill="{color}"/>')
+            blocks.append(text(x,299-h,f'{m["roc_auc"]:.3f}',10))
+            blocks.append(text(x+8,320,arm,11))
         for j,key in enumerate(("0.05","0.1")):
             r=report["low_confidence_budget"].get(key)
             x=615+j*98+i*22
@@ -73,8 +83,6 @@ def render(summary, output):
         blocks.append(text(28+i*265,365,f'{arm}｜AP {m["ap"]:.4f} · AUC {m["roc_auc"]:.4f}',13))
     blocks += [text(634,332,"5%",11),text(732,332,"10%",11),
                text(28,390,f'低信心子群｜{summary["low_positive"]:,} 個正例 · {summary["low_background"]:,} 個背景候選',13)]
-    if not all("roc_fpr" in r["candidate"] for r in reports.values()):
-        blocks.append(text(340,185,"歷史摘要未保存 ROC 曲線",12))
     paths=[write_svg(output,"roi-pilot-diagnostics.svg",title,840,410,blocks)]
 
     title="E6｜固定偵測操作點比較"
@@ -100,12 +108,13 @@ def render(summary, output):
         for col,label in enumerate(labels):
             x=43+col*step
             base=start_y+90
-            blocks.append(line(x,base,x+min(78,step-12),base))
+            pitch=24 if row==3 else 31
+            blocks.append(line(x,base,x+min(2*pitch+24,step-12),base))
             for i,arm in enumerate(SERIES):
                 value=measured[arm][col]
                 h=51*value/upper
-                blocks.append(f'<rect x="{x+i*24}" y="{base-h:.2f}" width="20" height="{h:.2f}" fill="{SERIES[arm]}"/>')
-                blocks.append(text(x+i*24,base-h-6,format(value,digits[row]),9))
+                blocks.append(f'<rect x="{x+i*pitch}" y="{base-h:.2f}" width="20" height="{h:.2f}" fill="{SERIES[arm]}"/>')
+                blocks.append(text(x+i*pitch,base-h-6,format(value,digits[row]),9))
             blocks.append(text(x,base+18,str(label),11))
     paths.append(write_svg(output,"roi-pilot-detection.svg",title,840,650,blocks))
 

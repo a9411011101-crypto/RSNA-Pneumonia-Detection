@@ -21,10 +21,13 @@
 | --- | --- |
 | [架構、A／B／C 與雙軌流程](../results/E6/roi-pilot-runbook.md#pilot-流程與-roi-示意) | 預登記與正式配置，已嵌入；實驗設計示意 |
 | [裁切、擴張與 Padding](../results/E6/roi-pilot-crop.svg) | 預登記座標及尺寸；純幾何示意 |
-| 候選 PR／ROC 與低信心固定背景 FP 預算 | **Pending**，Notebook Cell 4 從驗收後的 ROI Pilot 摘要生成 |
-| 偵測 AP、分類品質、病灶分層、錯誤與配對區間 | **Pending**，同一正式摘要生成。歷史分數不併入 |
+| [候選 PR、ROC-AUC 與低信心固定背景 FP 預算](../results/E6/roi-pilot-diagnostics.svg) | 原 v1 公開彙總。逐框分數／ROC 曲線 Pending，ROC-AUC 已保存 |
+| [偵測指標、各尺寸 Recall、FP 與八個 IoU](../results/E6/roi-pilot-detection.svg) | 同一正式摘要，Train-only 代理 dev 的固定操作點 |
+| [配對區間及 Gain／Loss](../results/E6/roi-pilot-intervals.svg) | 1,000 次原配對抽樣的區間與固定操作點命中轉移 |
+| [低信心、Small、背景、重複及定位子群](../results/E6/roi-pilot-subgroups.svg) | 正式 Candidate AP／AUC 及分母，子群只做描述性解讀 |
+| fit/dev 落差及分數分布 | **Pending**，正式包未保存 fit 分數及矩陣，需原私有 Cache，可用凍結 LR 在 CPU 重建 |
 
-生成入口及渲染範圍見 [Pilot 驗收](../results/E6/roi-pilot-runbook.md#visualization-acceptance)。
+生成指令、正式圖表與來源限制見 [Pilot 正式驗收](../results/E6/roi-pilot-results.md)。
 
 ## 既有成果
 
