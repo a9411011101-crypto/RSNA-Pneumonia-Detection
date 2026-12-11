@@ -8,6 +8,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ### E6 方向 A｜資料可行性
 
+LPQ-01 完成歷史 Quality Dev 探索。兩臂各介入 222 框，CNN 少救援 3 個低信心 TP，ΔAP −0.000417 且配對 CI 跨零。重複 FP 減少與 Small 多一命中的局部訊號留作 Research Value，原探索門檻未通過，不推進獨立驗證。[結果與驗收](../results/E6/lpq01-results.md)
+
 TFM-01 已完成固定中心 CPU 診斷，ΔAP +0.001284、95% CI 高於零，但高 IoU 命中持平且失去 2 個既有 TTA 新命中，判為 Research Value 並依事前規則停止。LPQ-01 已有研究 Notebook 與本機合成驗收，真實 Drive Smoke 仍待核准。[TFM-01](../results/E6/tfm01-results.md) · [LPQ-01 交付](../results/E6/lpq01-notebook-delivery.md)
 
 兩項準備工作分別使用 LPQ-01（局部像素品質）及 TFM-01（Training-free 機制審查），以區別已完成的主線。D 仍未核准。[準備規格](../results/E6/lpq-tfm-preparation.md)

@@ -1,5 +1,7 @@
 # 組員報告指南
 
+LPQ-01 已完成歷史 Quality Dev 探索及 Intake 驗收，原定救援增益閘門未通過。[等介入比較及證據缺口](../results/E6/lpq01-results.md)
+
 TFM-01 完成 Calibration 診斷並停止於 Research Value。LPQ-01 只完成工程實作及合成驗證，真實像素及 Colab 待 Smoke。[TFM-01 結果](../results/E6/tfm01-results.md) · [LPQ-01 工程交付](../results/E6/lpq01-notebook-delivery.md)
 
 E6 主線 A 已結束固定權重解析度 Pilot。R768 在較低 IoU 的 AP 改善，高 IoU 下滑，Small Recall 持平，判定 No-Go。[正式結果與圖表](../results/E6/resolution-pilot-results.md)

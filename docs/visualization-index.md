@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [LPQ-01 等介入結果](../results/E6/lpq01-results.md)｜歷史 Quality Dev 的 Candidate AP、整圖 AP 及 donor TP，比較來源為同頁匿名 JSON。
+
 - [TFM-01 固定中心修正](../results/E6/tfm01-results.md)｜Calibration 上 D0／D1／D3 八門檻 AP，來源為同頁匿名報告 JSON。
 
 - [E6 解析度 Pilot](../results/E6/resolution-pilot-results.md)｜固定 Calibration 的 R512／R768 八個 IoU 門檻 AP，來源為 v1.3 收件摘要。
