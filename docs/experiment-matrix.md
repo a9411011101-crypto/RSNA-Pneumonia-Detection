@@ -1,5 +1,7 @@
 # 實驗總表
 
+最終繳交方案為 E1 YOLOv8n + TTA T2 + TFM-01 D3，Private **0.14161**。D3 維持 Research Value。E6 模型開發結束，FE-SMALL-30 取消。 [最終模型與外部評估](../results/E6/final-model-closure.md)
+
 E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best，B 0.225822 為探索結果。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 0.050／0.100 兩份 Stage 2 CSV 已驗收，研究者手動提交後均顯示賽後完成。 [外部回執](../results/E7/round2/soft_nms_external_receipt.json)

@@ -1,5 +1,7 @@
 # E6｜最後兩次 Stage 2 探索性外部評估
 
+本頁保存提交前驗收快照。兩案已賽後完成，分數與預算見 [最終結案](final-model-closure.md)。
+
 研究者核准第 7 次 E1+A／T1、第 8 次 TTA／TFM-01 D3。兩案已共同凍結、待手動提交，自主預算仍為 **6／8 已用、2 次剩餘**。E6 新模型開發結束，FE-SMALL-30 延伸取消。T1 保留原對照角色、D3 維持 Research Value。既有門檻與 Private Best T2（0.14064）沿用原紀錄。 [提交台帳](../../docs/leaderboard-submission.md#提交治理與台帳) · [T2 結案](tta-external-closure.md) · [TFM-01](tfm01-results.md)
 
 ## 凍結與研究目的

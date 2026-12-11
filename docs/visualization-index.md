@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+最終 T1／T2／D3 賽後比較由成績回執生成，既有歷史圖保留其來源期間。 [比較圖](../results/E6/final-stage2-scores.svg) · [視覺化驗收](../results/E6/final-model-closure.md#visualization-acceptance)
+
 - [FE-SHIFT 八 IoU AP](../results/E6/fe-shift-results.md)｜固定 Calibration 的三臂比較。
 - [FE-SMALL 八 IoU AP](../results/E6/fe-small-results.md)｜固定 Train-only Dev 的兩臂比較及逐輪訓練指標。
 

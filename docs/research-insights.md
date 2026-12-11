@@ -2,7 +2,9 @@
 
 ## 研究位置
 
-A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TTA 為外部 Private Best（0.14064）。Private 歷程為 E0 Historical 0.11762（研究者歷史回報）、A 0.12976、B 0.13407、P1 0.13961、TTA 0.14064。P1 與 TTA 維持原 Research Value 判定。自主提交用量為 6／8。 [外部驗收](../results/E6/tta-external-closure.md) · [提交台帳](leaderboard-submission.md#提交治理與台帳)
+最終外部 Private Best 為 TFM-01 D3 **0.14161**，自主提交 8／8 已使用完畢。固定中心移動的外部改善與 Calibration 高 IoU 命中持平並存。D3 保留 Research Value。 [最終結案](../results/E6/final-model-closure.md)
+
+[T2](../results/E6/tta-external-closure.md) 0.14064 ? [D3](../results/E6/final-model-closure.md) 0.14161
 
 ## 假設如何演變
 

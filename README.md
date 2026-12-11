@@ -12,12 +12,12 @@ E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新�
 | --- | --- | --- |
 | Balanced Research Best · 共同 Holdout RSNA-style AP | **E7-R2 Soft-NMS 0.050 · 0.210057** | +0.018076（**+9.42%**） |
 | Score-oriented Exploratory AP Best · 共同 Holdout | **Soft-NMS B · 0.225822** | +0.033841（+17.63%），歷史 No-Go |
-| Kaggle Private Best | **E6 TTA · 0.14064** | +0.01767（**+14.37%**） |
+| Kaggle Private Best | **E6 TFM-01 D3 · 0.14161** | +0.01864（**+15.16%**） |
 | Kaggle Public Best | **E5-F2 · 0.09126** | E5-F2 +14.99%；E7-R1 **0.07936**，與 E1 持平 |
 
-Plan B 已用 **6／8** 次。第 5 次 P1 與第 6 次 TTA 已完成賽後外部驗證，第 7 次保留背景 FP 改善，第 8 次保留 E6 最終整合。平台額度另計。 [探索性外部驗證提案](results/E6/exploratory-external-plan.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
+Plan B 已用 **8／8** 次，剩餘 0 次。最後兩次 T1／D3 已完成賽後探索性外部評估。E6 新模型開發、策略探索及外部提交已結束。 [最終模型與結案](results/E6/final-model-closure.md) · [提交台帳](docs/leaderboard-submission.md#提交治理與台帳)
 
-E6 TTA 賽後 Private **0.14064**、Public **0.06423**。TTA 維持 Research Value，外部 Private Best 與內部 Balanced Best 分開記錄。 [TTA 外部驗收](results/E6/tta-external-closure.md)
+最終繳交方案為 E1 YOLOv8n + TTA T2 + TFM-01 D3。D3 賽後 Private **0.14161**、Public **0.07465**，維持 Research Value。 [最終 Freeze](results/E6/final-model-freeze.json)
 
 ![共同 Holdout 與 Stage 2 完整比較](results/external/current_performance.svg)
 
@@ -70,7 +70,9 @@ E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與
 | Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | 0.13407 |
 | Learned Quality 0.05 | — | — | 0.212865 | 0.05555 | 0.13177 |
 | E6 P1 | — | — | 0.223488 | 0.05555 | 0.13961 |
-| E6 TTA | — | — | 0.196126 | 0.06423 | **0.14064** |
+| E6 TTA T2 | — | — | 0.196126 | 0.06423 | 0.14064 |
+| E6 T1 | — | — | 0.204214 | 0.07936 | 0.13425 |
+| E6 TFM-01 D3 | — | — | — | 0.07465 | **0.14161** |
 
 † Kaggle 歷史回報；其餘分數有官方截圖。E3 Selected、S2 Selected、E5-D0／D1 已驗證與 E1 提交相同，合併列示。— 表示此處沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 來自不同樣本或計分口徑，分欄判讀。 [跨模型來源及別名](results/external/README.md) · [內部評分可靠性分析](docs/internal-evaluation-reliability.md)
 

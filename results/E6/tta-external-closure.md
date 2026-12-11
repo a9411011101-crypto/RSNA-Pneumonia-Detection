@@ -1,5 +1,7 @@
 # E6 TTA｜賽後外部驗收與背景誤判研究提案
 
+本頁保存第 6 次提交當時的結果與規劃。最新 Private Best 與預算見 [最終結案](final-model-closure.md)。
+
 **External Private Best 0.14064，Public 0.06423。** 官方畫面顯示完整檔名 E6-A-TTA-consistency-stage2.csv、Complete (after deadline) 及兩分數。私有 CSV、Freeze、正式匯出回執及獨立重現的 SHA-256 均核對一致。截圖支持分數與狀態；伺服器端上傳位元、Submission ID 及完整時間未經獨立核實。P1 截圖亦支持 Private 0.13961、Public 0.05555，名稱截斷，與本機 CSV 的驗收證據分開記錄。 [TTA 回執](tta-external-score.json) · [P1 回執](p1-external-score.json)
 
 TTA 較 P1 Private 增加 **0.00103**，較 E0 Historical 0.11762 增加 **19.57%**，較 E1 0.12297 增加 **14.37%**。E0 Historical 與 E1 仍為研究者歷史回報。兩組賽後分數不構成正式競賽名次。自主預算已使用 6／8，#7 保留背景誤判改善，#8 保留 E6 最終整合。

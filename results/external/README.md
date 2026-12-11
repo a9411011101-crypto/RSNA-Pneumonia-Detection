@@ -1,6 +1,6 @@
 # Comprehensive Kaggle external evaluation
 
-本頁下方保留首批外部評估快照。最新全表納入 R1、A、B 與 Learned Quality 0.05。Private Best 為 B 0.13407，Learned Quality 以 0.13177 居次，Public Best 為 E5-F2 0.09126。 [最新全表](current_scores.csv) · [最新圖表](current_performance.svg) · [Learned Quality 賽後回執](../E7/round2/e1-transfer-external.md)
+Private Best 為 E6 TFM-01 D3 **0.14161**，Public Best 為 E5-F2 **0.09126**。自主提交 8／8 已使用完畢。下方保留首批外部評估，原跨模型圖表為歷史快照。 [最新全表](current_scores.csv) · [最後三案比較](../E6/final-stage2-scores.svg) · [最終結案](../E6/final-model-closure.md)
 
 **正式執行已完成，證據驗收有界線。** 七張 Kaggle 截圖確認分數、檔名與 Complete (after deadline)。本機核對八份提交 CSV，並確認四個 E1 alias。官方 Submission ID、絕對時間及官方保存檔案的逐位元身分仍待補證。E0 Historical 與 E1 仍是研究者回報。 [正式比較表](external_evaluation_summary.csv) · [驗收與研究發現](external_evaluation_findings.md) · [來源雜湊](external_evaluation_manifest.json) · [圖表回執](report-manifest.json)
 
