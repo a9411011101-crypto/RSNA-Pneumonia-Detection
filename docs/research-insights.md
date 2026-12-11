@@ -6,6 +6,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 假設如何演變
 
+E6 新模型開發正式結束，FE-SMALL-30 延伸已取消。最後兩次自主提交共同鎖定 E1+A／T1 與 TTA／TFM-01 D3，分別觀察固定分數位移對照與固定中心中點修正的外部表現。兩案均屬探索性外部評估，保留既有判定，先共同驗收再依序手動提交。 [聯合決策與驗收](../results/E6/final-stage2-pair.md)
+
 E6 最後兩軌已正式收件，均保留 Research Value，事前閘門未通過。Shift 的封存涵蓋空間未轉成足夠的無 GT 救援。Small 五輪控制下 AP 提高，但 Small 增益低於預定幅度、背景 FP 超限。依先前同意的停止政策結束新增模型開發，保留現有最佳模型及兩次提交額度，候選選擇待另行核准。[FE-SHIFT](../results/E6/fe-shift-results.md) · [FE-SMALL](../results/E6/fe-small-results.md)
 
 研究者將 FE-SHIFT 與 FE-SMALL 定為 E6 最後一輪。Shift 固定 E1 與單一右移 8 px；Small 僅改 Train-only 小病灶曝光，保留等更新量的同初始化對照。兩案準備與正式 GPU 授權分開。兩軌皆未通過事前閘門時，依決策停止模型開發。[最後一輪待核准協議](../results/E6/final-exploration-protocol.md)

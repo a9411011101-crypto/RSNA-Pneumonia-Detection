@@ -1,0 +1,85 @@
+{
+  "run_id": "e6-final-stage2-pair-v1",
+  "status": "jointly_frozen_pending_manual_submission",
+  "base_commit": "5120ad106f8583a818d988886a64b9e31bc29821",
+  "implementation_sha256": {
+    "results/E6/export_final_pair.py": "006ef9377e835fb2eab22000bd458b2c567f27a570ec2474b97f0b45605af418",
+    "results/E6/tfm01.py": "ab5cce851aaaffa6bf556f54522119bc682bc6ce9250b6533d7aa1f23338bd9e",
+    "results/E6/run_tta_external_cpu.py": "16793d95ad1fdafdd84ebbe63607b242b1dcba84db03b4fff63dd141c424af8c",
+    "results/E6/archive_e1_flip.py": "4a1c4cdc6c0a658df526a3326db064b2ec61e9e853dda0c364787ca636d671b4",
+    "results/E6/replay_tta_external_test.py": "ef66a4b70610583cdd9b1ab617fe5b605d3970605d1f0235a4bcc52268c781b1",
+    "results/E6/export_p1.py": "ef3715b93838c80f377c40c1d09195eb91ce093812a7ad46e7f6a5a39f64fbbd",
+    "src/e6_tta.py": "ce14122b0436bb88d58f4c1fe65e88f9b36f001488c96ca497dddbc7a53100a8",
+    "src/leaderboard.py": "0b0d743da74db83db648f209a53a4fb4db042eb2bc756222db73c0ebd81c4e2c",
+    "src/leaderboard_batch.py": "64cd33e29ef4a89749b2dbdb8b71473cc1d8ed0086d4bb606a0447daab9768eb",
+    "src/e5_fusion.py": "873d6399f3287ee5c0ccba864892482ace4adba92bdb2a7ff90a673a98a5e835",
+    "results/E7/round2/e1_transfer_complement.py": "b1dd55be8bdbd83525e3bdbf39fc1f72595e2be6e67a323a25a06796212d1e7c",
+    "results/E6/run_p1.py": "23bacaa0f96366a14dc955eb3081c533fc9014ad90033e02b9bad613b5ed9c2a",
+    "src/dataset.py": "410dac90211c98e818be35948568910d479bf36814c416cffd6c5d189ffb6dc9"
+  },
+  "implementation_hash_encoding": "source bytes with CRLF normalized to LF",
+  "source": {
+    "e1_zip": "74eb3972dca4a9bb0479d1cd7bb67a1b0f56463aee7155351c17f28b7eb729c7",
+    "flip_zip": "3d25a3feccb5af4b4e700826a512b7828639e3cad2542a179894dd247aea0c01",
+    "e1_manifest": "fd120b4e9d46e694b61f39eccfd48f58e1aa0f971c0e6c87e4622d96d58a41ed",
+    "flip_manifest": "7b1025cf42bf92969b7a35c0e5a630b9d0183faab40a65b703b92f61a35cd515",
+    "ordered_ids": "c9ab4fe8177489a2b18909f57190863ff885baea1693912de2d24fb6bf27b075",
+    "samples": "12317532c65ce2a92a31159fb84b3cc4deb7ab832f423a294d0ddbac5f309498",
+    "t2_freeze": "a312e4dab5b6171935fbd643bf945732431fb96a64ae814482dafbe821ba5acd",
+    "t2_csv": "6db5ec54a074508eb19fe91cb96dd09e1413be1f0389c8c3ea58ee3cb276973c",
+    "e1_csv": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57"
+  },
+  "A_policy": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.05,
+    "tie_break": "ascending original candidate index"
+  },
+  "order": [
+    {
+      "sequence": 7,
+      "variant": "T1",
+      "name": "E6-E1-A-T1-stage2.csv",
+      "score": "0.95*s + 0.025, then A; original boxes"
+    },
+    {
+      "sequence": 8,
+      "variant": "D3",
+      "name": "E6-TTA-TFM01-D3-stage2.csv",
+      "score": "fixed T2: 0.95*s + 0.05*r, then A; scores unchanged by D3",
+      "geometry": "same T2 match and retained order; equal center midpoint in 1024 XYWH, fixed width and height; skip unmatched or out-of-frame"
+    }
+  ],
+  "pairing": "original rank and inverse flipped rank; existing greedy IoU>=0.50; r=IoU*sqrt(min(s,q)/max(s,q))",
+  "coordinates": "archives 512 XYXY, native width/height per image; inverse flip & midpoint in 1024 XYWH; final projection back to 512 XYXY",
+  "serialization": "historical lb.prediction_string at strict >0.05; native clip, floor start / ceil end; repr score; fixed patient order; UTF-8 CSV CRLF",
+  "historical_csv_sha256": {
+    "E0-Historical": "",
+    "E0-Rerun": "705304ecb3cf5330be9d33359c56d17ba7b688b67ac554c76386cdfc1060b59d",
+    "E1": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "E2": "246e301e8a06d9a7b7c9eb21f3d39cec8cb331ff413c6397a8656cd7309f8652",
+    "E3-Selected": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "E4-R": "69d9eab12c24d1b650350d08c5aaaf802d26a94eebd358982c557877229e1a55",
+    "E4-H": "813fd730ec18dfb0581d120c987f9601c18e35d670ef3b5e46611902992241f2",
+    "S2-Selected": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "E5-D0": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "E5-D1": "3219ed74abf611d05dc69267ce5d18dfef58c2982920b9675ad066bea7173e57",
+    "E5-F1": "b031173972ef61cd329abd278a0f8497ca2623df357a812c169040cdb720487c",
+    "E5-F2": "29ec919d8018e3f2331bec52c97cf3489ae8e10150c6fa4dcf5ce676f814f190",
+    "E5-F3": "693e561f3fc0fa4440cad71e1cd3491979724fccb8602af7c9103445dc287ab5",
+    "E7-R1": "228fbff83007f254e34d07aa6d266e04e6988418b910044ae3910fb5624d202a",
+    "E7-A": "ac822475945e5296a66397e98c27fe9d91dc4f59b2f994668a167534a73c2fea",
+    "E7-B": "f64d142ebb80add1aa8bb9c97a0fd7c88d35b4368059decd2e54c0d14b863199",
+    "E7-LQ": "25ae215367c9ced677cb23089035904f690fa1094fec739f4c5e8aacad8dea1b",
+    "E6-p1": "69a8cf763efd96eb8be81a4bdd272a6c372dbe001665f7a5f308a7378209cc33",
+    "E6-tta": "6db5ec54a074508eb19fe91cb96dd09e1413be1f0389c8c3ea58ee3cb276973c"
+  },
+  "limits": [
+    "exploratory external evaluation",
+    "T1 historical control and D3 Research Value unchanged",
+    "shared models and repeated hidden test; no prediction of external gain",
+    "both CSVs must pass before first manual upload; no changes after score",
+    "E0 Historical original CSV SHA unavailable in official ledger; server upload bytes not independently verifiable"
+  ]
+}
