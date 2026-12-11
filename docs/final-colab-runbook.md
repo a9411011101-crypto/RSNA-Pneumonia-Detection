@@ -12,6 +12,8 @@
 
 ## 空間與續跑
 
+既有 Smoke 若只在 Intake 遇到 `stage-log.jsonl` SHA mismatch，請在相同 Runtime 保留現有變數與 Drive 產物，單獨貼上執行[封裝與候選診斷替換格](../notebooks/final_intake_recovery_cell.py) 全文。舊版先計算日誌摘要，隨後封裝監控在開啟 ZIP 前追加 Running 日誌，兩次讀取內容因此不同。新版將所有成員讀成固定快照，日誌繼續寫在原檔，封裝與摘要使用同一批快照位元。候選診斷僅讀取已持久化的 Validation／Test 浮點批次，輸出原圖、翻轉候選數、Confidence 分位數、T2 入場、Soft-NMS 與最後序列化框數。任何必要來源或回執錯誤都會阻止寫入 Smoke 完成標記。
+
 完整解包可預留 SSD 50–70 GiB；僅使用分片與 ZIP 讀取時，以 Smoke 實測及剩餘空間調整。原始資料之外建議預留 Drive 10–20 GiB；若保留所有 epoch 快照，以 Smoke 單輪 ZIP 大小乘 30 再加快取、匯出和備份空間估算。歷史 T4 訓練約 3 小時 24 分，本次正式 GPU 訓練規劃 3–5 小時。
 
 前處理每 128 張持久化，續跑會重新讀原始 DICOM 位元核對雜湊，驗過的 PNG 分片不重新解碼。推論每 16 張保存雙視角回執。訓練每輪保存未 strip 的原生 checkpoint、最佳 checkpoint、曲線及 args；最壞需要重做上一個有效 checkpoint 後的工作。切換 Runtime 使用原 Run ID 與相同環境。正式續跑等價性取決於 Ultralytics 原生 checkpoint 的狀態和真實 Colab 恢復測試。

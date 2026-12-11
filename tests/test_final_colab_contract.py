@@ -6,6 +6,9 @@ import math
 import unittest
 import hashlib
 import tempfile
+import zipfile
+from collections import Counter
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from statistics import fmean
 
@@ -90,6 +93,40 @@ class FinalNotebookContract(unittest.TestCase):
             self.assertFalse(env["valid_file"](path,{"run":"other","epoch":2}))
             path.write_bytes(b"corrupt")
             self.assertFalse(env["valid_file"](path,key))
+
+    def test_intake_snapshots_log_while_writer_appends(self):
+        cell = next(c for c in self.cells if "def package_intake" in c)
+        package = next(n for n in ast.parse(cell).body
+                       if isinstance(n, ast.FunctionDef) and n.name == "package_intake")
+        env = dict(hashlib=hashlib, json=json, zipfile=zipfile, nullcontext=nullcontext,
+                   sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest(),
+                   atomic=lambda p,b: p.write_bytes(b))
+        exec(compile(ast.Module(body=[package], type_ignores=[]), "intake-cell", "exec"), env)
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            log = run / "stage-log.jsonl"
+            report = run / "report.json"
+            log.write_bytes(b'{"previous":"completed"}\n')
+            before = log.read_bytes()
+            report.write_bytes(b'{"valid":true}')
+
+            @contextmanager
+            def live_log():
+                with log.open("ab") as f:
+                    f.write(b'{"intake":"running"}\n')
+                yield
+                with log.open("ab") as f:
+                    f.write(b'{"intake":"completed"}\n')
+
+            archive, digest = env["package_intake"](run, [log, report], live_log())
+            self.assertNotEqual(log.read_bytes(), before)
+            self.assertEqual(archive.with_suffix(".zip.sha256").read_text().strip(), digest)
+            with zipfile.ZipFile(archive) as z:
+                self.assertIsNone(z.testzip())
+                self.assertEqual(z.read(log.name), before)
+                manifest = json.loads(z.read("intake-manifest.json"))
+                self.assertEqual(manifest[log.name], hashlib.sha256(before).hexdigest())
+                self.assertEqual(manifest[report.name], hashlib.sha256(report.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

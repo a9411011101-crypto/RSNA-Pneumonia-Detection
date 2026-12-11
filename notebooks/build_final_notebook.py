@@ -514,27 +514,9 @@ ax.set_ylim(0,1)
 ax.set_title("Validation recall by GT size")
 fig.savefig(RUN/"size-recall.png",dpi=150,bbox_inches="tight")
 plt.show()
-members=[RUN/name for name in ("identity.json","split-receipt.json","training-complete.json",
-    "results.csv","args.yaml","evaluation.json","submission-receipt.json","performance.png","size-recall.png","learning-rate.png","stage-log.jsonl","best.pt")]
-members.append(csv_path)
-manifest={path.name:sha(path) for path in members}
-dump(RUN/"intake-manifest.json",manifest)
-archive=RUN/"final-intake.zip"
-temp=archive.with_suffix(".pending")
-with monitor("Intake 封裝"), zipfile.ZipFile(temp,"w") as z:
-    for path in tqdm(members+[RUN/"intake-manifest.json"],unit="file"):
-        z.write(path,path.name)
-with zipfile.ZipFile(temp) as z:
-    if z.testzip() or any(hashlib.sha256(z.read(name)).hexdigest()!=digest for name,digest in manifest.items()):
-        raise RuntimeError("Intake 驗收失敗")
-temp.replace(archive)
-atomic(archive.with_suffix(".zip.sha256"),(sha(archive)+"\\n").encode())
-if MODE=="smoke":
-    dump(RUN/"smoke-pass.json",{"split":split_sha,"env":ENV,"contract":identity["contract"]})
-    print("Smoke PASS：驗收 1 epoch、兩個視角、Validation 與 Test 各 16 張")
-print(archive, sha(archive))
-# 需要瀏覽器下載時，使用 colab_files.download(str(archive))
 ''')
+md('## 8??????????? Intake ??')
+code((ROOT / 'notebooks/final_intake_recovery_cell.py').read_text(encoding='utf-8'))
 
 nb = dict(cells=cells, metadata={"kernelspec": {"display_name":"Python 3","language":"python","name":"python3"},
                                 "accelerator":"GPU"}, nbformat=4, nbformat_minor=2)
