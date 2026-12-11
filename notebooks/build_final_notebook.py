@@ -515,7 +515,7 @@ ax.set_title("Validation recall by GT size")
 fig.savefig(RUN/"size-recall.png",dpi=150,bbox_inches="tight")
 plt.show()
 ''')
-md('## 8??????????? Intake ??')
+md('## 8｜固定快照、候選診斷與 Intake 發布')
 code((ROOT / 'notebooks/final_intake_recovery_cell.py').read_text(encoding='utf-8'))
 
 nb = dict(cells=cells, metadata={"kernelspec": {"display_name":"Python 3","language":"python","name":"python3"},

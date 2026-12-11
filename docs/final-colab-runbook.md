@@ -20,6 +20,8 @@
 
 ## 驗收
 
+本機已驗收第一次 Colab Smoke 的 Intake、掛載回執與官方初始化權重。以新的正式 Run ID 執行前，請依[正式開跑驗收](final-colab-smoke-acceptance.md)輸入精確設定。封裝修補沿用原本的 `e1-t2-d3-v1` 執行契約。
+
 | 項目 | 判定 | 證據 |
 | --- | --- | --- |
 | Notebook 靜態一致性 | PASS | Cell 語法、順序、無專案 import、切分與 Smoke 開關測試 |
