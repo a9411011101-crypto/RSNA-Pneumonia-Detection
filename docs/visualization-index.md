@@ -1,5 +1,21 @@
 # 視覺化索引與維護
 
+## Phase 5＋6｜線上呈現與人工驗收
+
+沿用 Phase 3／4 已驗收的本機 Edge 淺色、深色與 390 px 窄欄；本輪十張 SVG 位元維持定版，在隔離副本重建一致。**GitHub 線上呈現為 PARTIAL。** 專案固定版 README 匿名請求回 404，既有遠端 Git 同步證據仍有效。匿名結果不足以判斷登入後可見性；Colab GET 200 只確認入口到達，Notebook 讀取須由有權限的帳號檢查。
+
+### 外部連結回執
+
+[逐網址 HTTP 回執](final-link-acceptance.csv)記錄此輪 50 個網址，包括盤點時現有 Markdown 連結、固定版 README、Colab 入口。43 個回 200（含重新導向），5 個專案 GitHub 匿名請求回 404，2 個出版端點回 403。Kaggle 的 HEAD 404 以 GET 複核後回 200，但 Evaluation 頁只確認頁面身分，工具未讀出規則全文。未觀察到登入重新導向或連線逾時。出版端 403 無法區分權限或網站過濾。未確認任何網址永久失效。
+
+內容抽查核對 IoU-Net、GFL、VarifocalNet 的 arXiv 論文身分及 Ultralytics v8.3.40 loss 原碼；HTTP 200 僅作其他連結的到達性證據。Official Metric Parity 仍為 INCONCLUSIVE。
+
+### 登入後人工檢查
+
+從 [README](../README.md) 依序進入 [里程碑](research-milestones.md)、[實驗總表](experiment-matrix.md)、[決策導覽](E3-E6-research-decision-review.md#現行決策導覽)、[Research Insights](research-insights.md)、[最終結案](../results/E6/final-model-closure.md)及[重現性](reproducibility.md)／[Colab Runbook](final-colab-runbook.md)，並回到本索引。使用同一 commit，桌面及窄版各查看圖片和表格；確認歷史 Mermaid 能展開、公式／符號可讀、相對圖檔與章節可開啟。從 [Notebook 入口](final-notebook.md) 確認正式、歷史及使用者 Snapshot 三者可辨識。本地靜態連結與 Edge 影像不足以結案線上查驗。
+
+本輪未變動研究執行工具。Data Discovery & I/O、正式 Notebook 執行及 Persistent Resume 均沿用既有證據；正式 Run 與含輸出 Notebook 的驗收請見 [Intake 清單](final-colab-runbook.md#正式-intake-接收清單)。
+
 ## Phase 3｜六張權威流程圖
 
 | 圖 | 權威檔案 | 嵌入位置與用途 |

@@ -4,6 +4,8 @@
 
 研究與外部提交已結案。獨立 Colab 已通過 Smoke，正式重訓依研究者回報進行中。新權重、評估與繳交產物標為 **Pending Formal Intake**。歷史 Kaggle 分數對應歷史權重及提交檔。 [獨立 Colab 入口](docs/final-notebook.md)
 
+**從這裡開始**。先看下方成果、研究演變與最終流程。想追查結論，可讀[實驗總表](docs/experiment-matrix.md)、[決策導覽](docs/E3-E6-research-decision-review.md#現行決策導覽)與[研究洞察](docs/research-insights.md)。要重現或引用，請從[權威結果](results/README.md#權威數據與證據入口)、[資料隔離](docs/reproducibility.md#資料切分與隔離)、[評分契約](docs/rsna-ap.md)及[視覺化索引](docs/visualization-index.md)進入原始證據。
+
 ## 目前最佳成果（Current Best Results）
 
 | 面向 | 目前最佳 | 相較 E1 |
@@ -115,6 +117,4 @@ E1 Replay v2 在 5,337 張 Validation 影像上精確重現。**Official Metric 
 
 模型權重、原始影像及大型資料保存在 Google Drive。
 
-E6 已完成背景與定位 CPU 診斷，後續規則待審。 [Research Insights 與 Discussion](docs/research-insights.md)
-
-E6 固定 E5-B 選擇性背景抑制 Calibration 未達 AP 門檻，不啟動 Holdout。 [正式結果](results/E6/e5-background-gate-calibration.md)
+E6 背景抑制案未達事前 AP 門檻。D3 的定位介入保留 Research Value，賽後 Private 最佳與此內部判定並存。 [背景抑制結果](results/E6/e5-background-gate-calibration.md) · [定位結論與限制](results/E6/final-model-closure.md#定位與研究限制)

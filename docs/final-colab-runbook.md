@@ -37,3 +37,16 @@
 | 監控與續跑 | PARTIAL | 有 Colab 原生訓練輸出、分片進度、heartbeat、RAM／SSD／CUDA allocated、階段日誌；GPU 使用率及 Drive 非阻塞顯示、真實跨 Runtime 和逐位元訓練續跑等價尚未驗收 |
 | Visualization Acceptance | PARTIAL | 含曲線、尺寸 Recall、GT、雙視角與定位案例的產圖 Cell；實際數值與 Colab 渲染待 Smoke，正式圖待正式 Run |
 | 持久化與 Delivery | PARTIAL | 已實作批次、epoch 與 Intake SHA；真實 Drive 恢復、完整 Colab 執行及含輸出 Notebook 下載待驗 |
+
+## 正式 Intake 接收清單
+
+目前狀態為 **Pending Formal Intake**。下列原件使用私有收件路徑。GitHub 只接受核對後可公開的摘要、雜湊與證據索引。
+
+| 產物 | 接收時核對 |
+| --- | --- |
+| 實際執行的完整 Notebook，保留輸出 | 記錄 Run ID、Notebook SHA、執行方式與 GitHub Snapshot 差異。另保留教師繳交版，檢查輸出及敏感內容。 |
+| 正式 Intake ZIP 與獨立 SHA-256 | 核對 ZIP、CRC、成員雜湊、Snapshot 及必要回執。大型私有成員另附位置與雜湊。 |
+| 初始化權重、正式權重與訓練紀錄 | 各自 SHA，原始來源、共同切分、設定、版本、完整 30 epochs、實際 checkpoint 選擇、耗時、資源及續跑事件。 |
+| Validation 評估、正式圖表 | 樣本角色、RSNA-style AP 八 IoU、原生指標、結果 JSON 及圖表來源，確認同一權重與 Run。 |
+| Test CSV 及推論證據 | 固定兩視角、批次回執、樣本順序、CSV 格式及 SHA；外部歷史分數仍引用歷史 Freeze。 |
+| 交付與比對 | 對照 [歷史最終 Freeze](../results/E6/final-model-freeze.json)、[現行 Notebook 入口](final-notebook.md)與[紙本報告導覽](report-guide.md)。若曾跨 Runtime 續跑，附跨 Runtime 回執；證據缺失維持 PARTIAL。 |

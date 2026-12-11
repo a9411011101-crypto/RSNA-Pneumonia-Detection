@@ -22,6 +22,8 @@
 
 這些索引 ID 用於目前導覽，原決策日期、門檻與 CI 保存在各來源。
 
+Phase 5＋6 核對重點：A 的 Holdout 下界門檻通過，B 的 Calibration Small Recall −3.56 pp 超出通用 2 pp 護欄。P1 在聯合匯出驗收完成前已提交，第 5 次仍依實際提交記入台帳；第 6 次為 TTA。第 7／8 次先鎖定 T1／D3，合併驗收後，依回執列為第 7／8 次。FE-SMALL 未達 Small 增益、背景 FP 閘門，與 FE-SHIFT 一併依協議停止，延伸 FE-SMALL-30 另由研究者取消。D3 的正向 Calibration AP 區間與高 IoU 持平、既有 TTA 命中流失並存，故 Research Value 保留。 [A／B](../results/E7/round2/soft-nms-dual-holdout.md) · [P1／TTA 聯合協議](../results/E6/exploratory-external-plan.md) · [T1／D3 共同驗收](../results/E6/final-stage2-pair.md) · [FE-SMALL](../results/E6/fe-small-results.md) · [D3 原判定](../results/E6/tfm01-results.md)
+
 ## 歷史計畫與決策快照
 
 E6 Phase 1 已完成 Calibration 元件篩選。B 固定加權未改善 AP，A-only 的可判別訊號弱，E2／E4-H 的獨有命中缺乏部署級選擇，建議以 A 作平衡結案、保留 B 為分數導向。 [最新 E6 決策](../results/E6/README.md)

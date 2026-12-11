@@ -4,6 +4,8 @@
 
 ## 歷史規劃快照
 
+對照 [歷史 Notebook 目錄](../notebooks/archive/)與[正式 Intake 接收清單](final-colab-runbook.md#正式-intake-接收清單)。下方記錄保留當時的規劃。
+
 雙候選 CPU Holdout 已驗收，Test CSV 的專用 CPU 命令見結果頁。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 實驗與模型選擇完成後，在 repo 根目錄建立正式 Colab Notebook。繳交時一併提供 GitHub Repository 連結。
