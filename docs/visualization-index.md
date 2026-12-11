@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [TFM-01 固定中心修正](../results/E6/tfm01-results.md)｜Calibration 上 D0／D1／D3 八門檻 AP，來源為同頁匿名報告 JSON。
+
 - [E6 解析度 Pilot](../results/E6/resolution-pilot-results.md)｜固定 Calibration 的 R512／R768 八個 IoU 門檻 AP，來源為 v1.3 收件摘要。
 
 - [E6 既有候選互補](../results/E6/existing-rescue-complement.md)｜Calibration 中 E2／E4-H 在原圖與翻轉封存之外的 GT 覆蓋，來源為同頁公開 JSON。

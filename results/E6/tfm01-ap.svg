@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 310" width="650" height="310" role="img" aria-label="TFM-01 八門檻 AP">
+<rect width="650" height="310" fill="#f6f3ef"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#343d42" font-size="15">
+<text x="26" y="30" font-size="22">TFM-01｜固定中心修正的八門檻 AP</text>
+<text x="26" y="60">Calibration 2,668 張｜同一候選集合</text>
+<path d="M67 265 H620" stroke="#d5d0ca"/><text x="29" y="270">0.0</text>
+<path d="M67 195 H620" stroke="#d5d0ca"/><text x="29" y="200">0.1</text>
+<path d="M67 125 H620" stroke="#d5d0ca"/><text x="29" y="130">0.2</text>
+<text x="88" y="291" text-anchor="middle">0.40</text>
+<text x="158" y="291" text-anchor="middle">0.45</text>
+<text x="228" y="291" text-anchor="middle">0.50</text>
+<text x="298" y="291" text-anchor="middle">0.55</text>
+<text x="368" y="291" text-anchor="middle">0.60</text>
+<text x="438" y="291" text-anchor="middle">0.65</text>
+<text x="508" y="291" text-anchor="middle">0.70</text>
+<text x="578" y="291" text-anchor="middle">0.75</text>
+<polyline fill="none" stroke="#567779" stroke-width="3" points="88,93.624 158,106.123 228,118.033 298,132.232 368,145.463 438,162.545 508,181.480 578,207.397"/><text x="400" y="61" fill="#567779">D0</text>
+<polyline fill="none" stroke="#9b8275" stroke-width="3" points="88,93.717 158,106.933 228,119.096 298,132.405 368,144.341 438,163.158 508,182.278 578,207.131"/><text x="466" y="61" fill="#9b8275">D1</text>
+<polyline fill="none" stroke="#82668c" stroke-width="3" points="88,92.410 158,105.140 228,117.050 298,132.058 368,143.902 438,161.771 508,181.330 578,206.044"/><text x="532" y="61" fill="#82668c">D3</text>
+</g></svg>

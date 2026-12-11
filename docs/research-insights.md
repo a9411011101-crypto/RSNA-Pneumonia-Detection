@@ -6,6 +6,16 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 假設如何演變
 
+### E6 方向 A｜資料可行性
+
+TFM-01 已完成固定中心 CPU 診斷，ΔAP +0.001284、95% CI 高於零，但高 IoU 命中持平且失去 2 個既有 TTA 新命中，判為 Research Value 並依事前規則停止。LPQ-01 已有研究 Notebook 與本機合成驗收，真實 Drive Smoke 仍待核准。[TFM-01](../results/E6/tfm01-results.md) · [LPQ-01 交付](../results/E6/lpq01-notebook-delivery.md)
+
+兩項準備工作分別使用 LPQ-01（局部像素品質）及 TFM-01（Training-free 機制審查），以區別已完成的主線。D 仍未核准。[準備規格](../results/E6/lpq-tfm-preparation.md)
+
+Training-free 與 Learning-based 並行評估可行性。TTA 的 Private Best 來自固定權重；現有成對封存可支持單一中心修正的後續假設，局部像素方案則須先驗像素與獨立開發來源。兩案均待另行核准。[Training-free 補充審查](../results/E6/dual-track-decision-review.md)
+
+研究者接受雙主線的證據分析，尚未核准以 D 結案。代理 detector-unseen 候選及 GT 已核對本機補件；對應 Train-only 像素與全新獨立開發集仍需驗收。本輪只完成資料及成本審查。[資料可行性](../results/E6/local-quality-data-feasibility.md) · [雙主線決策](../results/E6/dual-track-decision-review.md)
+
 ### E6 雙主線（執行準備）
 
 **主線 A 已完成。** 同權重 R768 相較 R512 的 Calibration AP 差 −0.001280，95% CI 跨零。Small Recall 持平，重複 FP 減少 29、高 IoU 命中減少 22。依固定門檻判定 No-Go。結果顯示僅切換推論解析度未解決既有 Small 瓶頸。[結果與收件證據](../results/E6/resolution-pilot-results.md)

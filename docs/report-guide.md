@@ -1,5 +1,7 @@
 # 組員報告指南
 
+TFM-01 完成 Calibration 診斷並停止於 Research Value。LPQ-01 只完成工程實作及合成驗證，真實像素及 Colab 待 Smoke。[TFM-01 結果](../results/E6/tfm01-results.md) · [LPQ-01 工程交付](../results/E6/lpq01-notebook-delivery.md)
+
 E6 主線 A 已結束固定權重解析度 Pilot。R768 在較低 IoU 的 AP 改善，高 IoU 下滑，Small Recall 持平，判定 No-Go。[正式結果與圖表](../results/E6/resolution-pilot-results.md)
 
 E6 主線 B 已完成固定 Calibration 互補診斷。E2／E4-H 的獨立候選覆蓋保留 Research Value，現有部署訊號不足以提出正式局部整合。[結果與驗收](../results/E6/existing-rescue-complement.md)
