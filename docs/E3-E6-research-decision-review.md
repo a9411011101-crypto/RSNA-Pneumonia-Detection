@@ -2,6 +2,10 @@
 
 ## 現行決策導覽
 
+![D：四級研究決策與外部例外](figures/d-research-decisions.svg)
+
+圖 D 的四級判定依[原研究協議](../results/E7/decision-review.md)。各實驗的不同門檻及是否預先設定均以原紀錄為準，B 與 D3 的歷史外部地位另列。
+
 研究模型開發及外部提交已結案。最終歷史外部最佳為 D3，原 Research Value 不變。正式重訓與交付另依 [Notebook 入口](final-notebook.md)。下方舊計畫均以當時授權、分數及額度閱讀。
 
 四級制度保留 **Go、Conditional Go、Research Value、No-Go**。Go 依各次凍結閘門，Conditional Go 只給有條件研究資格，Research Value 保存可解釋的研究線索，No-Go 保留未達門檻證據。資料隔離與來源必要條件獨立驗收。探索若未預設門檻，維持探索標記。 [原決策及 280 筆回顧](../results/E7/decision-review.md)

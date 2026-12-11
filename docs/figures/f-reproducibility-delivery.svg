@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="865" viewBox="0 0 660 865" role="img" aria-label="可重現性與交付驗收">
+<title>可重現性與交付驗收</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52646a"/></marker></defs>
+<rect width="660" height="865" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif" fill="#252e32">
+<text x="24" y="39" font-size="29" font-weight="700">F　可重現性與交付驗收</text>
+<text x="24" y="72" font-size="19">從官方初始化到教學交付的證據鏈</text>
+<g fill="none" stroke="#52646a" stroke-width="2">
+<path d="M330.0 177 V193.5 H330.0 V206" marker-end="url(#arrow)"/>
+<path d="M330.0 282 V298.5 H330.0 V311" marker-end="url(#arrow)"/>
+<path d="M330.0 387 V403.5 H330.0 V416" marker-end="url(#arrow)"/>
+<path d="M330.0 517 V533.5 H330.0 V546" marker-end="url(#arrow)"/>
+<path d="M330.0 622 V638.5 H330.0 V651" marker-end="url(#arrow)"/>
+<path d="M330.0 727 V743.5 H330.0 V756" marker-end="url(#arrow)"/>
+</g>
+<g><rect x="24.0" y="105" width="612.0" height="72" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="38.0" y="135" font-size="20" font-weight="700">來源條件｜已核對 Smoke</text>
+<text x="38.0" y="160" font-size="17" font-weight="400">官方初始化、原始來源與共同切分 SHA</text>
+</g>
+<g><rect x="24.0" y="210" width="612.0" height="72" rx="10" fill="#e1ebec" stroke="#667e83" stroke-width="1.6"/>
+<text x="38.0" y="240" font-size="20" font-weight="700">隔離 Smoke｜已驗收</text>
+<text x="38.0" y="265" font-size="17" font-weight="400">同 Runtime 重封裝；固定 Snapshot 修復日誌競態</text>
+</g>
+<g><rect x="24.0" y="315" width="612.0" height="72" rx="10" fill="#f2e9da" stroke="#8a7050" stroke-width="1.6"/>
+<text x="38.0" y="345" font-size="20" font-weight="700">正式開跑門檻</text>
+<text x="38.0" y="370" font-size="17" font-weight="400">同環境、切分與 Smoke；獨立正式 Run ID</text>
+</g>
+<g><rect x="24.0" y="420" width="612.0" height="97" rx="10" fill="#edeaeb" stroke="#786d73" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="38.0" y="450" font-size="20" font-weight="700">正式 30 epochs｜進行中（回報）</text>
+<text x="38.0" y="475" font-size="17" font-weight="400">逐 epoch checkpoint／逐分片回執</text>
+<text x="38.0" y="500" font-size="17" font-weight="400">跨 Runtime 訓練恢復尚未實測</text>
+</g>
+<g><rect x="24.0" y="550" width="612.0" height="72" rx="10" fill="#edeaeb" stroke="#786d73" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="38.0" y="580" font-size="20" font-weight="700">雙視角 Validation／Test 與圖表</text>
+<text x="38.0" y="605" font-size="17" font-weight="400">新權重、評估、CSV 待收件</text>
+</g>
+<g><rect x="24.0" y="655" width="612.0" height="72" rx="10" fill="#edeaeb" stroke="#786d73" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="38.0" y="685" font-size="20" font-weight="700">固定 Snapshot → ZIP 驗收</text>
+<text x="38.0" y="710" font-size="17" font-weight="400">CRC、成員 SHA、獨立 ZIP SHA 回執</text>
+</g>
+<g><rect x="24.0" y="760" width="612.0" height="72" rx="10" fill="#edeaeb" stroke="#786d73" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="38.0" y="790" font-size="20" font-weight="700">Notebook／GitHub／紙本三方核對</text>
+<text x="38.0" y="815" font-size="17" font-weight="400">Pending Formal Intake；等待含輸出 Notebook</text>
+</g>
+</g></svg>

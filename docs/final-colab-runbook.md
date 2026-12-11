@@ -2,6 +2,12 @@
 
 使用 [最終 Notebook](../notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb)。Notebook 內含全部專案核心程式，可在 Colab 直接閱讀與執行。歷史 0.14161 只作背景。本次正式模型、評估及 CSV 使用本 Run 的權重與回執。
 
+## 重現與交付流程
+
+![F：從 SHA 與 Smoke 到正式交付](figures/f-reproducibility-delivery.svg)
+
+圖 F 的實線框表示前置證據已具備，虛線框表示正式 Run 階段仍待收件；跨 Runtime 訓練恢復尚未實測。 [Smoke 與固定 Snapshot 驗收](final-colab-smoke-acceptance.md)
+
 ## 乾淨 Runtime Smoke
 
 1. 選 GPU Runtime，將原始資料放在 `/content/drive/MyDrive/RSNA_Project/stage_2/`。需要 `stage_2_train_labels.csv`、`stage_2_detailed_class_info.csv`、`stage_2_sample_submission.csv`，以及 `stage_2_train_images/`、`stage_2_test_images/` 或同名 ZIP。原始資料保持私有。

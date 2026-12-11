@@ -26,6 +26,12 @@ D3 改動已配對 T2 候選的中心，固定浮點框寬高、Confidence、排
 
 Calibration ΔAP **+0.001284**，95% paired CI **[+0.000496, +0.002115]**。高 IoU 命中維持 377，74 個既有 TTA 新命中保留 72 個。IoU 0.50 新增 3 個、流失 2 個 GT，未達原門檻。D3 缺獨立 Holdout 結果；重複使用的 Kaggle Test 無公開 GT。外部增益無法證明所有病灶定位改善或獨立泛化。 [TFM-01](tfm01-results.md) · [T1／T2 內部比較](tta-external-results.md)
 
+## 最終模型 Pipeline
+
+![E：原圖與翻轉、T2 一致性、Soft-NMS A、D3 與 CSV](../../docs/figures/e-final-pipeline.svg)
+
+圖 E 中 s 為原圖分數，q 為翻轉來源分數。同類別配對採 IoU 降序，再依原圖與翻轉候選索引升序。未匹配或移動後越界的框保留原座標；原生尺寸投影後取整可能改變 CSV 整數寬高。最後分數嚴格大於 0.05，維持既有序列化順序，以 UTF-8／CRLF 產生 CSV。 [聯合 Freeze](final-stage2-pair-freeze.json) · [匯出實作](export_final_pair.py)
+
 ## 最終 Freeze 與證據
 
 歷史權重為 E1 `e1_yolov8n_30ep_v1/weights/best.pt`，SHA-256 `bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8`。來源封存、固定訓練參數、切分及共用程式雜湊見 Freeze。當前選定權重沿用歷史實驗，未來獨立 Colab 重訓權重須另立身分與驗收。

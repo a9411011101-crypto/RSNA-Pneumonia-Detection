@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="810" viewBox="0 0 660 810" role="img" aria-label="模型訓練與技術架構">
+<title>模型訓練與技術架構</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52646a"/></marker></defs>
+<rect width="660" height="810" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif" fill="#252e32">
+<text x="24" y="39" font-size="29" font-weight="700">C　模型訓練與技術架構</text>
+<text x="24" y="72" font-size="19">標註來源、訓練選模與雙視角輸出</text>
+<g fill="none" stroke="#52646a" stroke-width="2">
+<path d="M330.0 202 V218.5 H170.5 V231" marker-end="url(#arrow)"/>
+<path d="M330.0 202 V218.5 H489.5 V231" marker-end="url(#arrow)"/>
+<path d="M170.5 307 V323.5 H170.5 V336" marker-end="url(#arrow)"/>
+<path d="M489.5 307 V323.5 H489.5 V336" marker-end="url(#arrow)"/>
+<path d="M170.5 412 V428.5 H330.0 V441" marker-end="url(#arrow)"/>
+<path d="M489.5 412 V428.5 H330.0 V441" marker-end="url(#arrow)"/>
+<path d="M330.0 542 V558.5 H330.0 V571" marker-end="url(#arrow)"/>
+<path d="M330.0 647 V663.5 H170.5 V676" marker-end="url(#arrow)"/>
+<path d="M330.0 647 V663.5 H489.5 V676" marker-end="url(#arrow)"/>
+</g>
+<g><rect x="24.0" y="105" width="612.0" height="97" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="38.0" y="135" font-size="20" font-weight="700">Stage 2 DICOM 與標註</text>
+<text x="38.0" y="160" font-size="17" font-weight="400">解碼灰階；Pillow bilinear 512×512</text>
+<text x="38.0" y="185" font-size="17" font-weight="400">原生 XYWH → 正規化 YOLO 標籤</text>
+</g>
+<g><rect x="24.0" y="235" width="293.0" height="72" rx="10" fill="#e1ebec" stroke="#667e83" stroke-width="1.6"/>
+<text x="38.0" y="265" font-size="20" font-weight="700">Train 影像與標籤</text>
+<text x="38.0" y="290" font-size="17" font-weight="400">官方 YOLOv8n 初始化 SHA</text>
+</g>
+<g><rect x="343.0" y="235" width="293.0" height="72" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="357.0" y="265" font-size="20" font-weight="700">Validation 影像與 GT</text>
+<text x="357.0" y="290" font-size="17" font-weight="400">同一切分供選模與內部評估</text>
+</g>
+<g><rect x="24.0" y="340" width="293.0" height="72" rx="10" fill="#ece5ef" stroke="#816d89" stroke-width="1.6"/>
+<text x="38.0" y="370" font-size="20" font-weight="700">E1：30 epochs／batch 32</text>
+<text x="38.0" y="395" font-size="17" font-weight="400">AdamW、seed 42；逐輪回執</text>
+</g>
+<g><rect x="343.0" y="340" width="293.0" height="72" rx="10" fill="#f2e9da" stroke="#8a7050" stroke-width="1.6"/>
+<text x="357.0" y="370" font-size="20" font-weight="700">原生 trainer fitness</text>
+<text x="357.0" y="395" font-size="17" font-weight="400">挑選本 Run 的 best.pt</text>
+</g>
+<g><rect x="24.0" y="445" width="612.0" height="97" rx="10" fill="#e1ebec" stroke="#667e83" stroke-width="1.6"/>
+<text x="38.0" y="475" font-size="20" font-weight="700">凍結權重身分</text>
+<text x="38.0" y="500" font-size="17" font-weight="400">歷史 E1 checkpoint 可追溯</text>
+<text x="38.0" y="525" font-size="17" font-weight="400">新 Run 的 best.pt 與評估 Pending Formal Intake</text>
+</g>
+<g><rect x="24.0" y="575" width="612.0" height="72" rx="10" fill="#ece5ef" stroke="#816d89" stroke-width="1.6"/>
+<text x="38.0" y="605" font-size="20" font-weight="700">共用權重雙視角推論</text>
+<text x="38.0" y="630" font-size="17" font-weight="400">512×512、batch 16、FP32；固定 T2／A／D3</text>
+</g>
+<g><rect x="24.0" y="680" width="293.0" height="97" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="38.0" y="710" font-size="20" font-weight="700">Validation 評估</text>
+<text x="38.0" y="735" font-size="17" font-weight="400">八門檻 RSNA-style AP</text>
+<text x="38.0" y="760" font-size="17" font-weight="400">分尺寸 Recall</text>
+</g>
+<g><rect x="343.0" y="680" width="293.0" height="97" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="357.0" y="710" font-size="20" font-weight="700">Hidden Test 匯出</text>
+<text x="357.0" y="735" font-size="17" font-weight="400">依 Sample Submission 順序</text>
+<text x="357.0" y="760" font-size="17" font-weight="400">產生 CSV</text>
+</g>
+</g></svg>

@@ -1,5 +1,19 @@
 # Colab、GitHub 與 Google Drive
 
+## 資料切分與隔離
+
+![B：共同患者切分、Train-only 開發及外部隔離](figures/b-data-isolation.svg)
+
+圖 B 分開歷史策略驗證與重訓 Validation。Test 獨立列示，禁止依外部分數回搜。共同名單與樣本數見 [E1 Manifest](../results/E1/report-manifest.json)；子研究見 [E3](../results/E3/README.md)、[E5-B](../results/E5/README.md)、[E7 Pilot](../results/E7/round2/quality-pilot-results.md)及 [FE-SMALL](../results/E6/fe-small-results.md)。
+
+## 模型訓練與技術架構
+
+![C：從 Stage 2 DICOM 到 Validation 與 Test](figures/c-training-architecture.svg)
+
+圖 C 的 batch 32 為 E1 訓練，batch 16 為雙視角推論。重訓與歷史 checkpoint 分開追溯；重訓結果為 Pending Formal Intake。 [訓練設定](../results/E1/report-manifest.json) · [正式 Notebook 入口](final-notebook.md)
+
+## 歷史重現紀錄
+
 E7-R2 雙候選協議先於 Holdout 提交。重現使用正式封存與固定 split。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
 
 E7 Quality Pilot v1.2 於 CLI subprocess 內加入 NumPy AP 積分相容層。依賴、模型與計分規則維持。Preflight 與 GPU runtime 回執記錄 NumPy 版本及積分模式。實作變更後須使用新 Run、核對既有 SSD 來源，再從 epoch 0 重做失敗的 Smoke。 [版本化操作手冊](../results/E7/round2/learned-quality-pilot-runbook.md)

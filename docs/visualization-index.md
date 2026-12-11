@@ -1,5 +1,38 @@
 # 視覺化索引與維護
 
+## Phase 3｜六張權威流程圖
+
+| 圖 | 權威檔案 | 嵌入位置與用途 |
+| --- | --- | --- |
+| A | [研究演變](figures/a-research-evolution.svg) | [README](../README.md#研究路線與實驗里程碑)、[里程碑](research-milestones.md)。現行概要共用一張圖，舊 Mermaid 折疊保留。 |
+| B | [資料切分與隔離](figures/b-data-isolation.svg) | [重現性](reproducibility.md#資料切分與隔離)。區分已知切分與外部驗證限制。 |
+| C | [模型訓練與技術架構](figures/c-training-architecture.svg) | [重現性](reproducibility.md#模型訓練與技術架構)。訓練與推論的獨立路徑及權重身分。 |
+| D | [研究決策樹](figures/d-research-decisions.svg) | [決策導覽](E3-E6-research-decision-review.md#現行決策導覽)。四級決策與外部例外，其餘局部圖保留在原研究頁。 |
+| E | [最終模型 Pipeline](figures/e-final-pipeline.svg) | [README](../README.md#最終模型流程)、[結案](../results/E6/final-model-closure.md#最終模型-pipeline)。同檔呈現正式順序及技術圖說。 |
+| F | [可重現性與交付驗收](figures/f-reproducibility-delivery.svg) | [正式 Colab Runbook](final-colab-runbook.md#重現與交付流程)。保留 Smoke、Snapshot 工程修復與待收件狀態。 |
+
+Phase 3 的文字與節點保留在 [JSON 來源](core-workflows.json)，執行 `python scripts/plot_core_workflows.py` 重建 SVG。莫蘭迪色彩與元件集中在[生成程式](../scripts/plot_core_workflows.py)：綠表示資料、藍灰表示基礎與權重、灰紫表示處理方法、琥珀表示決策、灰紅表示限制或停止，虛線明示待驗。各卡亦有文字身分。研究依據、數量與適用限制見[Phase 2 規格](final-organization-phase2.md#六類流程圖節點與來源)及圖旁說明。
+
+### Phase 4 數據圖順序
+
+1. **保留**最後 T1／T2／D3 賽後比較、D3 八 IoU／配對結果、Soft-NMS A／B 取捨及背景 AP 診斷。這些圖回答不同問題。
+2. **整合**現行跨模型分數圖與 Private 最佳節點圖的共用數據讀取。用既有 [current_scores.csv](../results/external/current_scores.csv) 更新顯示層，原歷史比較圖留在當期快照。
+3. **有資料後補畫**歷史 Recall／FP 或不同 IoU 比較，由原始報告 JSON 產生，先核對切分及分母。缺逐分數、逐框或資源紀錄時保留缺口，避免從彙總值推造 PR、ROC 或資源曲線。
+4. **Pending Formal Intake**：正式訓練 Loss、LR、原生指標、內部 Validation 八 IoU、尺寸與資源。歷史權重曲線保留其 Run 身分。
+
+### Phase 3 Visualization Acceptance
+
+| 驗收 | 判定 | 證據 |
+| --- | --- | --- |
+| 1 來源、2 數值、3 角色與單位 | PASS | 核對共同切分、子研究角色、Freeze 參數及 D3 歷史外部回執；新 Run 維持待收件。 |
+| 4 標題／圖說、5 繁中字型、6 配色 | PASS（本機） | 六圖以相同圖面、色票、狀態文字及虛線呈現。Edge 桌面與窄欄截圖檢視中文。 |
+| 7 無裁切或遮擋、8 節點與連線 | PASS（本機） | 初次渲染發現文字越框後修正。最終桌面淺色、深色及 390 px 窄欄各量測 129 個卡片文字 bbox，均未超界，也無頁面水平溢出。 |
+| 9 實際渲染 | PASS（本機） | Edge headless 已實際渲染六張圖；本機截圖位於 `_inbox/E6/phase3-render/` 的 `light.png`、`dark.png`、`narrow.png`。 |
+| 10 Markdown 嵌入、11 路徑 | PASS（原始碼） | 核對六張圖在各章節的相對嵌入路徑、圖說與相關來源。 |
+| 12 GitHub 實際頁面呈現 | PARTIAL | 本機渲染使用 SVG 原件與模擬文件容器；GitHub Markdown 線上實際版面與樣式尚無獨立驗收。 |
+
+Data Discovery & I/O Acceptance、Notebook Acceptance 與 Persistent Resume Acceptance 在本輪製圖工作為 **N/A**。正式重訓與持久化的歷史驗收狀態維持原回執。
+
 最終 T1／T2／D3 賽後比較由成績回執生成，既有歷史圖保留其來源期間。 [比較圖](../results/E6/final-stage2-scores.svg) · [視覺化驗收](../results/E6/final-model-closure.md#visualization-acceptance)
 
 - [FE-SHIFT 八 IoU AP](../results/E6/fe-shift-results.md)｜固定 Calibration 的三臂比較。

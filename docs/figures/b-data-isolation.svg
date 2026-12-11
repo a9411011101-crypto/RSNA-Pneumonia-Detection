@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="730" viewBox="0 0 660 730" role="img" aria-label="資料切分與隔離">
+<title>資料切分與隔離</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52646a"/></marker></defs>
+<rect width="660" height="730" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif" fill="#252e32">
+<text x="24" y="39" font-size="29" font-weight="700">B　資料切分與隔離</text>
+<text x="24" y="72" font-size="19">共同患者切分與用途邊界</text>
+<g fill="none" stroke="#52646a" stroke-width="2">
+<path d="M330.0 177 V193.5 H170.5 V206" marker-end="url(#arrow)"/>
+<path d="M330.0 177 V193.5 H489.5 V206" marker-end="url(#arrow)"/>
+<path d="M170.5 282 V298.5 H170.5 V311" marker-end="url(#arrow)"/>
+<path d="M489.5 282 V298.5 H489.5 V311" marker-end="url(#arrow)"/>
+<path d="M170.5 437 V453.5 H330.0 V466" marker-end="url(#arrow)"/>
+<path d="M489.5 437 V453.5 H330.0 V466" marker-end="url(#arrow)"/>
+</g>
+<g><rect x="24.0" y="105" width="612.0" height="72" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="38.0" y="135" font-size="20" font-weight="700">RSNA Stage 2 標註資料</text>
+<text x="38.0" y="160" font-size="17" font-weight="400">歷史共同患者切分</text>
+</g>
+<g><rect x="24.0" y="210" width="293.0" height="72" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="38.0" y="240" font-size="20" font-weight="700">Train｜21,347 張</text>
+<text x="38.0" y="265" font-size="17" font-weight="400">固定名單訓練</text>
+</g>
+<g><rect x="343.0" y="210" width="293.0" height="72" rx="10" fill="#e8ebde" stroke="#727d5e" stroke-width="1.6"/>
+<text x="357.0" y="240" font-size="20" font-weight="700">Validation｜5,337 張</text>
+<text x="357.0" y="265" font-size="17" font-weight="400">正式重訓：選模與內部評估</text>
+</g>
+<g><rect x="24.0" y="315" width="293.0" height="122" rx="10" fill="#e1ebec" stroke="#667e83" stroke-width="1.6"/>
+<text x="38.0" y="345" font-size="20" font-weight="700">Train-only 開發支線</text>
+<text x="38.0" y="370" font-size="17" font-weight="400">E5-B：Train 17,077／Dev 4,270</text>
+<text x="38.0" y="395" font-size="17" font-weight="400">E7：各角色採獨立 Fit／Dev</text>
+<text x="38.0" y="420" font-size="17" font-weight="400">FE-SMALL：Dev 1,708</text>
+</g>
+<g><rect x="343.0" y="315" width="293.0" height="122" rx="10" fill="#e1ebec" stroke="#667e83" stroke-width="1.6"/>
+<text x="357.0" y="345" font-size="20" font-weight="700">歷史策略支線</text>
+<text x="357.0" y="370" font-size="17" font-weight="400">Calibration 2,668：制定策略</text>
+<text x="357.0" y="395" font-size="17" font-weight="400">Holdout 2,669：凍結後評估</text>
+<text x="357.0" y="420" font-size="17" font-weight="400">曾重用；D3 無獨立 Holdout</text>
+</g>
+<g><rect x="24.0" y="470" width="612.0" height="97" rx="10" fill="#f2e9da" stroke="#8a7050" stroke-width="1.6"/>
+<text x="38.0" y="500" font-size="20" font-weight="700">已驗及限制</text>
+<text x="38.0" y="525" font-size="17" font-weight="400">Train-only Fit 訓練、Dev 選模；代理 Dev 曾重用</text>
+<text x="38.0" y="550" font-size="17" font-weight="400">回執支持資料 ID 隔離；自然人及異 ID 重複尚未驗證</text>
+</g>
+<g><rect x="24.0" y="600" width="612.0" height="97" rx="10" fill="#f0e2df" stroke="#925f56" stroke-width="1.6"/>
+<text x="38.0" y="630" font-size="20" font-weight="700">外部支線｜Hidden Test 3,000 張</text>
+<text x="38.0" y="655" font-size="17" font-weight="400">無公開 GT；賽後評估</text>
+<text x="38.0" y="680" font-size="17" font-weight="400">禁止回流訓練、選模或依分數回搜</text>
+</g>
+</g></svg>

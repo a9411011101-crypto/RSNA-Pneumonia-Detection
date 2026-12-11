@@ -23,6 +23,10 @@ Plan B 已用 **8／8** 次，剩餘 0 次。最後兩次 T1／D3 已完成賽�
 
 ## 研究路線與實驗里程碑
 
+![A：研究演變與結案](docs/figures/a-research-evolution.svg)
+
+圖 A 依歷史研究順序及證據回饋分支。正式重訓另立交付身分。 [研究里程碑與來源](docs/research-milestones.md)
+
 E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Holdout AP 0.212865，較 A +0.002808，配對 95% CI 跨零。Kaggle Private 0.13177，Public 為 0.05555。維持 **Research Value**，Balanced Research Best 仍為 A。 [外部驗證](results/E7/round2/e1-transfer-external.md) · [Calibration](results/E7/round2/e1-transfer-results.md) · [Holdout](results/E7/round2/e1-transfer-holdout.md)
 
 路線 B 的 Train-only v1.2 Pilot 通過既定閘門。全特徵候選 AP 0.336542，較 confidence-only +0.055136，背景 FP 從 41 增至 55。 [正式驗收](results/E7/round2/quality-pilot-results.md)
@@ -30,6 +34,12 @@ E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Hol
 E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與新增背景 FP 的描述性 AUC 為 0.497。建議停止本輪追加融合，保留 Oracle 證據供 E6 審查。 [診斷與待審方案](results/E7/round2/e1-transfer-complement.md)
 
 從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證，最後收斂到固定 TTA 與定位介入。A 通過完整 Go；B 在共同 Holdout 的 Small Recall 較 R1 下降 3.04 pp，仍保留原 No-Go 與一次性外部例外。 [研究里程碑](docs/research-milestones.md) · [完整實驗總表](docs/experiment-matrix.md) · [決策導覽](docs/E3-E6-research-decision-review.md#現行決策導覽)
+
+## 最終模型流程
+
+![E：E1、TTA T2、Soft-NMS A、D3 至 CSV](docs/figures/e-final-pipeline.svg)
+
+圖 E 的順序與數值以歷史 Freeze 和匯出程式為準。 [技術說明與來源](results/E6/final-model-closure.md#最終模型-pipeline)
 
 ## 研究進度
 

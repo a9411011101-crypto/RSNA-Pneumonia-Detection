@@ -6,6 +6,13 @@ Research Roadmap & Experimental Milestones
 
 六階段按研究邏輯分組，跨組箭頭表示證據如何影響下一個決策。Checkpoint 2 是已發布的 E0～E4 課堂報告里程碑；S1／S2 亦已歸檔於相同版本。未找到足以核定 Checkpoint 1 正式版本的紀錄。 [Checkpoint 2](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/releases/tag/v0.2.0-checkpoint2) · [實驗總表](experiment-matrix.md)
 
+![A：研究演變與結案](figures/a-research-evolution.svg)
+
+圖 A 保留方法分支、停止政策與歷史外部選擇。來源為[實驗總表](experiment-matrix.md)與[決策導覽](E3-E6-research-decision-review.md#現行決策導覽)；箭頭表示證據推進，平行節點不代表同日執行。
+
+<details>
+<summary>歷史六階段流程圖</summary>
+
 ```mermaid
 flowchart TB
     subgraph P1["階段一｜基礎模型建立"]
@@ -59,6 +66,8 @@ flowchart TB
     class T,G,H,B decision;
     class L,C,E6,CP3 future;
 ```
+
+</details>
 
 實線表示已取得證據的研究路徑，虛線表示待核准或待來源驗收。最佳值使用各自協議。 [最新全表](../results/external/current_scores.csv) · [Soft-NMS 結案](../results/E7/round2/soft-nms-closure.md)
 
