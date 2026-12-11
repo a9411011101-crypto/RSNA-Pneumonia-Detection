@@ -1,10 +1,8 @@
 # RSNA-Pneumonia-Detection
 
-E7-R2 Soft-NMS 0.050 已在正式 Holdout 通過 Balanced Research Best 更新條件（AP 0.210057）。0.100 為一次性探索例外。 [正式驗收](results/E7/round2/soft-nms-dual-holdout.md)
+本研究以胸部 X 光的肺部陰影偵測為題，檢驗候選覆蓋、候選選擇與定位，如何影響病灶召回與誤判。最終選定 E1 YOLOv8n、雙視角 TTA T2、Linear Soft-NMS A 及固定中心修正 D3。 [最終模型與結案](results/E6/final-model-closure.md)
 
-兩份 Stage 2 CSV 已由研究者手動提交，截圖核對均為賽後完成。 [公開回執](results/E7/round2/soft_nms_external_receipt.json)
-
-正式繳交包含一份 Colab Notebook `RSNA_Final.ipynb` 和本 GitHub Repository 連結。GitHub 保存研究紀錄、設定、程式版本及可公開的結果。
+研究與外部提交已結案。獨立 Colab 已通過 Smoke，正式重訓依研究者回報進行中。新權重、評估與繳交產物標為 **Pending Formal Intake**。歷史 Kaggle 分數對應歷史權重及提交檔。 [獨立 Colab 入口](docs/final-notebook.md)
 
 ## 目前最佳成果（Current Best Results）
 
@@ -19,7 +17,9 @@ Plan B 已用 **8／8** 次，剩餘 0 次。最後兩次 T1／D3 已完成賽�
 
 最終繳交方案為 E1 YOLOv8n + TTA T2 + TFM-01 D3。D3 賽後 Private **0.14161**、Public **0.07465**，維持 Research Value。 [最終 Freeze](results/E6/final-model-freeze.json)
 
-![共同 Holdout 與 Stage 2 完整比較](results/external/current_performance.svg)
+![最後三案的賽後外部表現](results/E6/final-stage2-scores.svg)
+
+完整成績及樣本角色見[權威數據入口](results/README.md#權威數據與證據入口)。D3 缺少獨立 Holdout，Official Metric Parity 維持 INCONCLUSIVE。
 
 ## 研究路線與實驗里程碑
 
@@ -29,7 +29,7 @@ E7 路線 B 的唯一 Freeze **0.05** 完成 Holdout 及賽後外部驗證。Hol
 
 E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與新增背景 FP 的描述性 AUC 為 0.497。建議停止本輪追加融合，保留 Oracle 證據供 E6 審查。 [診斷與待審方案](results/E7/round2/e1-transfer-complement.md)
 
-從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證。A 通過完整 Go；B 的 Private 新高伴隨 Small Recall 較 R1 下降 3.04 pp。 [六階段流程圖](docs/research-milestones.md) · [Soft-NMS 取捨圖](results/external/soft_nms_tradeoff.svg) · [Private 改善節點](results/external/private_progression.svg)
+從 E1 基準、錯誤分析到 Soft-NMS 雙候選驗證，最後收斂到固定 TTA 與定位介入。A 通過完整 Go；B 在共同 Holdout 的 Small Recall 較 R1 下降 3.04 pp，仍保留原 No-Go 與一次性外部例外。 [研究里程碑](docs/research-milestones.md) · [完整實驗總表](docs/experiment-matrix.md) · [決策導覽](docs/E3-E6-research-decision-review.md#現行決策導覽)
 
 ## 研究進度
 
@@ -41,40 +41,31 @@ E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與
 | [E3](experiments/E3.md) | Completed | Confidence／NMS 凍結對照選回 E1 的 0.10／0.70 操作點。 |
 | [E4](experiments/E4.md) | Completed | E4-H Full Validation AP 0.172011，高於 E4-R；固定門檻下較少 FP、較多 FN。 |
 | [E5](experiments/E5.md) | Completed | 影像級分類融合。F3 Holdout AP 相對 E1 −0.000108，95% CI 跨零。 |
-| [E6](experiments/E6.md) | Phase 1 與 ROI Pilot 已執行，E6 未結案 | ROI 為 Research Value。全域 Candidate AP −0.151177，代理固定操作點 AP +0.014164。保留既有最佳定位。 [篩選證據](results/E6/README.md) · [正式驗收與圖表](results/E6/roi-pilot-results.md) · [預登記](results/E6/roi-pilot-runbook.md) |
+| [E6](experiments/E6.md) | 研究與外部評估已結案 | 完整分支與停止理由見[實驗總表](docs/experiment-matrix.md#e6-子實驗與結案)。 |
 | [S1](results/S1/README.md) | Completed | 902 個 FN 中，839 個有低信心且 IoU ≥0.50 的封存候選；實際可救回量須另外驗證。 |
 | [S2](results/S2/README.md) | Completed | 五倍率 Calibration 選回原框 1.00。 |
 | [S3](results/S3/README.md) | Completed | E1 候選品質與 Oracle 已完成；另取得 E1／E4-H 同圖互補性回執。 |
 | [External Evaluation](results/external/README.md) | Completed（執行與截圖驗收） | 跨模型正式 CSV 與 Kaggle 分數已歸檔。官方上傳位元、Submission ID 仍待補證。 |
 | [E7 Plan B Round 1](results/E7/round1/external-acceptance.md) | Completed | E1 重疊抑制 IoU 0.660，完成凍結 Holdout、Bootstrap 與外部分數驗收。 |
 | [E7 Plan B Round 2](results/E7/round2/soft-nms-closure.md) | 已結案 | 原融合 No-Go 保留。A 通過 Balanced，B 經一次性探索驗證創 Private 新高。 |
-| [E7 Plan B Round 3](docs/E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 僅在候選品質或小病灶的證據支持，且成本符合 Plan B 時審查。 |
+| [E7 Plan B Round 3](docs/E3-E6-research-decision-review.md#plan-b-執行更新) | 歷史 Conditional，未啟動 | 保留原啟動條件。探索與外部提交已結束。 |
 
 **Checkpoint 2 正式版本**以 E0～E4 為課堂報告範圍。本頁呈現 `experiment/e5-fusion` 的最新研究進度，包含 E5、S1～S3 與 E7，與 [Checkpoint 2 凍結版本](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/v0.2.0-checkpoint2) 分開保存。
 
-## 內外部實驗比較
+## 代表性內外部實驗比較
 
 | 方法 | YOLO 原生 mAP50／mAP50–95 | Full Validation RSNA-style AP | 共同 Holdout RSNA-style AP | Kaggle Public | Kaggle Private |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| E0 Historical † | 0.367336／0.144456 | — | — | 0.05952 | 0.11762 |
-| E0-Rerun | 0.348584／0.138118 | — | — | 0.03645 | 0.10323 |
 | E1 † | 0.378120／0.155125 | 0.184400 | 0.191981 | 0.07936 | 0.12297 |
-| E2 | 0.382356／0.156553 | 0.183365 | 0.186114 | 0.08293 | 0.11872 |
-| E4-R | — | 0.154403 | 0.162517 | 0.05416 | 0.12520 |
-| E4-H | — | 0.172011 | 0.182594 | 0.06265 | 0.12882 |
-| E5-F1 | — | — | 0.191323 | 0.07936 | 0.12259 |
 | E5-F2 | — | — | 0.184177 | **0.09126** | 0.12293 |
-| E5-F3 | — | — | 0.191873 | 0.07936 | 0.12320 |
-| E7-R1 | — | — | 0.204820 | 0.07936 | 0.13029 |
 | Soft-NMS A | — | — | **0.210057** | 0.07936 | 0.12976 |
 | Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | 0.13407 |
-| Learned Quality 0.05 | — | — | 0.212865 | 0.05555 | 0.13177 |
 | E6 P1 | — | — | 0.223488 | 0.05555 | 0.13961 |
 | E6 TTA T2 | — | — | 0.196126 | 0.06423 | 0.14064 |
 | E6 T1 | — | — | 0.204214 | 0.07936 | 0.13425 |
 | E6 TFM-01 D3 | — | — | — | 0.07465 | **0.14161** |
 
-† Kaggle 歷史回報；其餘分數有官方截圖。E3 Selected、S2 Selected、E5-D0／D1 已驗證與 E1 提交相同，合併列示。— 表示此處沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 來自不同樣本或計分口徑，分欄判讀。 [跨模型來源及別名](results/external/README.md) · [內部評分可靠性分析](docs/internal-evaluation-reliability.md)
+† Kaggle 歷史回報；其餘分數有官方截圖。— 表示沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 按各自樣本及評分口徑閱讀。P1 為定點救援、T1 為固定分數位移對照、T2 為一致性方法與前 Private Best，D3 為固定定位修正與歷史最終 Private Best。 [全方法外部分數與別名](results/external/README.md) · [內部評分可靠性](docs/internal-evaluation-reliability.md)
 
 ### E7-R1 與外部驗證
 
@@ -82,7 +73,7 @@ E7-R1 沿用 E1 權重，追加 IoU 0.660 重疊抑制。固定 Holdout **ΔAP +
 
 ### E1／E4-H 互補性
 
-固定 Calibration 同圖配對有 **89 個 E4-H 獨有命中**，其中 **33 個為 Small**，同時 E4-H 背景 FP 為 869（E1 為 460）。這提供測試融合的理由，融合效能仍待凍結評估。 [互補性回執與限制](results/E7/round1/external-acceptance.md) · [待審方法](results/E7/round1/round2-plan.md)
+固定 Calibration 同圖配對中，E4-H 對 E1 有 **89 個獨有命中**，含 **33 個 Small**，但背景 FP 為 869（E1 為 460）。後續沒有足以推進的直接融合訊號。 [互補性回執](results/E7/round1/external-acceptance.md) · [後續停止判定](results/E6/existing-rescue-complement.md)
 
 ### ResNet18 分類結果與研究界線
 
@@ -98,7 +89,7 @@ E1 Replay v2 在 5,337 張 Validation 影像上精確重現。**Official Metric 
 
 ## 正式 Notebook 入口
 
-[RSNA_Final.ipynb 規劃](docs/final-notebook.md)。所有實驗完成後才會在根目錄建立正式 Notebook，並在此提供 Colab 入口。
+[最終獨立 Notebook、Smoke 驗收及正式交付狀態](docs/final-notebook.md)。
 
 ## 專案目錄
 

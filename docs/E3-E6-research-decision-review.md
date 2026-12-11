@@ -1,5 +1,25 @@
 # E3～E6 研究決策
 
+## 現行決策導覽
+
+研究模型開發及外部提交已結案。最終歷史外部最佳為 D3，原 Research Value 不變。正式重訓與交付另依 [Notebook 入口](final-notebook.md)。下方舊計畫均以當時授權、分數及額度閱讀。
+
+四級制度保留 **Go、Conditional Go、Research Value、No-Go**。Go 依各次凍結閘門，Conditional Go 只給有條件研究資格，Research Value 保存可解釋的研究線索，No-Go 保留未達門檻證據。資料隔離與來源必要條件獨立驗收。探索若未預設門檻，維持探索標記。 [原決策及 280 筆回顧](../results/E7/decision-review.md)
+
+| 決策索引 | 原問題與判定 | 後續演變與原證據 |
+| --- | --- | --- |
+| D-E3／E4／E5 | 固定操作點、HNM 與分類融合有各自對照。E3 選回原操作點；局部效益依原切分呈現。 | [各階段實驗索引](experiment-matrix.md) 保留失敗與別名，F2 的 Public 最佳另列。 |
+| D-E7-A／B | Calibration 與正式 Holdout 依事前閘門。A 通過 Balanced；B 原 No-Go，Small Recall 護欄未達。 | 一次性探索例外未改原判定。數值、CI 與來源見 [A／B正式 Holdout](../results/E7/round2/soft-nms-dual-holdout.md)（`873886f`）。 |
+| D-E7-LQ | Train-only Pilot Go；固定 Transfer 的正式 Holdout AP 小幅增量且 CI 跨零，Research Value。 | [轉移驗收](../results/E7/round2/e1-transfer-holdout.md) 與 [E5 互補停止](../results/E7/round2/e1-transfer-complement-acceptance.md)。 |
+| D-E6-P1／TTA | P1 與 TTA T2 保留 Research Value。固定內部評估顯示 P1 相對 B、T2 相對 A 的 Holdout AP 下降。 | 探索性外部提交例外；[P1 Holdout](../results/E6/p1-external-holdout.md)、[TTA 結案](../results/E6/tta-external-closure.md)。P1 實際提前提交的時間順序保留。 |
+| D-E6-LOC | 同病灶定位互補成立，方向性選框證據 INCONCLUSIVE。 | [補充更正](../results/E6/tta-localization.md)（`48f53ff`）連回前次早停，維持原歷史紀錄。 |
+| D-E6-FE | Shift 與 Small 各依原事前規則未達閘門，Research Value，停止探索。 | [FE 協議](../results/E6/final-exploration-protocol.md)、[實測索引](experiment-matrix.md#e6-子實驗與結案)（`5120ad1`）。FE-SMALL-30 取消。 |
+| D-E6-D3 | Calibration 對 T2 固定中心修正 AP +0.001284，配對 CI 見原報告；高 IoU 命中持平且有 GT 流失，Research Value。 | #7 T1 是固定對照；#8 D3 以歷史 Private 0.14161 成為外部最佳。兩案賽後、D3 無獨立 Holdout。[原診斷](../results/E6/tfm01-results.md) · [外部選擇](../results/E6/final-model-closure.md)（`22d4218`）。 |
+
+這些索引 ID 用於目前導覽，原決策日期、門檻與 CI 保存在各來源。
+
+## 歷史計畫與決策快照
+
 E6 Phase 1 已完成 Calibration 元件篩選。B 固定加權未改善 AP，A-only 的可判別訊號弱，E2／E4-H 的獨有命中缺乏部署級選擇，建議以 A 作平衡結案、保留 B 為分數導向。 [最新 E6 決策](../results/E6/README.md)
 
 E7 路線 B 的隔離 Pilot 通過 Train-only 開發閘門，後續經唯一 0.05 Freeze 完成 Holdout 與外部驗證，維持 Research Value。E5 在固定 Calibration 的新增命中與新增背景框可分離度不足，當時建議停止追加本輪融合，交接 E6 審查。 [Pilot 結果](../results/E7/round2/quality-pilot-results.md) · [互補性診斷與決策](../results/E7/round2/e1-transfer-complement.md)

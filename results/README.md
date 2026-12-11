@@ -1,5 +1,22 @@
 # 實驗結果
 
+## 權威數據與證據入口
+
+以[實驗總表](../docs/experiment-matrix.md)找實驗 ID、研究問題與判定。數值以各原始回執為準；本索引連到來源，避免新增一份平行分數表。正式重訓資料皆為 **Pending Formal Intake**。
+
+| 評估角色／樣本 | 指標及單位 | 權威來源與追溯方式 |
+| --- | --- | --- |
+| E0 Rerun、E1、E2 訓練與原生 Validation | mAP50／mAP50–95、逐 epoch Loss／LR、耗時及資源 | [E0 結果](E0/README.md)、[E1 Manifest](E1/report-manifest.json)、[E2 Manifest](E2/report-manifest.json)。以 Run ID、設定及回執摘要定位對應程式。 |
+| E1 Full Validation，5,337 張 | RSNA-style AP、八 IoU、TP／FP／FN | [Replay v2](../docs/leaderboard-audit.md#replay-v2-驗收紀錄)、[評分契約](../docs/rsna-ap.md)。同源重播；Official Metric Parity 為 INCONCLUSIVE。 |
+| E3 Calibration／共同 Holdout，2,668／2,669 張 | RSNA-style AP；Precision／Recall／F1；尺寸 Recall、FP 類型、差集及配對 CI | [E3 封存設定](E3/phase2/manifest.json)、[A／B](E7/round2/soft-nms-dual-holdout.md)、[LQ](E7/round2/e1-transfer-holdout.md)、[P1](E6/p1-external-holdout.json)、[T1／T2](E6/tta-external-results.md)、[D3 Calibration JSON](E6/tfm01-calibration.json)。比較使用各案固定門檻；D3 無獨立 Holdout。 |
+| Train-only Fit／Dev | Candidate AP、ROC-AUC、局部救援、影像層級 RSNA-style AP | [Quality Pilot](E7/round2/quality-pilot-results.md)、[E5-B](E5/README.md)、[E6 子實驗](../docs/experiment-matrix.md#e6-子實驗與結案)。樣本數與選模用途以各回執為準，重複使用的代理 Dev 不充當獨立驗證。 |
+| 固定 Calibration 的誤判與 Oracle | 入分母背景影像、FP/image、病灶增失、定位上限 | [背景 AP JSON](E6/background-ap-diagnostic.json)、[定位 JSON](E6/tta-localization.json)、[S1](S1/README.md)。Oracle 使用 GT，與可部署成績分開。 |
+| Stage 2 Test，3,000 張 | Kaggle Public／Private | [現行分數 CSV](external/current_scores.csv)、[最後兩案回執](E6/final-stage2-external-score.json)、[台帳](../docs/leaderboard-submission.md)。賽後探索分數，服務端檔案位元與 Submission ID 尚未獨立核實。 |
+
+關鍵版本：`873886f` 鎖定 A／B Holdout，`48f53ff` 保存 TTA 定位補充，`5120ad1` 收件最後兩軌，`22d4218` 凍結歷史 D3 並核對外部分數，`3a5a2b1` 保存獨立 Notebook Smoke 驗收。個別實驗的 Run ID、模型權重、評分設定及指標分母沿用來源回執。
+
+## 歷史結果與收件
+
 - [E6 Phase 1｜有效元件、四方向篩選與待審整合協議](E6/README.md)
 - [E6 ROI Quality Pilot｜正式驗收與圖表](E6/roi-pilot-results.md) · [預登記與 Colab](E6/roi-pilot-runbook.md) · [競賽和品質研究](E6/competition-methods.md)
 

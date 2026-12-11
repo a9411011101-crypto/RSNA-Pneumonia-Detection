@@ -1,5 +1,7 @@
 # E6｜第一階段有效元件篩選
 
+本頁是 E6 篩選階段的歷史結果。最終研究與外部評估已結案；各子實驗判定見[完整總表](../../docs/experiment-matrix.md#e6-子實驗與結案)，歷史最終方案見[結案](final-model-closure.md)。
+
 **篩選完成。建議保留原單模型，不進入正式融合試驗。** Soft-NMS A 仍是 Balanced Research Best，B 是 Score-oriented／Exploratory AP Best 與 Private Best，E5-F2 是 Public Best，Learned Quality 0.05 維持 Research Value。既有角色分開保存，外部分數未參與本輪篩選。
 
 Run `e6-phase1-calibration-v1`，基於 E7 驗收 commit `a8191270de00a393dc4187433313a88fa43b561f`。固定 E3 Calibration **2,668 張、957 GT**，E1／E2 各 **47,884／50,432** 個浮點候選。沿用原 E1、E2、A/B、E5-B 及 Learned Quality 凍結來源，八個 RSNA-style IoU 計分與診斷一對一 IoU ≥0.50 分開。E2 E3 Phase 2 Calibration NMS 0.70 的 checkpoint、成員 SHA-256、順序、同圖 GT／分組、固定條件及既有 E3 TP／FP／FN、背景 FP 已核對。E1/A/B 亦精確對帳。只讀 Calibration 逐框及對齊的 E5 分數，固定切分 ID 僅用於隔離檢查。未重做 E7 三權重歸因。 [機器可讀摘要](phase1-summary.json) · [程式與 CLI](phase1.py) · [前階段驗收](../E7/round2/e1-transfer-complement-acceptance.md)

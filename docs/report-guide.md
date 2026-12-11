@@ -1,5 +1,9 @@
 # 組員報告指南
 
+最終報告請以[研究與外部結案](../results/E6/final-model-closure.md)作歷史成果主線，並用[實驗總表](experiment-matrix.md)、[數據來源](../results/README.md#權威數據與證據入口)及[研究洞察](research-insights.md)追溯。正式重訓與最終應交 Notebook 為 **Pending Formal Intake**。以下早期準備、待核准及 Planned 標記依當時段落閱讀。
+
+## 歷史報告素材
+
 E6 最後一輪已完成正式 Intake；兩軌均未通過凍結閘門，新增模型開發停止。[Shift 驗收](../results/E6/fe-shift-results.md) · [Small 驗收](../results/E6/fe-small-results.md)
 
 E6 最後一輪採固定 E1 平移與同初始化等更新量的 Small 取樣對照，皆為準備中。新結果須依事前閘門及停止政策審查。[最終探索協議與 Notebook](../results/E6/final-exploration-protocol.md)
@@ -115,7 +119,7 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 外部評估已完成正式執行，E7-R1 Private、E5-F2 Public 領先。E7-R1 的共同 Holdout AP 提升，小病灶 Recall 下降。課堂 Checkpoint 2 範圍仍為 E0～E4。 [Round 1 圖表與取捨](../results/E7/round1/README.md) · [外部評估及公開圖](../results/external/README.md)
 
-### E5｜Completed；E6｜Planned
+### E5｜Completed；E6｜當時規劃
 
 | 實驗 | 研究目的 | 實驗設計與控制變因 | 預期比較與報告素材 |
 | --- | --- | --- | --- |

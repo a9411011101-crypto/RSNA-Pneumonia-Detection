@@ -8,7 +8,7 @@ E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best�
 
 歷史實驗狀態沿用各自原協議。E7 四級制度及條件式門檻已於 2026-12-09 經核准生效。 [歷史決策及各協議前緣](../results/E7/decision-review.md)
 
-Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。Learned Quality 的 Private 0.13177 為第二高，Public 為 0.05555，維持 Research Value。自主提交預算 6 次已用 4 次，剩 2 次。E5 互補性診斷完成，建議停止追加融合。 [互補性診斷](../results/E7/round2/e1-transfer-complement.md) · [Learned Quality 外部驗證](../results/E7/round2/e1-transfer-external.md) · [Soft-NMS 結案](../results/E7/round2/soft-nms-closure.md)
+**現況**：提交預算 8／8，模型開發與外部評估已結案。正式 Colab 重訓依回報進行中，最終交付為 **Pending Formal Intake**。E7 當時的排名及 4／6 用量見其歷史回執。 [現行數據入口](../results/README.md#權威數據與證據入口) · [歷史 E7 外部驗證](../results/E7/round2/e1-transfer-external.md)
 
 | 實驗 | 狀態 | 比較基準或變因 | 內部驗證指標（依列標示） | Kaggle Late Private | Kaggle Late Public | 來源或執行版本 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -21,19 +21,33 @@ Private Best 為 Soft-NMS B（0.13407），Public Best 為 E5-F2（0.09126）。
 | [S1](../results/S1/README.md) | 完成，探索性診斷 | 固定 E1 候選、GT 與配對 | 902 FN 中 839 個有合格的低信心候選，僅為診斷 | — | — | [Manifest](../results/S1/manifest.json) |
 | [S2](../results/S2/README.md) | 完成，固定網格 | E3 Calibration 五倍率，凍結後 Holdout | RSNA-style AP 選回 1.00，Calibration 0.176668 | — | — | [Manifest](../results/S2/manifest.json) |
 | [E5](../experiments/E5.md) | Completed | 分類融合對照原 E1 與 detector-only 門檻 | Holdout RSNA-style AP：F3 0.191873，D0／D1 0.191981；95% CI 跨零 | — | — | [E5-B 驗收](../results/E5/README.md) |
-| [E6](../experiments/E6.md) | Phase 1、ROI Pilot 已執行，E6 未結案 | 四方向篩選、Train-only 局部影像品質訊號 | Soft-NMS A 維持平衡定位，Pilot A 為十項特徵 LR | — | — | [Calibration 證據](../results/E6/README.md) · [ROI 正式結果](../results/E6/roi-pilot-results.md)，Research Value，未進入 E1 Transfer |
+| [E6](../experiments/E6.md) | 研究與外部驗證已結案 | 選擇性候選救援、品質學習、雙視角及定位修正 | 見下方各案原判定與資料角色 | 見台帳 | 見台帳 | [E6 子實驗與結案](#e6-子實驗與結案) |
 | [S3](../results/S3/README.md) | Completed | E1 候選品質與 Oracle，E1／E4-H Calibration 互補 | E4-H 獨有 89 個命中，33 Small | — | — | [互補性回執](../results/E7/round1/external-acceptance.md) |
 | [External Evaluation](../results/external/README.md) | Completed（截圖證據） | 跨模型 Stage 2 後期提交 | [同切分比較與限制](internal-evaluation-reliability.md) | 見結果索引 | 見結果索引 | [首批矩陣](../results/external/external_evaluation_summary.csv) |
 | [E7-R1](../results/E7/round1/external-acceptance.md) | Completed | 固定 E1 候選，追加 IoU 0.660 抑制 | 共同 Holdout AP 0.204820 | 0.13029 | 0.07936 | [正式凍結結果](../results/E7/round1/confirmation.json) |
 | [E7-R2](../results/E7/round2/README.md) | Calibration Completed（No-Go） | E4-H 抑制與雙模型融合 | 17 組均不符合既定條件 | — | — | 空 Freeze；無正式 Holdout |
 | [E7-R2 Soft-NMS](../results/E7/round2/soft-nms-closure.md) | 已結案 | A Balanced／B 探索例外 | AP 0.210057／0.225822 | 0.12976／0.13407 | 0.07936／0.05555 | 雙候選截圖驗收 |
 | [E7 路線 B](../results/E7/round2/quality-pilot-results.md) | Train-only Pilot 完成，Go | 代理 detector 與兩臂 Logistic Regression | Candidate AP 0.336542，vs confidence-only +0.055136 | — | — | [E1 Transfer Holdout 已完成](../results/E7/round2/e1-transfer-holdout.md)，AP 0.212865，Research Value |
-| [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動 |
+| [E7-R3](E3-E6-research-decision-review.md#plan-b-執行更新) | 歷史 Conditional | 依瓶頸證據與成本審查 | — | — | — | 未啟動；模型開發已結案 |
 
-External Evaluation 已執行，七筆新官方成績由截圖支持。Plan B 的 E1 Oracle 與 S3 已執行，E4-H 同圖分析已有 Colab 回執，原逐框檔未在本機重算。E7 Round 1 內外部驗收已完成至可取得的證據層級，後續學習式方法與整合維持待證據。 [外部比較矩陣](../results/external/external_evaluation_summary.csv) · [E7 Round 1](../results/E7/round1/README.md)
+首批 External Evaluation 七筆新成績為歷史截圖快照。E4-H 同圖分析有 Colab 回執，原逐框檔未在本機重算。 [首批外部矩陣](../results/external/external_evaluation_summary.csv) · [現行分數](../results/external/current_scores.csv)
 
 [歷史 ResNet18](../results/resnet18/README.md) Validation AUC 0.8852 為回報值，來源及隔離待核。正式 [E5-B](../results/E5/README.md) Train-only Development ROC-AUC 0.883089，來源及隔離已驗收。表中的 E0 Historical／E1 Kaggle 分數仍為作者回報。 [Research Roadmap v2](E3-E6-research-decision-review.md#research-roadmap-v2)
 
 每完成一組實驗，更新紀錄、設定、可公開的結果、本總表、開發日誌及 README。
 
-E6 背景與定位 CPU 歸因已完成，最終整合未結案。 [診斷結果](../results/E6/background-ap-diagnostic.md)
+## E6 子實驗與結案
+
+| 實驗與證據 | 問題與資料角色 | 結果及後續決策 |
+| --- | --- | --- |
+| [E7-R2 封存與 Soft-NMS 修正](../results/E7/round2/soft-nms-final.md) · [NMS 封存](../results/E7/round2/nms-archive.md) | 固定 Calibration 對照召回與抑制 | A 達完整門檻，B 原 No-Go。Holdout 與外部例外見上表。 |
+| [E7 Transfer 互補性](../results/E7/round2/e1-transfer-complement-acceptance.md) | 固定 Calibration，檢查 LQ 與 E5 是否互補 | 17 章驗收有局部證據，缺穩健 E5 選擇訊號，停止追加融合。 |
+| [E6 初篩](../results/E6/README.md) · [既有候選互補](../results/E6/existing-rescue-complement.md) | Calibration 檢查 B、E2、E4-H 與 TTA 的候選覆蓋 | 有獨有候選，部署訊號不足。停止直接補框。 |
+| [P1](../results/E6/p1-calibration.md) · [Holdout](../results/E6/p1-external-holdout.md) · [P2](../results/E6/p2-calibration.md) | 以等介入量對照檢查定點救援 | P1 Research Value，另作賽後外部探索。P2 零介入、No-Go。 |
+| [ROI](../results/E6/roi-pilot-results.md) · [補件診斷](../results/E6/roi-supplement.md) · [Multi-IoU](../results/E6/multi-iou-results.md) · [LPQ-01](../results/E6/lpq01-results.md) | Train-only 代理 Fit／Dev，測局部像素及多門檻品質 | 局部線索有研究價值，原閘門不足以支持正式 Transfer。 |
+| [代理 TTA](../results/E6/tta-v11-results.md) · [局部稽核](../results/E6/tta-local-audit.md) · [正式 TTA](../results/E6/tta-external-results.md) | 代理 Dev 與正式 E1 分開，以 T1 位移對照 T2 一致性 | 內部 AP 與召回取捨。T2 保留 Research Value；T1、T2 各有固定賽後提交。 |
+| [背景 AP 診斷](../results/E6/background-ap-diagnostic.md) · [E5 gate](../results/E6/e5-background-gate-calibration.md) | Calibration 分析逐影像 FP；測固定背景 gate | Gate FAIL，未進 Holdout，肺區遮罩備案未啟動。 |
+| [TTA 定位補充](../results/E6/tta-localization.md) · [TFM-01 D3](../results/E6/tfm01-results.md) | Calibration 拆開座標互補、Oracle 和固定中心修正 | 方向性選框 INCONCLUSIVE。D3 Research Value，後獲選為外部最佳，缺獨立 Holdout。 |
+| [Resolution](../results/E6/resolution-pilot-results.md) | 固定 E1、Calibration 的 512／768 | No-Go，保留來源及 v1.3 交付限制。 |
+| [FE-SHIFT](../results/E6/fe-shift-results.md) · [FE-SMALL](../results/E6/fe-small-results.md) · [取消回執](../results/E6/final-stage2-pair.md) | Calibration 平移與 Train-only Dev 短預算訓練分軌 | 兩案 Research Value 後停止。FE-SMALL-30 Cancelled。 |
+| [Final Freeze 與外部結案](../results/E6/final-model-closure.md) · [Smoke](final-colab-smoke-acceptance.md) | 鎖定歷史 D3；新 Colab 另立權重身分 | 歷史外部 Completed。Smoke 已驗收；正式重訓 Running（回報），交付 Pending Formal Intake。 |

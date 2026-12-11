@@ -4,9 +4,19 @@
 
 最終外部 Private Best 為 TFM-01 D3 **0.14161**，自主提交 8／8 已使用完畢。固定中心移動的外部改善與 Calibration 高 IoU 命中持平並存。D3 保留 Research Value。 [最終結案](../results/E6/final-model-closure.md)
 
-[T2](../results/E6/tta-external-closure.md) 0.14064 ? [D3](../results/E6/final-model-closure.md) 0.14161
+[T2 當時的 Private 0.14064](../results/E6/tta-external-closure.md) → [D3 歷史最終 Private 0.14161](../results/E6/final-model-closure.md)。比較限同一賽後外部評估口徑，D3 無獨立 Holdout，新重訓結果為 **Pending Formal Intake**。
 
-## 假設如何演變
+| 問題 | 證據、解釋與決策 |
+| --- | --- |
+| Small 漏檢來自哪裡？ | S1 的固定 E1 封存中，902 個 FN 有 839 個存在定位合格的低信心候選。擴大候選池可能提高覆蓋，但 [Resolution](../results/E6/resolution-pilot-results.md) 的 Small Recall 持平，不能將覆蓋解讀為可部署救援。 [S1](../results/S1/README.md) |
+| 哪些誤判傷害 AP？ | [背景 AP 診斷](../results/E6/background-ap-diagnostic.md) 依影像分母與框級錯誤分解。背景框所在影像和配對變化比總框數更能解釋內部計分；Test 缺 GT，外部成績變化的因果未確認。 |
+| 抑制與模型互補有何代價？ | [A／B](../results/E7/round2/soft-nms-dual-holdout.md) 並列共同 Holdout AP 與 Small Recall 護欄。HNM 對 E4-R 的效益依切分及取樣而異；獨有命中不保證 Union 或 WBF 改善。 [HNM](../results/E4/error-analysis.md) · [互補篩選](../results/E6/existing-rescue-complement.md) |
+| 分類或品質訊號可否轉成偵測增益？ | E5 影像 AUC、代理 Candidate AP、RSNA-style AP 各有不同目標。LQ、ROI、LPQ、Multi-IoU 的局部收益未一致轉成正式推進資格。 [完整結果索引](experiment-matrix.md#e6-子實驗與結案) |
+| TTA 與 D3 各改了什麼？ | T1 位移是固定對照；T2 用雙視角訊號改排名與操作點輸出，D3 固定候選／分數只改空間位置。Calibration 高 IoU 命中持平且有流失；賽後 Private 上升保留為外部觀察。 [T1／T2](../results/E6/tta-external-results.md) · [D3](../results/E6/tfm01-results.md) |
+
+## 假設如何演變｜歷史快照
+
+本節保留先前的待核准、預算及下一步措辭，按各來源當時的狀態閱讀。第 6 次提交後的 **6／8** 與「#7／#8 待核准」已由後續聯合 Freeze 及結案取代；2026-12-12 整理時台帳為 **8／8**。本節討論過的解析度、LPQ、TFM-01 及雙主線均已有結果，現況見[實驗總表](experiment-matrix.md#e6-子實驗與結案)。 [送件前 Freeze](../results/E6/final-stage2-pair.md) · [送件後結案](../results/E6/final-model-closure.md)
 
 E6 新模型開發正式結束，FE-SMALL-30 延伸已取消。最後兩次自主提交共同鎖定 E1+A／T1 與 TTA／TFM-01 D3，分別觀察固定分數位移對照與固定中心中點修正的外部表現。兩案均屬探索性外部評估，保留既有判定，先共同驗收再依序手動提交。 [聯合決策與驗收](../results/E6/final-stage2-pair.md)
 
@@ -77,7 +87,9 @@ Training-free 與 Learning-based 並行評估可行性。TTA 的 Private Best �
 
 ![新增背景影像與定位 Oracle 的逐影像 AP 比較](../results/E6/background-ap-diagnostic.svg)
 
-## 最終報告 Discussion 草稿
+## 最終報告 Discussion 草稿｜歷史假設
+
+下方 E5-B gate 為原有待驗假設。後續固定 Calibration 已執行且判為 FAIL，Holdout 與肺區備案未啟動。 [後續正式結果](../results/E6/e5-background-gate-calibration.md)
 
 **研究者觀察。** P1 對 B 的內部 Holdout AP 差為 −0.002334，外部 Private 差為 +0.00554。TTA 對 A 分別為 −0.013930 與 +0.01088。這兩組方向分歧支持在報告中並列逐影像 AP、有效召回與外部分數。Hidden Test 缺 GT 與機制對照，Official Metric Parity 維持 INCONCLUSIVE。資料分布、標註或評分差異的貢獻仍無法辨識，歷史 Holdout 與 Hidden Test 亦已反覆使用。 [內外比較及限制](../results/E6/tta-external-closure.md)
 
