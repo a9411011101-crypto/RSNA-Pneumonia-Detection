@@ -1,5 +1,7 @@
 # 視覺化索引與維護
 
+- [E6 解析度 Pilot](../results/E6/resolution-pilot-results.md)｜固定 Calibration 的 R512／R768 八個 IoU 門檻 AP，來源為 v1.3 收件摘要。
+
 - [E6 既有候選互補](../results/E6/existing-rescue-complement.md)｜Calibration 中 E2／E4-H 在原圖與翻轉封存之外的 GT 覆蓋，來源為同頁公開 JSON。
 
 - [E6 異質 detector 選擇性救援](../results/E6/heterogeneous-rescue-proposal.md)｜B＋E2 定點與 A＋E4-H／E2 獨立小框，待核准設計圖。

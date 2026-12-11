@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E6 主線 A 已結束固定權重解析度 Pilot。R768 在較低 IoU 的 AP 改善，高 IoU 下滑，Small Recall 持平，判定 No-Go。[正式結果與圖表](../results/E6/resolution-pilot-results.md)
+
 E6 主線 B 已完成固定 Calibration 互補診斷。E2／E4-H 的獨立候選覆蓋保留 Research Value，現有部署訊號不足以提出正式局部整合。[結果與驗收](../results/E6/existing-rescue-complement.md)
 
 E6 下一步採解析度與既有候選互補雙主線。兩件工作各自核准和驗收；目前可引用固定協議及已確認的互補證據。[雙主線紀錄](research-insights.md) · [解析度協議](../results/E6/resolution-pilot-protocol.md)

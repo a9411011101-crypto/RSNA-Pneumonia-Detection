@@ -8,6 +8,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ### E6 雙主線（執行準備）
 
+**主線 A 已完成。** 同權重 R768 相較 R512 的 Calibration AP 差 −0.001280，95% CI 跨零。Small Recall 持平，重複 FP 減少 29、高 IoU 命中減少 22。依固定門檻判定 No-Go。結果顯示僅切換推論解析度未解決既有 Small 瓶頸。[結果與收件證據](../results/E6/resolution-pilot-results.md)
+
 解析度與既有候選互補採兩條獨立主線。A 檢驗固定 E1 在 768 是否改變 Small 候選生成、信心與定位。B 檢驗現成救援框是否提供 TTA 尚缺、且可能以無 GT 訊號辨識的資訊。兩者共用固定 E3 歷史來源，使用獨立 Run ID 與產物。等批准後可讓 Colab GPU 執行 A、本機 CPU 執行 B；Drive 與本機 SSD 分離，工作樹只在驗收後順序提交。成果各自審核。[解析度協議](../results/E6/resolution-pilot-protocol.md)
 
 **B 已有直接證據。** Calibration 的 TTA 對 P1 新增 82 個 GT、流失 2 個 Small；由 TTA 的 552 命中可得共同 470。高 IoU 新增／失去 50／3。P1 對 B 新增 15、失去 0；TTA 對 A 新增 74、失去 0。這三個差分分別涉及不同底座或介入。E2 對 B 有 58 個獨有命中，E4-H 對 E1 有 89 個、含 33 個 Small；尚不能由這兩組數字推得對 TTA 的可救援量。TTA 對 A 增加 152 張入分母背景片，P1 對 B 增加 35 張；兩者不能相加作整合風險。P1 等介入數增量有限，P2 零介入發生在 E1 排斥階段。WBF／廣域 Union 已有誤報反證。[共同證據](../results/E6/background-ap-diagnostic.json) · [P1](../results/E6/p1-calibration.md) · [P2](../results/E6/p2-calibration.md)

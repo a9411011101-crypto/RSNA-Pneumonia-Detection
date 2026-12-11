@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="325" viewBox="0 0 680 325" role="img" aria-labelledby="title">
+<title id="title">E6 解析度 Pilot：八個 IoU 門檻的 AP</title>
+<rect width="680" height="325" fill="#f6f3ef"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#343d42" font-size="14">
+<text x="26" y="28" font-size="22">E6 解析度 Pilot｜八個 IoU 門檻的 AP</text>
+<text x="26" y="52">固定 Calibration 2,668 張｜相同 E1 權重與後處理 A</text>
+<path d="M68 280 H638" stroke="#d5d0ca"/><text x="36" y="285">0.0</text>
+<path d="M68 200 H638" stroke="#d5d0ca"/><text x="36" y="205">0.1</text>
+<path d="M68 120 H638" stroke="#d5d0ca"/><text x="36" y="125">0.2</text>
+<text x="90" y="302" text-anchor="middle">0.40</text>
+<text x="166" y="302" text-anchor="middle">0.45</text>
+<text x="242" y="302" text-anchor="middle">0.50</text>
+<text x="318" y="302" text-anchor="middle">0.55</text>
+<text x="394" y="302" text-anchor="middle">0.60</text>
+<text x="470" y="302" text-anchor="middle">0.65</text>
+<text x="546" y="302" text-anchor="middle">0.70</text>
+<text x="622" y="302" text-anchor="middle">0.75</text>
+</g>
+<polyline data-arm="R512" fill="none" stroke="#527779" stroke-width="3" points="90,64.5196 166,76.0016 242,89.8794 318,111.3497 394,126.6656 470,147.3423 546,172.1420 622,208.6259"/><text x="495" y="68" fill="#527779" font-family="sans-serif">R512</text>
+<polyline data-arm="R768" fill="none" stroke="#a16b63" stroke-width="3" points="90,57.4866 166,72.8276 242,89.3333 318,108.4050 394,128.1905 470,152.5211 546,183.1024 622,212.8495"/><text x="575" y="68" fill="#a16b63" font-family="sans-serif">R768</text>
+</svg>
