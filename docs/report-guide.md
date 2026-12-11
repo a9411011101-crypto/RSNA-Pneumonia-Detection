@@ -1,5 +1,50 @@
 # 組員報告指南
 
+## 紙本報告證據包
+
+以胸部 X 光肺部陰影偵測為主題，回答三個問題：候選生成是否覆蓋小病灶、抑制與選框如何權衡誤判及召回、固定定位修正如何影響內外部指標。歷史完成版與正式重訓分開。新權重、正式 Validation、測試 CSV 及含輸出 Notebook 為 **Pending Formal Intake**。
+
+| 紙本章節 | 可引用的數據與圖 | 可支持的結論與界線 |
+| --- | --- | --- |
+| 背景與目的 | [研究演變圖 A](figures/a-research-evolution.svg) · [S1](../results/S1/README.md) | 固定 E1 封存中的低信心候選支持區分生成與入場問題。改善限所測資料；候選覆蓋不能當可部署召回。 |
+| 資料與評估 | [隔離圖 B](figures/b-data-isolation.svg) · [E1 Manifest](../results/E1/report-manifest.json) · [評分契約](rsna-ap.md) | Stage 2 共同 Train／Validation 21,347／5,337，E3 後者拆 2,668／2,669；Test 3,000。RSNA-style 八 IoU、YOLO 原生 mAP、外部 Public／Private 分開。Holdout 曾重用，患者自然人層級隔離未獨立驗證。 |
+| 基準與消融 | [實驗總表](experiment-matrix.md) · [E1／E2 比較圖](../results/E2/plots/e0_e1_e2_metrics.png) · [E4](../results/E4/README.md) | 訓練延長與排程共同改動，較大模型未在所有指標受益。HNM 對 E4-R 的條件性收益不得延伸為全面超越 E1。 |
+| 策略、失敗及停止 | [決策樹與導覽](E3-E6-research-decision-review.md#現行決策導覽) · [E6 子實驗](experiment-matrix.md#e6-子實驗與結案) | 每案依原假設／設定／資料角色／門檻／結果／決策記錄。廣域融合、背景 gate、解析度與 FE 停止證據保留。局部救援或代用 Candidate AP 不等同正式 Transfer 成功。 |
+| 誤差與取捨 | [A／T1／T2 Holdout](../results/E6/tta-holdout-evidence.svg) · [背景 AP 診斷](../results/E6/background-ap-diagnostic.md) · [D3 Calibration](../results/E6/tfm01-position-evidence.svg) | 同切分拆背景、重複框、定位及尺寸；Oracle 是 GT 診斷。D3 高 IoU 命中持平、有 GT 流失，原 Research Value 保留。內外部差異不可歸因於單項機制。 |
+| 最終方法 | [Pipeline 圖 E](figures/e-final-pipeline.svg) · [Final Freeze](../results/E6/final-model-freeze.json) · [匯出程式](../results/E6/export_final_pair.py) | 原圖／翻轉共用 E1，512、batch 16、FP32、conf .001、NMS .70、max_det 300。逆映射後同類 IoU ≥ .50 貪婪一對一。T2 為 0.95s＋0.05r，r＝IoU×sqrt(min(s,q)/max(s,q))；未匹配 r=0，無 flip-only 入池。A 入場 >.10，IoU >.50 衰減，保留 >.05；D3 只移動已配對保留框且越界回退。原生投影、裁切及 floor／ceil 後依 Sample Submission 排序。 |
+| 成果、限制與未來 | [外部總覽](../results/external/stage2-historical-comparison.svg) · [結案](../results/E6/final-model-closure.md) · [研究洞察](research-insights.md) | 貢獻是固定對照與可追溯的錯誤分解；歷史 D3 外部 Private 最佳，缺獨立 Holdout。未來可考慮新的獨立驗證與隔離審計，屬研究建議。Official Metric Parity 維持 INCONCLUSIVE。 |
+
+### 可引用比較表
+
+完整表以 [Stage 2 權威 CSV](../results/external/current_scores.csv) 為準，17 列含未改善模型。下表只摘最終研究定位。共同 Holdout 為 2,669 張，外部為 3,000 張無公開 GT 的賽後探索評估。
+
+| 方法 | Holdout RSNA-style AP | Public | Private | 定位 |
+| --- | ---: | ---: | ---: | --- |
+| A | 0.210057 | 0.07936 | 0.12976 | Balanced Go |
+| B | 0.225822 | 0.05555 | 0.13407 | 共同 Holdout 探索最佳；原 No-Go |
+| F2 | 0.184177 | 0.09126 | 0.12293 | Public Best |
+| P1 | 0.223488 | 0.05555 | 0.13961 | 定點救援；Research Value |
+| T1 | 0.204214 | 0.07936 | 0.13425 | 固定分數位移對照 |
+| T2 | 0.196126 | 0.06423 | 0.14064 | 一致性方法與前 Private Best |
+| D3 | 無獨立結果 | 0.07465 | 0.14161 | 歷史 Private Best；原 Research Value |
+
+### 文獻與論點
+
+沿用[競賽方法與文獻回顧](../results/E6/competition-methods.md)以及[外鏈驗收](final-link-acceptance.csv)。本輪引用既有閱讀與摘要，全文核對程度以原回顧為準。
+
+| 來源 | 可支持的設計理由 | 本研究自己的證據或假設 |
+| --- | --- | --- |
+| Stage 2 Kaggle、RSNA 及競賽方法資料 | 定位與分類分工、候選集成是既有研究路線；歷史競賽配置的階段與本研究不同 | E5、P1／P2、TTA 的淨收益與代價取自各案凍結對照；官方評分器等價仍未知。 |
+| IoU-Net、GFL、VarifocalNet | 定位品質訊號可作候選打分與排序的研究動機 | 本研究 Multi-IoU／LQ 只支持有條件的局部診斷；D3 中點是另行凍結的探索介入。 |
+| YOLOv8 v8.3.40 原碼、Detectron2 TTA 參考 | 提供原生模型與多視角座標處理背景 | 本研究實際 T2、A、D3 順序和分數由 Freeze 與匯出實作證明，外部增益機制仍是探索性解釋。 |
+
+## 正式 Intake 前獨立預審
+
+- **歷史身分核對 PASS**：CSV 與最後兩案 JSON 對帳；D3 submission 與 Final Freeze 欄位相同，歷史 E1 權重 SHA 對照 Manifest。13 個固定程式指紋皆符合，repo 的正式與 Snapshot Notebook 靜態設定符合固定推論門檻。本輪沒有驗證 Colab 正式執行身分。內部門檻、外部例外及資料限制依[決策導覽](E3-E6-research-decision-review.md#現行決策導覽)及原實驗保存。
+- **PR #9 預審有衝突**：預審時遠端 PR head 為 `0363b0c`，main 為 `b9db62c`；共同祖先 `f1b5730`，main／實驗分支各有 8／91 個獨有提交。唯讀合併預覽有七份 Notebook add/add 衝突。External Execution、External Source Preflight、TTA External Intake 三份 Cell 來源一致，但 main 有輸出；FE Shift、FE Small、LPQ01、ROI Pilot 四份 Cell 來源有差異，main 也含輸出。合併前須逐份核對來源、引用及輸出隱私。
+- **分支公開範圍**：基準差異 363 路徑。檔名檢查未見 DICOM、權重、私有 ZIP 或憑證檔，常見 Token／私鑰模式未命中；最大變更檔約 275 kB。此為變更集合篩查，main 衝突輸出需另審。匿名工具無法讀取 PR 頁面，遠端 Git ref 可讀，PR 審核狀態待登入查看。
+- **交付待收件**：依 [正式 Intake 清單](final-colab-runbook.md#正式-intake-接收清單)接收實際執行且含輸出的單一 Colab、ZIP 與 SHA、新權重、內部評估及資源回執；再核對紙本、GitHub、Notebook 三方，以及教師帳號的連結權限與閱讀。歷史分數仍屬原 Freeze。
+
 最終報告請以[研究與外部結案](../results/E6/final-model-closure.md)作歷史成果主線，並用[實驗總表](experiment-matrix.md)、[數據來源](../results/README.md#權威數據與證據入口)及[研究洞察](research-insights.md)追溯。正式重訓與最終應交 Notebook 為 **Pending Formal Intake**。以下早期準備、待核准及 Planned 標記依當時段落閱讀。
 
 ## 歷史報告素材
