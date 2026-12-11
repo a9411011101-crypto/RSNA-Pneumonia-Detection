@@ -1,0 +1,29 @@
+# 最終獨立 Colab｜操作與工程驗收
+
+使用 [最終 Notebook](../notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb)。Notebook 內含全部專案核心程式，可在 Colab 直接閱讀與執行。歷史 0.14161 只作背景。本次正式模型、評估及 CSV 使用本 Run 的權重與回執。
+
+## 乾淨 Runtime Smoke
+
+1. 選 GPU Runtime，將原始資料放在 `/content/drive/MyDrive/RSNA_Project/stage_2/`。需要 `stage_2_train_labels.csv`、`stage_2_detailed_class_info.csv`、`stage_2_sample_submission.csv`，以及 `stage_2_train_images/`、`stage_2_test_images/` 或同名 ZIP。原始資料保持私有。
+2. 按順序執行全部 Cell，保持預設 `MODE="smoke"`、`RUN_ID="smoke-final-v1"`、`ENABLE_FORMAL=False`。首次安裝後若 NumPy 已載入舊版，重啟 Runtime 並從第一格執行。安裝及 Drive 掛載會顯示啟動狀態。
+3. 初始化來自 Ultralytics 官方 assets 的 `v8.3.0/yolov8n.pt`，由 Notebook 下載後記錄實際 SHA。此輪沒有下載或證實歷史初始化位元。Smoke 後人工核對發布身分與 SHA，正式模式填入經核對的 `EXPECTED_INIT_SHA256`。
+4. 確認兩份完整切分 SHA 通過，Smoke 只轉換 32 張 Train、16 張 Validation，訓練一輪；另跑 Validation／Test 各 16 張雙視角。預期有 AP 表、訓練曲線、`smoke-preview.csv`、Intake 及 SHA，最後發布 `final-colab/smoke-final-v1/smoke-pass.json`。請停在這裡。
+5. 正式執行另用 `MODE="formal"`、新 `formal-...` Run ID，經核准後開啟 `ENABLE_FORMAL`。Notebook 要求相同環境與初始化、完整切分 SHA、Smoke 回執及正式開關。正式結果完成後另存含輸出的 Notebook，再下載 Intake 與 SHA。
+
+## 空間與續跑
+
+完整解包可預留 SSD 50–70 GiB；僅使用分片與 ZIP 讀取時，以 Smoke 實測及剩餘空間調整。原始資料之外建議預留 Drive 10–20 GiB；若保留所有 epoch 快照，以 Smoke 單輪 ZIP 大小乘 30 再加快取、匯出和備份空間估算。歷史 T4 訓練約 3 小時 24 分，本次正式 GPU 訓練規劃 3–5 小時。
+
+前處理每 128 張持久化，續跑會重新讀原始 DICOM 位元核對雜湊，驗過的 PNG 分片不重新解碼。推論每 16 張保存雙視角回執。訓練每輪保存未 strip 的原生 checkpoint、最佳 checkpoint、曲線及 args；最壞需要重做上一個有效 checkpoint 後的工作。切換 Runtime 使用原 Run ID 與相同環境。正式續跑等價性取決於 Ultralytics 原生 checkpoint 的狀態和真實 Colab 恢復測試。
+
+## 驗收
+
+| 項目 | 判定 | 證據 |
+| --- | --- | --- |
+| Notebook 靜態一致性 | PASS | Cell 語法、順序、無專案 import、切分與 Smoke 開關測試 |
+| 核心固定策略 | PASS | 合成資料 T2／D3 CSV 逐位元對照；RSNA-style 結果對照 |
+| 資料與執行 | PARTIAL | 真實原始 CSV 的移植 SHA、套件、GPU、官方初始化 SHA 待 Smoke |
+| Data Discovery & I/O | PARTIAL | 固定目錄／ZIP、分片處理；未量測 Colab Drive |
+| 監控與續跑 | PARTIAL | 有 Colab 原生訓練輸出、分片進度、heartbeat、RAM／SSD／CUDA allocated、階段日誌；GPU 使用率及 Drive 非阻塞顯示、真實跨 Runtime 和逐位元訓練續跑等價尚未驗收 |
+| Visualization Acceptance | PARTIAL | 含曲線、尺寸 Recall、GT、雙視角與定位案例的產圖 Cell；實際數值與 Colab 渲染待 Smoke，正式圖待正式 Run |
+| 持久化與 Delivery | PARTIAL | 已實作批次、epoch 與 Intake SHA；真實 Drive 恢復、完整 Colab 執行及含輸出 Notebook 下載待驗 |
