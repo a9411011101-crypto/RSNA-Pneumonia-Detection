@@ -6,6 +6,8 @@ A 仍為 Balanced Research Best，B 為內部 Holdout AP Best（0.225822），TT
 
 ## 假設如何演變
 
+研究者將 FE-SHIFT 與 FE-SMALL 定為 E6 最後一輪。Shift 固定 E1 與單一右移 8 px；Small 僅改 Train-only 小病灶曝光，保留等更新量的同初始化對照。兩案準備與正式 GPU 授權分開。兩軌皆未通過事前閘門時，依決策停止模型開發。[最後一輪待核准協議](../results/E6/final-exploration-protocol.md)
+
 ### E6 方向 A｜資料可行性
 
 LPQ-01 完成歷史 Quality Dev 探索。兩臂各介入 222 框，CNN 少救援 3 個低信心 TP，ΔAP −0.000417 且配對 CI 跨零。重複 FP 減少與 Small 多一命中的局部訊號留作 Research Value，原探索門檻未通過，不推進獨立驗證。[結果與驗收](../results/E6/lpq01-results.md)

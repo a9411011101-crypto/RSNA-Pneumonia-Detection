@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E6 最後一輪採固定 E1 平移與同初始化等更新量的 Small 取樣對照，皆為準備中。新結果須依事前閘門及停止政策審查。[最終探索協議與 Notebook](../results/E6/final-exploration-protocol.md)
+
 LPQ-01 已完成歷史 Quality Dev 探索及 Intake 驗收，原定救援增益閘門未通過。[等介入比較及證據缺口](../results/E6/lpq01-results.md)
 
 TFM-01 完成 Calibration 診斷並停止於 Research Value。LPQ-01 只完成工程實作及合成驗證，真實像素及 Colab 待 Smoke。[TFM-01 結果](../results/E6/tfm01-results.md) · [LPQ-01 工程交付](../results/E6/lpq01-notebook-delivery.md)
