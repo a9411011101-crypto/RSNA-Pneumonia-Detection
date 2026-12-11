@@ -1,5 +1,7 @@
 # 組員報告指南
 
+E6 最後一輪已完成正式 Intake；兩軌均未通過凍結閘門，新增模型開發停止。[Shift 驗收](../results/E6/fe-shift-results.md) · [Small 驗收](../results/E6/fe-small-results.md)
+
 E6 最後一輪採固定 E1 平移與同初始化等更新量的 Small 取樣對照，皆為準備中。新結果須依事前閘門及停止政策審查。[最終探索協議與 Notebook](../results/E6/final-exploration-protocol.md)
 
 LPQ-01 已完成歷史 Quality Dev 探索及 Intake 驗收，原定救援增益閘門未通過。[等介入比較及證據缺口](../results/E6/lpq01-results.md)

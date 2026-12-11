@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="320" viewBox="0 0 650 320" role="img" aria-label="FE-SHIFT｜固定平移三臂比較">
+<rect width="650" height="320" fill="#f6f3ef"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="15" fill="#343d42">
+<text x="26" y="28" font-size="22">FE-SHIFT｜固定平移三臂比較</text>
+<text x="26" y="58">Calibration 2,668 張｜同一 E1 權重</text>
+<path d="M62 270 H615" stroke="#d5d0ca"/><text x="25" y="275">0.0</text>
+<path d="M62 200 H615" stroke="#d5d0ca"/><text x="25" y="205">0.1</text>
+<path d="M62 130 H615" stroke="#d5d0ca"/><text x="25" y="135">0.2</text>
+<text x="82" y="292" text-anchor="middle">0.40</text>
+<text x="152" y="292" text-anchor="middle">0.45</text>
+<text x="222" y="292" text-anchor="middle">0.50</text>
+<text x="292" y="292" text-anchor="middle">0.55</text>
+<text x="362" y="292" text-anchor="middle">0.60</text>
+<text x="432" y="292" text-anchor="middle">0.65</text>
+<text x="502" y="292" text-anchor="middle">0.70</text>
+<text x="572" y="292" text-anchor="middle">0.75</text>
+<text x="300" y="312">IoU 門檻</text>
+<polyline data-arm="S0" fill="none" stroke="#708c87" stroke-width="3" points="82,81.455 152,91.501 222,103.644 292,122.431 362,135.832 432,153.925 502,175.624 572,207.548"/><text x="385" y="58" fill="#708c87">S0</text>
+<polyline data-arm="S1" fill="none" stroke="#a38383" stroke-width="3" points="82,98.624 152,111.123 222,123.033 292,137.232 362,150.463 432,167.545 502,186.480 572,212.397"/><text x="467" y="58" fill="#a38383">S1</text>
+<polyline data-arm="S2" fill="none" stroke="#7586a1" stroke-width="3" points="82,97.861 152,110.591 222,122.906 292,136.989 362,150.335 432,167.939 502,186.526 572,212.455"/><text x="549" y="58" fill="#7586a1">S2</text>
+</g></svg>

@@ -1,5 +1,7 @@
 # E6｜最後一輪探索待核准協議
 
+**執行後狀態。** 兩軌正式 Intake 均已完成，未通過以下原定門檻。依政策停止新模型開發，保留最佳方案及兩次自主提交額度。[FE-SHIFT 結果](fe-shift-results.md) · [FE-SMALL 結果](fe-small-results.md)
+
 LPQ-01、TFM-01 保留 Research Value。Private Best TTA 0.14064，距 0.15000 為 0.00936，自主額度餘兩次。FE-SHIFT／FE-SMALL 為最後兩軌，正式 GPU 授權分開。兩軌皆失敗即依研究者決策結束模型開發。任一軌通過只進入候選凍結、獨立驗證與另行核准外評，禁止另開搜尋。
 
 ## FE-SHIFT｜固定 E1 單一平移視角

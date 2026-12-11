@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="320" viewBox="0 0 650 320" role="img" aria-label="FE-SMALL｜固定短預算雙臂比較">
+<rect width="650" height="320" fill="#f6f3ef"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="15" fill="#343d42">
+<text x="26" y="28" font-size="22">FE-SMALL｜固定短預算雙臂比較</text>
+<text x="26" y="58">Train-only Dev 1,708 張｜同初始化與曝光預算</text>
+<path d="M62 270 H615" stroke="#d5d0ca"/><text x="25" y="275">0.0</text>
+<path d="M62 200 H615" stroke="#d5d0ca"/><text x="25" y="205">0.1</text>
+<path d="M62 130 H615" stroke="#d5d0ca"/><text x="25" y="135">0.2</text>
+<text x="82" y="292" text-anchor="middle">0.40</text>
+<text x="152" y="292" text-anchor="middle">0.45</text>
+<text x="222" y="292" text-anchor="middle">0.50</text>
+<text x="292" y="292" text-anchor="middle">0.55</text>
+<text x="362" y="292" text-anchor="middle">0.60</text>
+<text x="432" y="292" text-anchor="middle">0.65</text>
+<text x="502" y="292" text-anchor="middle">0.70</text>
+<text x="572" y="292" text-anchor="middle">0.75</text>
+<text x="300" y="312">IoU 門檻</text>
+<polyline data-arm="small" fill="none" stroke="#708c87" stroke-width="3" points="82,112.939 152,121.971 222,136.523 292,144.552 362,162.867 432,181.559 502,200.201 572,215.806"/><text x="385" y="58" fill="#708c87">small</text>
+<polyline data-arm="uniform" fill="none" stroke="#a38383" stroke-width="3" points="82,125.682 152,133.258 222,142.854 292,152.702 362,169.444 432,189.773 502,211.111 572,232.753"/><text x="467" y="58" fill="#a38383">uniform</text>
+</g></svg>
