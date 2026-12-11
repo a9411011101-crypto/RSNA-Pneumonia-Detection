@@ -13,12 +13,40 @@
 
 Phase 3 的文字與節點保留在 [JSON 來源](core-workflows.json)，執行 `python scripts/plot_core_workflows.py` 重建 SVG。莫蘭迪色彩與元件集中在[生成程式](../scripts/plot_core_workflows.py)：綠表示資料、藍灰表示基礎與權重、灰紫表示處理方法、琥珀表示決策、灰紅表示限制或停止，虛線明示待驗。各卡亦有文字身分。研究依據、數量與適用限制見[Phase 2 規格](final-organization-phase2.md#六類流程圖節點與來源)及圖旁說明。
 
-### Phase 4 數據圖順序
+## Phase 4｜數據圖與研究問題
 
-1. **保留**最後 T1／T2／D3 賽後比較、D3 八 IoU／配對結果、Soft-NMS A／B 取捨及背景 AP 診斷。這些圖回答不同問題。
-2. **整合**現行跨模型分數圖與 Private 最佳節點圖的共用數據讀取。用既有 [current_scores.csv](../results/external/current_scores.csv) 更新顯示層，原歷史比較圖留在當期快照。
-3. **有資料後補畫**歷史 Recall／FP 或不同 IoU 比較，由原始報告 JSON 產生，先核對切分及分母。缺逐分數、逐框或資源紀錄時保留缺口，避免從彙總值推造 PR、ROC 或資源曲線。
-4. **Pending Formal Intake**：正式訓練 Loss、LR、原生指標、內部 Validation 八 IoU、尺寸與資源。歷史權重曲線保留其 Run 身分。
+**第一層｜主要成果。** README 與外部結果頁共用[外部全圖](../results/external/stage2-historical-comparison.svg)。由 [現行 CSV](../results/external/current_scores.csv) 取 17 列，合併舊跨模型外部比較、最後三案與 Private 改善節點在主要閱讀入口的功能。原 SVG 及歷史連結均保留。
+
+**第二層｜實驗證據。** 下表按研究問題導覽。新產物由 `python scripts/plot_research_outcomes.py` 讀取現有 CSV／JSON 重建，沒有新增人工分數表。圖中 A、T1、T2、D3 診斷的標記沿用同一集中色票；外部成績兩色長條代表評分角色。
+
+| 研究問題 | 權威證據與使用邊界 |
+| --- | --- |
+| A 延長訓練、模型容量 | [E2 圖表 A–C](../results/E2/E2_analysis_summary.md)及既有原生曲線，採同 Validation。E0 Rerun 至 E1 同時改了時長與排程。 |
+| B Confidence、NMS、Soft-NMS | [E3](../results/E3/README.md) 的 Recall／背景 FP 與 [A／B](../results/E7/round2/soft-nms-dual-holdout.md) 配對報告。按 Calibration 或 Holdout 分別判讀。 |
+| C 小病灶與低信心覆蓋 | [S1 尺寸及定位診斷](../results/S1/README.md)、[LQ 瓶頸圖](../results/E7/round2/lq-e5-bottlenecks.svg)。覆蓋是診斷，無法推論可部署救援。 |
+| D 背景／重複框／定位誤判 | [背景 AP 診斷](../results/E6/background-ap-diagnostic.md) 保留陰性類目、FP/image、新入分母的零分影像及 Oracle；[A／T1／T2](../results/E6/tta-holdout-evidence.svg) 補同切分 FP 各類。 |
+| E HNM | [E4 分開呈現原生 mAP 與 RSNA-style](../results/E4/README.md)，保留 E4-H 對 E4-R 的 CI、框數、FP/image 和 Recall 取捨。 |
+| F 異質互補與直接融合 | [既有候選互補](../results/E6/existing-rescue-complement.md) 保留 TTA 底下的獨立覆蓋；[P1](../results/E6/p1-external-holdout.md) 與 [P2](../results/E6/p2-calibration.md) 檢查固定救援實作及零介入。 |
+| G 分類輔助與候選品質 | [E5](../results/E5/README.md)、[ROI](../results/E6/roi-pilot-results.md)、[Multi-IoU](../results/E6/multi-iou-results.md)、[LQ](../results/E7/round2/e1-transfer-holdout.md)。各自保留資料角色、任務與停止理由。 |
+| H TTA 互補與誤判代價 | [新 Holdout 圖](../results/E6/tta-holdout-evidence.svg)由[正式 JSON](../results/E6/tta-external-results.json)與[同切分轉移](../results/E6/background-ap-diagnostic.json)重建，含尺寸分母、三臂 AP／Recall／FP、IoU 高門檻增失及三個配對區間。原[雙切分圖](../results/E6/tta-external-tradeoff.svg)保留不同切分用途。 |
+| I T1、T2、D3 | [歷史外部全圖](../results/external/stage2-historical-comparison.svg)與 [D3 Calibration 圖](../results/E6/tfm01-position-evidence.svg)分開。後者讀取 [TFM-01](../results/E6/tfm01-calibration.json)、[同一 split 的位置診斷](../results/E6/tta-localization.json)，含合成中點示意、中心互補及 CI。沒有公開病例與逐框來源可供此輪製作真實案例。 |
+| J 其他探索及停止理由 | [Resolution](../results/E6/resolution-pilot-results.md)、[LPQ-01](../results/E6/lpq01-results.md)、[TFM-01 八 IoU](../results/E6/tfm01-ap.svg)、[FE-SHIFT](../results/E6/fe-shift-results.md)、[FE-SMALL](../results/E6/fe-small-results.md)。保留各原固定切分和門檻。 |
+| K 內外部指標差異 | [新同切分散點](../results/external/holdout-external-pairs.svg)僅取同 Holdout 的 14 列，D3 缺獨立 Holdout。原 [Learned Quality 版](../results/external/current_internal_external.svg)及相關性統計為歷史快照。 |
+| L 成本與效益 | [E2 成本](../results/E2/plots/e1_e2_model_cost.png)、[E5-B 主管線耗時](../results/E5/README.md)、[D3 定位成本](../results/E6/tfm01-results.md)。時間、峰值 allocated、部署額外推論各自判讀；跨 Run 量測口徑不同。 |
+
+**第三層｜歷史與診斷。** 原 [跨模型比較](../results/external/current_performance.svg)、[Private 歷史節點](../results/external/private_progression.svg)及 [T1／T2／D3 舊圖](../results/E6/final-stage2-scores.svg)移出主要入口，保留歷史用途。E4 同圖 PNG／SVG 採原報告嵌入與向量連結，無須再做同用途圖。訓練原生圖保留，各輪 Loss／LR／mAP 可用 E1/E2 的 results.csv。未附完整逐分數的 PR、F1／Precision／Recall-Confidence 或 Confusion Matrix 不以彙總值補畫；未量測的 RAM、VRAM 或推論時間保留缺口。正式重訓曲線、評估與資源圖為 **Pending Formal Intake**。
+
+### Phase 4 Visualization Acceptance
+
+| 驗收 | 判定 | 證據 |
+| --- | --- | --- |
+| 1 來源、2 數值、3 資料角色及單位 | PASS | 17 組外部與 14 組共同 Holdout 各自選入。D3 外部回執與 CSV 一致，Calibration 的點估、配對區間與 Oracle 有各自來源。 |
+| 4 圖說、5 繁中、6 配色、7 遮擋與裁切 | PASS（本機） | Edge 淺色、深色與 390 px 窄欄實際渲染。每種量測四圖共 203 個文字框，無超出 viewBox 或頁面水平溢出，並以截圖目視檢查。 |
+| 8 流程節點及連線 | N/A | Phase 3 六張圖本次沿用原檔。 |
+| 9 重現與渲染、10 嵌入、11 路徑 | PASS（本機） | 四圖由原始 JSON／CSV 重建且位元一致，並核對嵌入位置與相對連結。本機截圖為 `_inbox/E6/phase4-render/{light,dark,narrow}.png`。 |
+| 12 GitHub 實際頁面 | PARTIAL | 本機使用模擬文件容器；線上 Markdown 排版待驗。 |
+
+本輪 Data Discovery & I/O Acceptance、Notebook Acceptance 與 Persistent Resume Acceptance 均為 **N/A**。待收件的正式圖表及尚缺原始資料的診斷維持未驗。
 
 ### Phase 3 Visualization Acceptance
 
@@ -33,7 +61,7 @@ Phase 3 的文字與節點保留在 [JSON 來源](core-workflows.json)，執行 
 
 Data Discovery & I/O Acceptance、Notebook Acceptance 與 Persistent Resume Acceptance 在本輪製圖工作為 **N/A**。正式重訓與持久化的歷史驗收狀態維持原回執。
 
-最終 T1／T2／D3 賽後比較由成績回執生成，既有歷史圖保留其來源期間。 [比較圖](../results/E6/final-stage2-scores.svg) · [視覺化驗收](../results/E6/final-model-closure.md#visualization-acceptance)
+歷史 T1／T2／D3 賽後快照保留其來源期間。 [歷史比較圖](../results/E6/final-stage2-scores.svg) · [結案驗收](../results/E6/final-model-closure.md#visualization-acceptance)
 
 - [FE-SHIFT 八 IoU AP](../results/E6/fe-shift-results.md)｜固定 Calibration 的三臂比較。
 - [FE-SMALL 八 IoU AP](../results/E6/fe-small-results.md)｜固定 Train-only Dev 的兩臂比較及逐輪訓練指標。
@@ -105,10 +133,10 @@ E7 v1.2 Pilot 新增 [五輪學習曲線](../results/E7/round2/pilot-map-learnin
 | 最新視覺化 | 資料來源與適用範圍 |
 |---|---|
 | [六階段里程碑](research-milestones.md) | 正式結果、開發日誌、Checkpoint 2 tag 與雙候選結案；繁體中文 Mermaid 原始碼 |
-| [共同 Holdout、Public、Private 及相較 E1](../results/external/current_performance.svg) | 首批外部 CSV、R1 回執、雙候選 Holdout 及外部回執；更新首批 leaderboard 比較用途 |
-| [Internal vs External](../results/external/current_internal_external.svg) | 同一 2,669 張 Holdout、有外部分數的十方法；更新首批散點圖用途 |
+| [共同 Holdout、Public、Private 及相較 E1](../results/external/current_performance.svg) | 歷史快照；首批外部 CSV、R1 與雙候選回執。現行入口為 Phase 4 外部全圖。 |
+| [Internal vs External](../results/external/current_internal_external.svg) | 納入 Learned Quality 時的歷史散點，適用於相同 2,669 張 Holdout 的當時方法。 |
 | [Test 預測分布](../results/external/current_test_predictions.svg) | Learned Quality 匯出回執含 E1／R1／A／B／Learned Quality 的同 Test 比較 |
-| [Private 改善里程碑](../results/external/private_progression.svg) | 當前比較表中的歷史改善節點 |
+| [Private 改善里程碑](../results/external/private_progression.svg) | 舊資料版本的改善節點；Phase 4 全圖保留 D3 相對代表基準的分差 |
 | [Soft-NMS Calibration](../results/external/soft_nms_calibration.svg) | 最後一次有限修正摘要 |
 | [E7 凍結方法取捨](../results/external/soft_nms_tradeoff.svg) | 雙候選與 Learned Quality Holdout，及各方法的外部回執 |
 | [Holdout 配對區間](../results/external/soft_nms_intervals.svg) | 正式雙候選摘要的 95% 及 Bonferroni 97.5%，沿用原重抽樣 |

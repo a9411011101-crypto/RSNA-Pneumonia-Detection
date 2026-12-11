@@ -1,6 +1,10 @@
 # Comprehensive Kaggle external evaluation
 
-Private Best 為 E6 TFM-01 D3 **0.14161**，Public Best 為 E5-F2 **0.09126**。自主提交 8／8 已使用完畢。下方保留首批外部評估，原跨模型圖表為歷史快照。 [最新全表](current_scores.csv) · [最後三案比較](../E6/final-stage2-scores.svg) · [最終結案](../E6/final-model-closure.md)
+Private Best 為 E6 TFM-01 D3 **0.14161**，Public Best 為 E5-F2 **0.09126**。自主提交 8／8 已使用完畢。 [權威全表](current_scores.csv) · [最終結案](../E6/final-model-closure.md)
+
+![Stage 2 歷史 Public／Private 與 D3 分差](stage2-historical-comparison.svg)
+
+共 17 列獨立配置或歷史基準。E0 Historical、E1 為研究者回報，其餘有賽後截圖佐證。E3、S2、E5-D0／D1 的等價輸出併入 E1。舊全方法圖、Private 階梯圖及最後三案圖保留為歷史快照。 [圖表治理](../../docs/visualization-index.md#phase-4數據圖與研究問題)
 
 **正式執行已完成，證據驗收有界線。** 七張 Kaggle 截圖確認分數、檔名與 Complete (after deadline)。本機核對八份提交 CSV，並確認四個 E1 alias。官方 Submission ID、絕對時間及官方保存檔案的逐位元身分仍待補證。E0 Historical 與 E1 仍是研究者回報。 [正式比較表](external_evaluation_summary.csv) · [驗收與研究發現](external_evaluation_findings.md) · [來源雜湊](external_evaluation_manifest.json) · [圖表回執](report-manifest.json)
 

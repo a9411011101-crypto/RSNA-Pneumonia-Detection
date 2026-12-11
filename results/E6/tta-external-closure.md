@@ -11,7 +11,7 @@ TTA 較 P1 Private 增加 **0.00103**，較 E0 Historical 0.11762 增加 **19.57
 | P1 對 B | 0.223488 對 0.225822 | −0.002334 | +0.00554 |
 | TTA 對 A | 0.196126 對 0.210057 | −0.013930 | +0.01088 |
 
-兩組均觀察到內部 AP 下降而外部 Private Score 上升。外部 Test 缺 GT，也缺同次提交的機制對照，無法從分數推論背景 FP、召回或分布差異對增益的因果貢獻。Holdout 與 Hidden Test 已反覆使用，Official Metric Parity 維持 INCONCLUSIVE。內部 Research Value、A 的 Balanced Research Best、B 的 Score-oriented Exploratory AP Best 及 E5-F2 的 Public Best 保留。TTA 探索正式結束。 [正式內部比較](tta-external-results.md) · [最新外部比較](../external/current_performance.svg) · [Private 改善節點](../external/private_progression.svg)
+兩組均觀察到內部 AP 下降而外部 Private Score 上升。外部 Test 缺 GT，也缺同次提交的機制對照，無法從分數推論背景 FP、召回或分布差異對增益的因果貢獻。Holdout 與 Hidden Test 已反覆使用，Official Metric Parity 維持 INCONCLUSIVE。內部 Research Value、A 的 Balanced Research Best、B 的 Score-oriented Exploratory AP Best 及 E5-F2 的 Public Best 保留。TTA 探索正式結束。 [正式內部比較](tta-external-results.md) · [現行外部全圖](../external/stage2-historical-comparison.svg) · [當時 Private 改善節點](../external/private_progression.svg)
 
 ## 背景 FP 改善待審
 

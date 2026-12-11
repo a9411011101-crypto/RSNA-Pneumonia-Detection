@@ -11,7 +11,9 @@
 | held_out | T1 | 0.204214 | 33.47%／59.30%／0.4279 | 30.41% | 562 |
 | held_out | T2 | 0.196126 | 30.60%／63.02%／0.4119 | 34.80% | 696 |
 
-![正式 AP 與背景 FP](tta-external-tradeoff.svg)
+![共同 Holdout 的 A／T1／T2 診斷與 AP 配對區間](tta-holdout-evidence.svg)
+
+圖使用 [共同 Holdout 結果](tta-external-results.json) 及[同切分的病灶增失](background-ap-diagnostic.json)。T1 位移與 T2 一致性都有獨立對照；T2 相對 T1 的 AP 區間跨 0。原[雙切分 AP 與背景 FP 圖](tta-external-tradeoff.svg)保留，用於區分 Calibration 與 Holdout。
 
 T2 相較 A 的 Calibration ΔAP −0.020524（95% CI [−0.031069, −0.009926]），Holdout ΔAP −0.013930（95% CI [−0.025510, −0.002284]）。Holdout T2 相較 T1 ΔAP −0.008088，95% CI [−0.016395, +0.000011]。T1 本身已比 A 增加召回，T2 額外增加的召回伴隨更多背景 FP。兩個切分各 20,000 次配對分層重抽樣，seed 42。八個 IoU AP、分尺寸與各類 FP 見 JSON。歷史 Holdout 與 Hidden Test 都曾重複使用。
 

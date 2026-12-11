@@ -18,7 +18,9 @@ D3 Private 與 0.15000 目標相差 **0.00839**，達目標值的 **94.41%**。�
 | P1 | 0.13961 | +0.00200 | +1.43% |
 | TTA T2 | 0.14064 | +0.00097 | +0.69% |
 
-![最終三案外部成績](final-stage2-scores.svg)
+![Stage 2 完整外部成績及 D3 相對基準的差異](../external/stage2-historical-comparison.svg)
+
+原[最後三案圖](final-stage2-scores.svg)保留為結案快照。現行全圖由外部成績 CSV 生成，與本頁兩筆最終回執核對一致。
 
 ## 定位與研究限制
 
@@ -46,5 +48,5 @@ Calibration ΔAP **+0.001284**，95% paired CI **[+0.000496, +0.002115]**。高 
 | --- | --- | --- |
 | 成果圖、來源數值、繁中及莫蘭迪配色 | PASS | 由截圖成績回執及既有 T2 回執生成 |
 | 重現、嵌入、連結與隱私 | PASS | 可重跑產圖程式，公開圖僅含彙總成績 |
-| 真實瀏覽器渲染、裁切及重疊 | PARTIAL | 本次核對 SVG 結構，瀏覽器版面未驗 |
+| 目前嵌入圖的實際渲染 | PARTIAL | Phase 4 已驗本機瀏覽器；GitHub 實際頁面尚未驗。 [視覺化驗收](../../docs/visualization-index.md#phase-4-visualization-acceptance) |
 | 即時執行視覺化 | N/A | 本次未執行長時間實驗 |

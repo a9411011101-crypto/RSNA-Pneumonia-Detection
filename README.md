@@ -17,7 +17,7 @@ Plan B 已用 **8／8** 次，剩餘 0 次。最後兩次 T1／D3 已完成賽�
 
 最終繳交方案為 E1 YOLOv8n + TTA T2 + TFM-01 D3。D3 賽後 Private **0.14161**、Public **0.07465**，維持 Research Value。 [最終 Freeze](results/E6/final-model-freeze.json)
 
-![最後三案的賽後外部表現](results/E6/final-stage2-scores.svg)
+![Stage 2 歷史外部成績及 D3 相對基準的差異](results/external/stage2-historical-comparison.svg)
 
 完整成績及樣本角色見[權威數據入口](results/README.md#權威數據與證據入口)。D3 缺少獨立 Holdout，Official Metric Parity 維持 INCONCLUSIVE。
 

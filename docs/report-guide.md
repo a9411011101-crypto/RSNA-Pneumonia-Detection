@@ -128,6 +128,8 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 ## 圖表閱讀指引
 
+成果圖建議依[Phase 4 研究問題導覽](visualization-index.md#phase-4數據圖與研究問題)取用。歷史外部、共同 Holdout 和 D3 Calibration 請維持各自圖說；正式重訓資料為 Pending Formal Intake。
+
 ### 核心素材
 
 | 素材與路徑 | Run | 顯示什麼、為什麼使用 | 口頭說法與限制 |

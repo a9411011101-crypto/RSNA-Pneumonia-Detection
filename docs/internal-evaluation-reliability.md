@@ -1,6 +1,12 @@
 # 內部評分可靠性（Internal Evaluation Reliability）
 
-## 最新更新｜納入 Learned Quality 0.05
+## 現行共同 Holdout 與外部比較
+
+![共同 Holdout RSNA-style AP 與 Public／Private 散點](../results/external/holdout-external-pairs.svg)
+
+依[權威 CSV](../results/external/current_scores.csv)納入 14 個有共同 Holdout 與外部分數的記錄。排除兩版 E0、D3 與等價別名。A、B、F2、P1、T1、T2 用色標示；點位以原始分數繪製。A 與 T2 的 Holdout 和 Private 順序相反。樣本與模型共享、評估用途不同，方向差異僅供描述。**Official Metric Parity: INCONCLUSIVE**。
+
+## 歷史快照｜納入 Learned Quality 0.05
 
 共 11 個具相同 2,669 張 Holdout 及外部分數的方法。維持排除 E0、等價別名及不同評分協議的規則。Spearman 同分取平均名次。方向一致率以 E1 為基準，排除任一端持平的比較。
 

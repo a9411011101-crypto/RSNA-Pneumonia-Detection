@@ -13,6 +13,8 @@
 
 D3 改動 1,911 個已配對框的中心，保留框身分、原信心、大小及數量。相對 D0，IoU .50 診斷新增 Small 2、Medium 1，失去 Medium 2，Large 無增失。D3−D1 AP +0.001670，95% CI [＋0.000169, ＋0.003211]，個別 97.5% CI [−0.000079, ＋0.003420]，機制對照不適合作為正式優越聲明。背景不變與輸出集合固定相符，收益來源限定位及配對變動。
 
-![TFM-01 八門檻 AP](tfm01-ap.svg)
+![D3 Calibration、配對區間、GT Oracle 與中點幾何示意](tfm01-position-evidence.svg)
+
+圖中的中點是**合成演算法示意**。E3 Calibration 的 D3 數值及 CI 來自本頁[結果 JSON](tfm01-calibration.json)，Oracle 來自[同切分定位診斷](tta-localization.json)。兩個差分共用 T2 基準，各自解讀。另保留[八門檻 AP 曲線](tfm01-ap.svg)，同一 AP 平均值下可檢查定位門檻的差異。
 
 來源為原 E3 Calibration 與正式翻轉 intake，重驗原雜湊與翻轉批次。D0 的 AP／TP／FP／FN 及 D1 AP 精確重現。成功運行工具內 13.11 秒、監控壁鐘 16.2 秒；第一次 Windows 終端因 UTF-8 輸出轉碼中斷，以 UTF-8 重試。Visualization Acceptance **PARTIAL**：SVG 座標及來源數值已程式核對，真實瀏覽器畫面未驗。
