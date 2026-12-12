@@ -215,3 +215,5 @@ E1 的詳細 mAP 曲線、Precision–Recall 診斷、TP／FP／FN、TP 框 IoU 
 E6 Discussion 可引用逐影像 AP 歸因、TTA 的高 IoU 與獨有命中，以及定位 Oracle 的適用範圍。 [Research Insights](research-insights.md)
 
 E6 固定 E5-B 選擇性背景抑制在 Calibration 未達 AP 門檻；可用於說明降低背景分母代價仍不足以取代有效召回與定位收益。 [正式結果與圖表](../results/E6/e5-background-gate-calibration.md)
+
+正式重訓的論點邊界、分數歸屬與最終交付風險見 [Phase 8B 獨立研究稽核](formal-research-audit-phase8b.md)。
