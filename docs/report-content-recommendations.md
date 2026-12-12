@@ -118,10 +118,12 @@
 | [隔離 B](figures/b-data-isolation.svg)、[訓練 C](figures/c-training-architecture.svg) | 視需補充 | 資料與方法 | 附錄 | P4／附錄 |
 | [Pipeline E](figures/e-final-pipeline.svg)、[D3 定位圖](../results/E6/tfm01-position-evidence.svg) | 最終選擇、TTA | 最終方法、討論 | P6／P7 | P3、P5–P8 |
 | [歷史外部圖](../results/external/stage2-historical-comparison.svg) | 歷史成果 | 結果與討論 | P8 | 附錄 |
-| 正式重訓曲線、IoU 與尺寸圖 | 正式成果與錯誤 | 正式結果、重現性 | P9／P10 | P10／附錄 |
+| [正式重訓曲線（Loss／YOLO，左中欄）](../results/E6/formal-final-v1/performance.png) · [學習率](../results/E6/formal-final-v1/learning-rate.png) | 正式成果 | 正式結果、重現性 | P9 | P10／附錄 |
+| [八個 IoU 門檻的 RSNA-style AP（右欄）](../results/E6/formal-final-v1/performance.png) | 正式成果 | 正式結果 | P9 | P10／附錄 |
+| [病灶尺寸 Recall](../results/E6/formal-final-v1/size-recall.png) · [錯誤分型數據](final-colab-formal-intake.md#正式結果) | 錯誤分析 | 正式結果 | P10 | 附錄 |
 | [重現圖 F](figures/f-reproducibility-delivery.svg)、[Phase 8B](formal-research-audit-phase8b.md) | 進度附註 | 可靠性 | P11／附錄 | P9／附錄 |
 
-正式圖由已核對的私有正式 Notebook 或 Intake 取得，公開前確認權限。沿用莫蘭迪低飽和配色與繁體標籤，同模型維持同色。每圖附切分、指標與來源。 [圖表索引](visualization-index.md)
+上表三個正式統計圖原檔取自 formal-final-v1 的 final-intake.zip，與 Phase 7 驗收副本及 Manifest SHA-256 一致。訓練曲線與 IoU AP 為同一張原圖的不同欄位。正式錯誤分型僅有驗收表中的彙總，收件未附獨立原始圖檔。沿用莫蘭迪低飽和配色與繁體標籤，同模型維持同色。每圖附切分、指標與來源。 [圖表索引](visualization-index.md)
 
 ## 8．製作順序與一致性清單
 
