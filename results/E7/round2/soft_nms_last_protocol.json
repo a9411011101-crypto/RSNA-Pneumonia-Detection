@@ -1,0 +1,15 @@
+{
+  "run_id": "e7-r2-linear-soft-nms-final-v1",
+  "partition": "E3 fixed Calibration only",
+  "hypothesis": "Lowering only the post-decay threshold can recover GT lost after score decay while preserving the AP and FP gains.",
+  "gate_before_sweep": "Proceed only if a majority of R1-only GT have no retained IoU >= 0.50 candidate and their R1-matched candidate crossed the post-decay threshold.",
+  "source_nms": 0.70,
+  "entry_confidence_strict_gt": 0.10,
+  "linear_iou_strict_gt": 0.50,
+  "post_decay_thresholds_strict_gt": [0.100, 0.090, 0.080, 0.070, 0.060, 0.050],
+  "tie_break": "ascending original candidate index",
+  "reference": "E7-R1, overlap IoU 0.660, confidence > 0.10",
+  "go": "Reuse src.e7_round1.go unchanged",
+  "selection": "Highest AP among Go settings, ties within 1e-12 prefer the higher threshold. Otherwise no Freeze.",
+  "historical_result_commit": "b6a56087542dbf115919278692b6f0f062dcb6c2"
+}

@@ -1,0 +1,8 @@
+{
+  "reference": "E7-R1 overlap 0.660, strict confidence > 0.10",
+  "linear": {"iou_strict_gt": 0.50, "multiplier": "1 - IoU"},
+  "gaussian": {"sigma": 0.50, "multiplier": "exp(-IoU^2 / sigma)"},
+  "post_decay_score_strict_gt": 0.10,
+  "tie_break": "ascending original candidate index",
+  "go": "AP > R1 + 1e-12, Recall >= R1 - 0.01, and improve background FP or duplicate FP or Small TP"
+}

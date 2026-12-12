@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 240" role="img">
+<title>E6 P1 Calibration 配對 AP 差與 95% CI</title>
+<rect width="740" height="240" rx="12" fill="#f4f1ec"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#293c45">
+<text x="22" y="33" font-size="23">E6 P1｜Calibration 配對 AP 差</text>
+<text x="22" y="61" font-size="15">2,668 張影像 · 分層配對 Bootstrap · 20,000 次 · 95% CI</text>
+<path d="M425 80v120" stroke="#8c9a98" stroke-dasharray="5 4"/>
+<text x="22" y="111" font-size="16">P1 − B</text>
+<path d="M261.87 106H525.71" stroke="#668782" stroke-width="4"/>
+<circle cx="389.11" cy="106" r="6" fill="#9a675b"/>
+<text x="548" y="111" font-size="14">-0.00156</text>
+<text x="22" y="150" font-size="16">P1 − 信心對照</text>
+<path d="M420.24 145H444.54" stroke="#668782" stroke-width="4"/>
+<circle cx="429.83" cy="145" r="6" fill="#9a675b"/>
+<text x="548" y="150" font-size="14">+0.00021</text>
+<text x="22" y="189" font-size="16">信心對照 − B</text>
+<path d="M258.21 184H518.78" stroke="#668782" stroke-width="4"/>
+<circle cx="384.28" cy="184" r="6" fill="#9a675b"/>
+<text x="548" y="189" font-size="14">-0.00177</text>
+<text x="241.00" y="221" font-size="13" text-anchor="middle">-0.008</text>
+<text x="333.00" y="221" font-size="13" text-anchor="middle">-0.004</text>
+<text x="425.00" y="221" font-size="13" text-anchor="middle">0.000</text>
+<text x="517.00" y="221" font-size="13" text-anchor="middle">0.004</text>
+</g></svg>

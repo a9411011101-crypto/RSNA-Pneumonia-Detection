@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="680" viewBox="0 0 660 680" role="img" aria-label="內部 AP 與外部 Score">
+<title>內部 AP 與外部 Score</title>
+<rect width="660" height="680" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif">
+<text x="24" y="38" font-size="26" font-weight="700" fill="#273237" text-anchor="start">內部 AP 與外部 Score</text>
+<text x="24" y="68" font-size="17" font-weight="400" fill="#273237" text-anchor="start">共同 Holdout 2,669 張；外部 Test 3,000 張｜14 組成對方法</text>
+<text x="24" y="116" font-size="20" font-weight="700" fill="#273237" text-anchor="start">Public Score</text>
+<path d="M67.00 265.00 L619.00 265.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="270.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.035</text>
+<path d="M67.00 202.00 L619.00 202.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="207.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.068</text>
+<path d="M67.00 139.00 L619.00 139.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="144.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.100</text>
+<text x="67.0" y="286" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.16</text>
+<text x="224.7142857142856" y="286" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.18</text>
+<text x="382.4285714285715" y="286" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.20</text>
+<text x="540.1428571428571" y="286" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.22</text>
+<circle cx="319.19" cy="179.01" r="4.5" fill="#59696e"><title>E1</title></circle>
+<circle cx="272.92" cy="172.09" r="4.5" fill="#59696e"><title>E2</title></circle>
+<circle cx="86.85" cy="227.86" r="4.5" fill="#59696e"><title>E4-R</title></circle>
+<circle cx="245.17" cy="211.40" r="4.5" fill="#59696e"><title>E4-H</title></circle>
+<circle cx="314.00" cy="179.01" r="4.5" fill="#59696e"><title>E5-F1</title></circle>
+<rect x="253.65" y="151.94" width="8" height="8" rx="1" fill="#7a5071"><title>E5-F2</title></rect>
+<circle cx="318.34" cy="179.01" r="4.5" fill="#59696e"><title>E5-F3</title></circle>
+<circle cx="420.44" cy="179.01" r="4.5" fill="#59696e"><title>E7-R1</title></circle>
+<rect x="457.73" y="175.01" width="8" height="8" rx="1" fill="#65764f"><title>E7-A</title></rect>
+<rect x="582.06" y="221.16" width="8" height="8" rx="1" fill="#775780"><title>E7-B</title></rect>
+<circle cx="483.88" cy="225.16" r="4.5" fill="#59696e"><title>E7-LQ</title></circle>
+<rect x="563.65" y="221.16" width="8" height="8" rx="1" fill="#516e84"><title>E6-P1</title></rect>
+<rect x="347.88" y="204.34" width="8" height="8" rx="1" fill="#57797d"><title>E6-TTA</title></rect>
+<rect x="411.66" y="175.01" width="8" height="8" rx="1" fill="#8a524f"><title>E6-T1</title></rect>
+<text x="344" y="309" font-size="15" font-weight="400" fill="#273237" text-anchor="middle">共同 Holdout RSNA-style AP</text>
+<text x="24" y="358" font-size="20" font-weight="700" fill="#273237" text-anchor="start">Private Score</text>
+<path d="M67.00 507.00 L619.00 507.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="512.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.100</text>
+<path d="M67.00 444.00 L619.00 444.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="449.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.122</text>
+<path d="M67.00 381.00 L619.00 381.00" stroke="#d4cbc1" fill="none" />
+<text x="59" y="386.0" font-size="13" font-weight="400" fill="#273237" text-anchor="end">0.145</text>
+<text x="67.0" y="528" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.16</text>
+<text x="224.7142857142856" y="528" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.18</text>
+<text x="382.4285714285715" y="528" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.20</text>
+<text x="540.1428571428571" y="528" font-size="13" font-weight="400" fill="#273237" text-anchor="middle">0.22</text>
+<circle cx="319.19" cy="442.68" r="4.5" fill="#59696e"><title>E1</title></circle>
+<circle cx="272.92" cy="454.58" r="4.5" fill="#59696e"><title>E2</title></circle>
+<circle cx="86.85" cy="436.44" r="4.5" fill="#59696e"><title>E4-R</title></circle>
+<circle cx="245.17" cy="426.30" r="4.5" fill="#59696e"><title>E4-H</title></circle>
+<circle cx="314.00" cy="443.75" r="4.5" fill="#59696e"><title>E5-F1</title></circle>
+<rect x="253.65" y="438.80" width="8" height="8" rx="1" fill="#7a5071"><title>E5-F2</title></rect>
+<circle cx="318.34" cy="442.04" r="4.5" fill="#59696e"><title>E5-F3</title></circle>
+<circle cx="420.44" cy="422.19" r="4.5" fill="#59696e"><title>E7-R1</title></circle>
+<rect x="457.73" y="419.67" width="8" height="8" rx="1" fill="#65764f"><title>E7-A</title></rect>
+<rect x="582.06" y="407.60" width="8" height="8" rx="1" fill="#775780"><title>E7-B</title></rect>
+<circle cx="483.88" cy="418.04" r="4.5" fill="#59696e"><title>E7-LQ</title></circle>
+<rect x="563.65" y="392.09" width="8" height="8" rx="1" fill="#516e84"><title>E6-P1</title></rect>
+<rect x="347.88" y="389.21" width="8" height="8" rx="1" fill="#57797d"><title>E6-TTA</title></rect>
+<rect x="411.66" y="407.10" width="8" height="8" rx="1" fill="#8a524f"><title>E6-T1</title></rect>
+<text x="344" y="551" font-size="15" font-weight="400" fill="#273237" text-anchor="middle">共同 Holdout RSNA-style AP</text>
+<rect x="22.00" y="590.00" width="8" height="8" rx="1" fill="#65764f"><title>A</title></rect>
+<text x="38" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">A</text>
+<rect x="123.00" y="590.00" width="8" height="8" rx="1" fill="#775780"><title>B</title></rect>
+<text x="139" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">B</text>
+<rect x="224.00" y="590.00" width="8" height="8" rx="1" fill="#7a5071"><title>F2</title></rect>
+<text x="240" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">F2</text>
+<rect x="325.00" y="590.00" width="8" height="8" rx="1" fill="#516e84"><title>P1</title></rect>
+<text x="341" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">P1</text>
+<rect x="426.00" y="590.00" width="8" height="8" rx="1" fill="#8a524f"><title>T1</title></rect>
+<text x="442" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">T1</text>
+<rect x="527.00" y="590.00" width="8" height="8" rx="1" fill="#57797d"><title>T2</title></rect>
+<text x="543" y="599" font-size="16" font-weight="400" fill="#273237" text-anchor="start">T2</text>
+<text x="24" y="629" font-size="15" font-weight="400" fill="#273237" text-anchor="start">灰圓為其餘方法。兩版 E0 與 D3 缺共同 Holdout，排除。</text>
+<text x="24" y="652" font-size="14" font-weight="400" fill="#273237" text-anchor="start">方法共享模型與樣本；排名關係僅供描述，官方評分等價仍未確立。</text>
+</g></svg>

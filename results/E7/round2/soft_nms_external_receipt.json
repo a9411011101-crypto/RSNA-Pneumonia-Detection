@@ -1,0 +1,36 @@
+{
+  "record_date": "2026-12-09",
+  "export_receipt_sha256": "912aa4d376dc68ef8eeece1b918187a9c09ceb87dde1cd448870d17e4eea42d2",
+  "holdout_summary_sha256": "bc0bf1ba13eea8b0280724d245dcc222241567c424bf1caf2d2bf8cff19fe5f6",
+  "scores": {
+    "A": {
+      "public_score": 0.07936,
+      "private_score": 0.12976,
+      "status": "Complete (after deadline)",
+      "score_evidence": "private Kaggle screenshot; truncated filename identifies frozen threshold",
+      "csv_sha256": "ac822475945e5296a66397e98c27fe9d91dc4f59b2f994668a167534a73c2fea",
+      "freeze_sha256": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+      "server_uploaded_bytes": "unverified",
+      "submission_id": null,
+      "submission_time": null
+    },
+    "B": {
+      "public_score": 0.05555,
+      "private_score": 0.13407,
+      "status": "Complete (after deadline)",
+      "score_evidence": "private Kaggle screenshot; truncated filename identifies frozen threshold",
+      "csv_sha256": "f64d142ebb80add1aa8bb9c97a0fd7c88d35b4368059decd2e54c0d14b863199",
+      "freeze_sha256": "582ca3710417d685d0eddca2602e1d0b0d88359a1831340bb1b84b824b54f17f",
+      "server_uploaded_bytes": "unverified",
+      "submission_id": null,
+      "submission_time": null
+    }
+  },
+  "self_imposed_budget": {
+    "total": 5,
+    "used": 3,
+    "remaining": 2,
+    "platform_quota_separate": true
+  },
+  "screenshot_sha256": "8f9eb57f65e133e85b95625278605cb858c37c629638ddd165e17b2a67805af2"
+}

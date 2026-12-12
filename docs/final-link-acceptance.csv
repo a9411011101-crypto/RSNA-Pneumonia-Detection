@@ -1,0 +1,51 @@
+url,method,http,redirects,final_url,curl_exit,transport_status
+https://arxiv.org/abs/1704.04503,HEAD,200,0,https://arxiv.org/abs/1704.04503,0,http_reached
+https://arxiv.org/abs/1807.11590,HEAD,200,0,https://arxiv.org/abs/1807.11590,0,http_reached
+https://arxiv.org/abs/1910.13302,HEAD,200,0,https://arxiv.org/abs/1910.13302,0,http_reached
+https://arxiv.org/abs/2004.13546,HEAD,200,0,https://arxiv.org/abs/2004.13546,0,http_reached
+https://arxiv.org/abs/2006.04388,HEAD,200,0,https://arxiv.org/abs/2006.04388,0,http_reached
+https://arxiv.org/abs/2008.13367,HEAD,200,0,https://arxiv.org/abs/2008.13367,0,http_reached
+https://arxiv.org/pdf/2005.13899#page=6,HEAD,200,0,https://arxiv.org/pdf/2005.13899#page=6,0,http_reached
+https://colab.research.google.com/github/a9411011101-crypto/RSNA-Pneumonia-Detection/blob/1e119769d755a62583b6dbe3266f8f2609e3e92d/notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb,GET,200,0,https://colab.research.google.com/github/a9411011101-crypto/RSNA-Pneumonia-Detection/blob/1e119769d755a62583b6dbe3266f8f2609e3e92d/notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb,0,http_reached
+https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet18.html,HEAD,200,0,https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet18.html,0,http_reached
+https://docs.ultralytics.com/models/yolov8/,HEAD,200,1,https://docs.ultralytics.com/models/yolov8,0,http_reached
+https://doi.org/10.1148/ryai.2019180041,HEAD,403,2,https://pubs.rsna.org/doi/10.1148/ryai.2019180041,0,restricted_or_filtered
+https://download.pytorch.org/models/resnet18-f37072fd.pth,HEAD,200,1,https://download-r2.pytorch.org/models/resnet18-f37072fd.pth,0,http_reached
+https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection.git,HEAD,404,1,https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection,0,anonymous_404
+https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/blob/1e119769d755a62583b6dbe3266f8f2609e3e92d/README.md,HEAD,404,0,https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/blob/1e119769d755a62583b6dbe3266f8f2609e3e92d/README.md,0,anonymous_404
+https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/releases/tag/v0.2.0-checkpoint2,HEAD,404,0,https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/releases/tag/v0.2.0-checkpoint2,0,anonymous_404
+https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/2ee247e18bf390c9a0528810401ed4bad8958d1c/results/external,HEAD,404,0,https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/2ee247e18bf390c9a0528810401ed4bad8958d1c/results/external,0,anonymous_404
+https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/v0.2.0-checkpoint2,HEAD,404,0,https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/tree/v0.2.0-checkpoint2,0,anonymous_404
+https://github.com/facebookresearch/detectron2/blob/main/detectron2/modeling/test_time_augmentation.py,HEAD,200,0,https://github.com/facebookresearch/detectron2/blob/main/detectron2/modeling/test_time_augmentation.py,0,http_reached
+https://github.com/i-pan/kaggle-rsna18,HEAD,200,0,https://github.com/i-pan/kaggle-rsna18,0,http_reached
+https://github.com/pmcheng/rsna-pneumonia,HEAD,200,0,https://github.com/pmcheng/rsna-pneumonia,0,http_reached
+https://github.com/ultralytics/ultralytics/blob/v8.3.40/ultralytics/utils/loss.py,HEAD,200,0,https://github.com/ultralytics/ultralytics/blob/v8.3.40/ultralytics/utils/loss.py,0,http_reached
+https://github.com/ultralytics/ultralytics/blob/v8.3.40/ultralytics/utils/tal.py,HEAD,200,0,https://github.com/ultralytics/ultralytics/blob/v8.3.40/ultralytics/utils/tal.py,0,http_reached
+https://openaccess.thecvf.com/content/ICCV2025/papers/Yoo_Automated_Model_Evaluation_for_Object_Detection_via_Prediction_Consistency_and_ICCV_2025_paper.pdf,HEAD,200,0,https://openaccess.thecvf.com/content/ICCV2025/papers/Yoo_Automated_Model_Evaluation_for_Object_Detection_via_Prediction_Consistency_and_ICCV_2025_paper.pdf,0,http_reached
+https://openaccess.thecvf.com/content/WACV2023/papers/Gilg_The_Box_Size_Confidence_Bias_Harms_Your_Object_Detector_WACV_2023_paper.pdf,HEAD,200,0,https://openaccess.thecvf.com/content/WACV2023/papers/Gilg_The_Box_Size_Confidence_Bias_Harms_Your_Object_Detector_WACV_2023_paper.pdf,0,http_reached
+https://openaccess.thecvf.com/content_CVPRW_2020/papers/w22/Gabruseva_Deep_Learning_for_Automatic_Pneumonia_Detection_CVPRW_2020_paper.pdf,HEAD,200,0,https://openaccess.thecvf.com/content_CVPRW_2020/papers/w22/Gabruseva_Deep_Learning_for_Automatic_Pneumonia_Detection_CVPRW_2020_paper.pdf,0,http_reached
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/,HEAD,200,0,https://pmc.ncbi.nlm.nih.gov/articles/PMC8017407/,0,http_reached
+https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/data/loaders.py,HEAD,200,0,https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/data/loaders.py,0,http_reached
+https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/engine/predictor.py,HEAD,200,0,https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/engine/predictor.py,0,http_reached
+https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/models/yolo/detect/predict.py,HEAD,200,0,https://raw.githubusercontent.com/ultralytics/ultralytics/v8.3.40/ultralytics/models/yolo/detect/predict.py,0,http_reached
+https://www.cs.toronto.edu/~guangweiyu/pdfs/rsna2018.pdf,HEAD,200,0,https://www.cs.toronto.edu/~guangweiyu/pdfs/rsna2018.pdf,0,http_reached
+https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images,HEAD then GET,200,0,https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images,0,http_reached
+https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/discussion/69675,HEAD then GET,200,0,https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/discussion/69675,0,http_reached
+https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/discussion/70632,HEAD then GET,200,0,https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/discussion/70632,0,http_reached
+https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/overview/description,HEAD then GET,200,0,https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/overview/description,0,http_reached
+https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/rules,HEAD then GET,200,0,https://www.kaggle.com/c/rsna-pneumonia-detection-challenge/rules,0,http_reached
+https://www.kaggle.com/code/chenyc15/mean-average-precision-metric,HEAD then GET,200,0,https://www.kaggle.com/code/chenyc15/mean-average-precision-metric,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data?select=stage_2_train_images,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64341,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64341,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64723,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/discussion/64723,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/leaderboard,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/leaderboard,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/cvpr-26-and-clef-26-context,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/cvpr-26-and-clef-26-context,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/description,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/description,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/evaluation,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/overview/evaluation,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/rules,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/rules,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/writeups/dmytro-poplavskiy-ods-ai-2nd-place-solution,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/writeups/dmytro-poplavskiy-ods-ai-2nd-place-solution,0,http_reached
+https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/writeups/osciiart-18th-solution-senet-deeplabv3,HEAD then GET,200,0,https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/writeups/osciiart-18th-solution-senet-deeplabv3,0,http_reached
+https://www.rsna.org/artificial-intelligence/ai-image-challenge/rsna-pneumonia-detection-challenge-2018,HEAD,200,0,https://www.rsna.org/artificial-intelligence/ai-image-challenge/rsna-pneumonia-detection-challenge-2018,0,http_reached
+https://www.rsna.org/media/press/i/2059,HEAD,200,0,https://www.rsna.org/media/press/i/2059,0,http_reached
+https://www.sciencedirect.com/science/article/pii/S0925231219301961,HEAD,403,0,https://www.sciencedirect.com/science/article/pii/S0925231219301961,0,restricted_or_filtered

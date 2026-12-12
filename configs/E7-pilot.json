@@ -1,0 +1,29 @@
+{
+  "run_id": "e7-quality-pilot-v1.2",
+  "ultralytics": "8.3.40",
+  "initial_weights": {
+    "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+    "bytes": 6549796,
+    "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+  },
+  "role_sizes": {"detector_fit":15370,"detector_dev":1708,"quality_fit":3202,"quality_dev":1067},
+  "gpu_budget_seconds": 5400,
+  "smoke": {"fit":64,"dev":32,"epochs":2},
+  "train": {
+    "imgsz":512,"batch":16,"epochs":5,"seed":42,"deterministic":true,
+    "device":0,"workers":2,"optimizer":"AdamW","lr0":0.002,"lrf":0.01,
+    "val":true,"split":"val","rect":false,"multi_scale":false,"bgr":0.0,
+    "momentum":0.9,"weight_decay":0.0005,"warmup_epochs":1.0,"nbs":64,
+    "cos_lr":false,"patience":0,"amp":false,"cache":false,"save":true,
+    "save_period":-1,"plots":false,"close_mosaic":0,"mosaic":0.0,"mixup":0.0,
+    "copy_paste":0.0,"degrees":0.0,"translate":0.1,"scale":0.5,"shear":0.0,
+    "perspective":0.0,"fliplr":0.5,"flipud":0.0,"hsv_h":0.015,"hsv_s":0.7,"hsv_v":0.4
+  },
+  "prediction": {"imgsz":512,"batch":16,"floor":0.001,"nms_iou":0.70,"max_det":300,"half":false},
+  "minimum": {"quality_fit":{"tp":300,"fp":300,"small_gt":40},
+              "quality_dev":{"tp":100,"fp":100,"small_gt":20},
+              "small_candidate_coverage":0.20},
+  "quality": {"c":1.0,"pilot_blend":0.10,"entry_strict_gt":0.10,"final_strict_gt":0.05,
+              "linear_iou_strict_gt":0.50,"detector_dev_metric":"metrics/mAP50-95(B)",
+              "candidate_ap_min_delta":0.0,"overall_recall_max_drop":0.01,"small_recall_max_drop":0.02}
+}

@@ -1,0 +1,40 @@
+{
+  "associations": {
+    "public": {
+      "n": 13,
+      "pearson": -0.2678319492476294,
+      "spearman": -0.2842561369430512,
+      "direction_vs_E1": {
+        "agree": 2,
+        "non_tied": 8
+      },
+      "without_E1": {
+        "pearson": -0.256227338397154,
+        "spearman": -0.265316494872946
+      }
+    },
+    "private": {
+      "n": 13,
+      "pearson": 0.6265170583796531,
+      "spearman": 0.6923076923076923,
+      "direction_vs_E1": {
+        "agree": 9,
+        "non_tied": 12
+      },
+      "without_E1": {
+        "pearson": 0.6263620687192705,
+        "spearman": 0.6923076923076923
+      }
+    }
+  },
+  "holdout_pareto": [
+    "E1",
+    "R1",
+    "A",
+    "B",
+    "LQ"
+  ],
+  "public_top": "E5-F2",
+  "private_top": "E6-TTA",
+  "source": "Archived Stage 2 scores, E7 and E6 external receipts and fixed Holdout aggregates"
+}

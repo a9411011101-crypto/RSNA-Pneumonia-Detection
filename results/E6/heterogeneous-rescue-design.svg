@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img">
+<title>E6 異質模型選擇性救援</title>
+<desc>兩個候選方案共用固定主框及誤報護欄。P1 使用弱 E1 候選及 E2，P2 使用 E4-H 小框及 E2。</desc>
+<rect width="760" height="320" fill="#fbfaf7"/>
+<g font-family="Microsoft JhengHei,Noto Sans TC,sans-serif" fill="#293941">
+ <text x="26" y="39" font-size="22" font-weight="600">E6｜異質模型選擇性救援</text>
+ <text x="26" y="66" font-size="14">待核准設計｜固定原框｜每張影像至多加一框</text>
+ <rect x="26" y="94" width="340" height="119" rx="8" fill="#e2e8ed"/>
+ <rect x="394" y="94" width="340" height="119" rx="8" fill="#e5ebe1"/>
+ <text x="44" y="124" font-size="17">P1｜B＋E2 定點救援</text>
+ <text x="44" y="151" font-size="14">找 B 未覆蓋的弱 E1 候選</text>
+ <text x="44" y="174" font-size="14">E2 與弱 E1 框互為最佳重疊</text>
+ <text x="44" y="196" font-size="14">比較同介入數的 E2 信心對照</text>
+ <text x="412" y="124" font-size="17">P2｜A＋E4-H 獨立小框</text>
+ <text x="412" y="151" font-size="14">找 E1 封存缺局部支持的 E4-H 小框</text>
+ <text x="412" y="174" font-size="14">E2 驗證，僅輸出 E4-H 原框</text>
+ <text x="412" y="196" font-size="14">比較同介入數的 E4-H 信心對照</text>
+ <path d="M196 213v20h368v-20 M380 233v16m-5-5 5 5 5-5" stroke="#728880" fill="none" stroke-width="2"/>
+ <rect x="26" y="255" width="708" height="43" rx="8" fill="#eee6df"/>
+ <text x="44" y="283" font-size="14">Calibration 對照與原護欄 → 通過才另審 Freeze、Holdout 及一次外部驗證</text>
+</g></svg>

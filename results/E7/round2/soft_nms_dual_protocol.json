@@ -1,0 +1,35 @@
+{
+  "run_id": "e7-r2-soft-nms-dual-holdout-v1",
+  "authorization_date": "2026-12-09",
+  "historical_decisions_unchanged": true,
+  "freeze_sha256": {
+    "A": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+    "B": "582ca3710417d685d0eddca2602e1d0b0d88359a1831340bb1b84b824b54f17f"
+  },
+  "comparisons": {
+    "primary": [
+      "A vs E7-R1",
+      "B vs E7-R1"
+    ],
+    "descriptive": [
+      "A vs E1",
+      "B vs E1",
+      "B vs A"
+    ]
+  },
+  "hypotheses": {
+    "A": "AP improves while respecting the original Recall risk limit",
+    "B": "AP advantage persists; quantify overall and size-specific misses under an explicit exploratory exception"
+  },
+  "sources": "Prefer independently receipt-checked E3 E1 NMS 0.70 Holdout; require E1 and R1 published baseline parity, fixed phase1 membership and data identity; abort both if preflight fails",
+  "bootstrap": {
+    "unit": "dataset Patient ID",
+    "pairing": "shared indices across all arms",
+    "strata": "archived three study groups, sample each group with replacement at original size",
+    "draws": 20000,
+    "seed": 42,
+    "intervals": "linear percentile 95%; Bonferroni 97.5% each for two primary contrasts"
+  },
+  "balanced_promotion": "A only: pre-existing complete Go, positive lower Bonferroni bound for A minus R1, and integrity checks. Otherwise retain R1. B remains score-oriented and never changes Balanced Best in this run.",
+  "stop": "One evaluation of both candidates with fixed settings. Stop on source failure. No further parameter search. CSV generation only with valid native Test archives; no submission."
+}

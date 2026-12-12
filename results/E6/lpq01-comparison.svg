@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="298" viewBox="0 0 660 298" role="img" aria-label="LPQ-01 等介入對照">
+<rect width="660" height="298" fill="#f6f3ef"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#343d42" font-size="16">
+<text x="26" y="33" font-size="22">LPQ-01｜相同候選池與介入量</text>
+<text x="26" y="59">歷史 Quality Dev 1,067 張｜每臂新增 222 框</text>
+<text x="26" y="101">候選排序 AP</text><rect x="235" y="84" width="223" height="12" rx="3" fill="#738c90"/><rect x="235" y="104" width="173" height="12" rx="3" fill="#a38291"/><text x="468" y="95">0.1799</text><text x="418" y="115">0.1399</text>
+<text x="26" y="167">整圖 RSNA-style AP</text><rect x="235" y="150" width="193" height="12" rx="3" fill="#738c90"/><rect x="235" y="170" width="193" height="12" rx="3" fill="#a38291"/><text x="438" y="161">0.1558</text><text x="438" y="181">0.1554</text>
+<text x="26" y="233">低信心 donor TP</text><rect x="235" y="216" width="222" height="12" rx="3" fill="#738c90"/><rect x="235" y="236" width="207" height="12" rx="3" fill="#a38291"/><text x="467" y="227">43</text><text x="452" y="247">40</text>
+<text x="26" y="273" fill="#48686c">■ confidence</text><text x="166" y="273" fill="#856476">■ 局部像素 CNN</text><text x="330" y="273">各列刻度獨立，條形起點皆為零。</text>
+</g></svg>

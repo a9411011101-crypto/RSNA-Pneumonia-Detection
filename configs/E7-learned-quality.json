@@ -1,0 +1,29 @@
+{
+  "protocol": "e7-train-only-quality-pilot-v1",
+  "seed": 42,
+  "unseen_fraction": 0.20,
+  "detector_dev_fraction_within_seen": 0.10,
+  "quality_dev_fraction_within_unseen": 0.25,
+  "detector": {
+    "architecture": "YOLOv8n",
+    "initialization": "official Ultralytics COCO yolov8n.pt; pin release URL and verified SHA-256 before any GPU authorization",
+    "epochs_max": 5,
+    "image_size": 512,
+    "batch": 16,
+    "candidate_floor": 0.001,
+    "nms_iou": 0.70,
+    "max_det": 300
+  },
+  "quality": {
+    "regularization_c": 1.0,
+    "reference_iou_inclusive": 0.50,
+    "feature_only_soft_nms_entry_floor": 0.001,
+    "feature_only_soft_nms_linear_iou_strict_gt": 0.50,
+    "calibration_blend_weights": [0.05, 0.10, 0.15],
+    "rescore_admission_strict_gt": 0.10,
+    "rescore_final_strict_gt": 0.05
+  },
+  "primary": "frozen Soft-NMS A",
+  "secondary": "frozen Soft-NMS B, descriptive only",
+  "approval": "preparation only; training, inference, Calibration and Holdout require separate authorization"
+}

@@ -1,0 +1,41 @@
+{
+  "run_id": "holdout-e5d-v1",
+  "status": "COMPLETED_INTERNAL_HOLDOUT",
+  "approved_commit": "4c6ae4f0ed9f57826e2d7fe5aa162d72faed4db6",
+  "freeze_sha256": "76fce9556c26a0d2f89483bd604442977ff8c207b374490f91a7059ce582899f",
+  "source_receipt_sha256": {
+    "D0.json": "f0597020d603d9142bb2e8bb9b04202822ab539a452d2fcd35070babc43c0de2",
+    "D1.json": "8ab244ba2c21a24e4187c50316c109561bfe517b81a83c5f741dda8cc0e32a5d",
+    "F1.json": "b33b3d677835464a449c80c43af54dbcbf43fa813956d16a9b5216dae6280734",
+    "F2.json": "518aaaedfa8eb4be7a7c1d482108c3b21ba615be05d8ecd6db17e48988a04d16",
+    "F3.json": "99b476fc2cd7da999d90b1c50d36f7f85e7ac92f11f3ae244a1ad416d267d123",
+    "bootstrap_checkpoint.json": "ac52dbea357c5eec1e0d5ea4146e77ca78b0c810b18879738b0019e57f2a10a6",
+    "summary.json": "939f4ec78c1a07ffc38e712e9c382905a81a449f1a33bdd8aa95717fdaf4a50f"
+  },
+  "files": {
+    "summary.json": {
+      "sha256": "416e17bedab41533e645030f1ff32a27265671f1ec8f28e1102f8aa845553b45",
+      "bytes": 21725
+    },
+    "holdout_summary.csv": {
+      "sha256": "323f3d01882fe660907839bf66caba649d74efd92cdc7b9f2f7d3e6a6375356b",
+      "bytes": 3425
+    },
+    "bootstrap_summary.csv": {
+      "sha256": "be3df50879d0134d2495d153bd70b6059fa55024db27e160645cb1b9e2eb3bde",
+      "bytes": 633
+    },
+    "holdout_comparison.png": {
+      "sha256": "f556956b3c91b716b642543fe4553b32b318c1127a545f35b26adb249b35af64",
+      "bytes": 157578
+    },
+    "holdout_diagnostics.png": {
+      "sha256": "d66f49ba96a88f3db0a85a705e4264ac95f8b6fb066919d6da2856dede50c099",
+      "bytes": 193860
+    },
+    "../plot_holdout.py": {
+      "sha256": "e98403044a6253c5e2cf7e3369490b2aae6a97874eeef84a26da334e6d239934",
+      "bytes": 4463
+    }
+  }
+}

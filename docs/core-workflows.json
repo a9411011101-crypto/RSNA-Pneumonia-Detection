@@ -1,0 +1,174 @@
+{
+  "a-research-evolution": [
+    "研究演變",
+    "依證據回饋分流，標示停止與歷史選擇",
+    [
+      [
+        "base|E0 歷史基準與重現|原成績與重跑各自保存"
+      ],
+      [
+        "base|E1 延長訓練／E2 容量對照|YOLOv8n 30 epochs 成為共同基準"
+      ],
+      [
+        "method|E3 Confidence／NMS|選回 0.10／0.70",
+        "method|E4 HNM／E5 分類輔助|同預算硬陰性與 F1–F3"
+      ],
+      [
+        "data|S1–S3 錯誤分析 → 研究回饋|低信心、尺寸、重複框及獨有命中"
+      ],
+      [
+        "decision|E7 R1／Soft-NMS|廣域融合 No-Go；A 平衡、B 例外",
+        "method|E7 Learned Quality|代理 Pilot Go；Transfer 研究價值"
+      ],
+      [
+        "method|E6 異質救援與品質學習|P1 研究價值；P2 零介入|ROI／Multi-IoU／LPQ-01 未推進",
+        "method|E6 雙視角與定位|T1 位移／T2 一致性|TFM-01 D3 固定中心修正"
+      ],
+      [
+        "stop|其他 E6 路徑停止|Resolution No-Go|FE-SHIFT／FE-SMALL 研究價值|FE-SMALL-30 已取消",
+        "decision|歷史最終選擇：D3|#7 T1、#8 D3 賽後完成|Private 0.14161|原判定：Research Value"
+      ],
+      [
+        null,
+        "pending|獨立重訓與交付|進行中（回報）|Pending Formal Intake"
+      ]
+    ],
+    "bbbbbll"
+  ],
+  "b-data-isolation": [
+    "資料切分與隔離",
+    "共同患者切分與用途邊界",
+    [
+      [
+        "data|RSNA Stage 2 標註資料|歷史共同患者切分"
+      ],
+      [
+        "data|Train｜21,347 張|固定名單訓練",
+        "data|Validation｜5,337 張|正式重訓：選模與內部評估"
+      ],
+      [
+        "base|Train-only 開發支線|E5-B：Train 17,077／Dev 4,270|E7：各角色採獨立 Fit／Dev|FE-SMALL：Dev 1,708",
+        "base|歷史策略支線|Calibration 2,668：制定策略|Holdout 2,669：凍結後評估|曾重用；D3 無獨立 Holdout"
+      ],
+      [
+        "decision|已驗及限制|Train-only Fit 訓練、Dev 選模；代理 Dev 曾重用|回執支持資料 ID 隔離；自然人及異 ID 重複尚未驗證"
+      ],
+      [
+        "stop|外部支線｜Hidden Test 3,000 張|無公開 GT；賽後評估|禁止回流訓練、選模或依分數回搜"
+      ]
+    ],
+    "blb-"
+  ],
+  "c-training-architecture": [
+    "模型訓練與技術架構",
+    "標註來源、訓練選模與雙視角輸出",
+    [
+      [
+        "data|Stage 2 DICOM 與標註|解碼灰階；Pillow bilinear 512×512|原生 XYWH → 正規化 YOLO 標籤"
+      ],
+      [
+        "base|Train 影像與標籤|官方 YOLOv8n 初始化 SHA",
+        "data|Validation 影像與 GT|同一切分供選模與內部評估"
+      ],
+      [
+        "method|E1：30 epochs／batch 32|AdamW、seed 42；逐輪回執",
+        "decision|原生 trainer fitness|挑選本 Run 的 best.pt"
+      ],
+      [
+        "base|凍結權重身分|歷史 E1 checkpoint 可追溯|新 Run 的 best.pt 與評估 Pending Formal Intake"
+      ],
+      [
+        "method|共用權重雙視角推論|512×512、batch 16、FP32；固定 T2／A／D3"
+      ],
+      [
+        "data|Validation 評估|八門檻 RSNA-style AP|分尺寸 Recall",
+        "data|Hidden Test 匯出|依 Sample Submission 順序|產生 CSV"
+      ]
+    ],
+    "blbbb"
+  ],
+  "d-research-decisions": [
+    "研究決策樹",
+    "依原協議的門檻判定，外部例外另行記錄",
+    [
+      [
+        "data|問題發現 → 可檢驗假設 → 固定對照|驗來源、隔離、設定及資料角色"
+      ],
+      [
+        "decision|有事前門檻：按個別協議評估|AP／Recall／尺寸、背景 FP、定位與配對 CI|無事前門檻的結果保留探索身分"
+      ],
+      [
+        "base|Go|通過原完整條件",
+        "decision|Conditional Go|保留研究資格，必要時另案核准"
+      ],
+      [
+        "method|Research Value|保存局部效益與負面證據",
+        "stop|No-Go|原目標不足，停止該設定"
+      ],
+      [
+        "decision|外部例外：保留原判定|B 原 No-Go；共同 Holdout 探索 AP 0.225822|D3 原 Research Value；賽後 Private 0.14161"
+      ],
+      [
+        "stop|停止政策|FE 雙軌未達各自閘門；FE-SMALL-30 已取消"
+      ]
+    ],
+    "bb-b-"
+  ],
+  "e-final-pipeline": [
+    "最終模型 Pipeline",
+    "E1 YOLOv8n → TTA T2 → Linear Soft-NMS A → D3",
+    [
+      [
+        "data|DICOM → 灰階 bilinear 512×512|保留原生尺寸以投影座標"
+      ],
+      [
+        "base|原圖|共用 E1 YOLOv8n",
+        "base|水平翻轉|共用 E1 YOLOv8n"
+      ],
+      [
+        "method|兩路推論、座標還原與配對|FP32／batch 16；conf 0.001、NMS 0.70、max_det 300|翻轉逆映射至 1024 XYWH，同類 IoU ≥ 0.50|按 IoU 降序及原圖／翻轉索引升序貪婪一對一"
+      ],
+      [
+        "method|T2：只更新原圖候選|r = IoU × √(min(s,q) / max(s,q))|分數 = 0.95s + 0.05r；未匹配 r = 0|flip-only 候選不入池"
+      ],
+      [
+        "decision|Linear Soft-NMS A|入場 > 0.10；最高分先取，同分按原索引|IoU > 0.50 時乘 (1 − IoU)；保留 > 0.05"
+      ],
+      [
+        "method|D3：只移動保留框中心|已匹配且移動後完整在界內才取等權中點|保留浮點寬高、分數、排序；無第二次抑制"
+      ],
+      [
+        "data|原生座標與 PredictionString|回到 512 XYXY，再投影並裁切至原生尺寸|起點 floor、終點 ceil；依 Sample Submission 排序"
+      ]
+    ],
+    "bbbbbb"
+  ],
+  "f-reproducibility-delivery": [
+    "可重現性與交付驗收",
+    "從官方初始化到教學交付的證據鏈",
+    [
+      [
+        "data|來源條件｜已核對 Smoke|官方初始化、原始來源與共同切分 SHA"
+      ],
+      [
+        "base|隔離 Smoke｜已驗收|同 Runtime 重封裝；固定 Snapshot 修復日誌競態"
+      ],
+      [
+        "decision|正式開跑門檻|同環境、切分與 Smoke；獨立正式 Run ID"
+      ],
+      [
+        "pending|正式 30 epochs｜進行中（回報）|逐 epoch checkpoint／逐分片回執|跨 Runtime 訓練恢復尚未實測"
+      ],
+      [
+        "pending|雙視角 Validation／Test 與圖表|新權重、評估、CSV 待收件"
+      ],
+      [
+        "pending|固定 Snapshot → ZIP 驗收|CRC、成員 SHA、獨立 ZIP SHA 回執"
+      ],
+      [
+        "pending|Notebook／GitHub／紙本三方核對|Pending Formal Intake；等待含輸出 Notebook"
+      ]
+    ],
+    "bbbbbb"
+  ]
+}

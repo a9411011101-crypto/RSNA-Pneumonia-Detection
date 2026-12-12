@@ -1,0 +1,84 @@
+{
+  "manifest_verification": "PASS",
+  "flip_batch_payloads": "PENDING",
+  "partitions": {
+    "calibration": {
+      "manifest_sha256": "d029b5ee4981debedbeffb7158a214dad906e80062855c20c93648d1a0500550",
+      "expected_images": 2668,
+      "declared_batches": 167,
+      "settings": {
+        "image_source": "3e2009f57dbf7683e157cd94267e8fcdccaca9ef4265b367bbd7fde1f4b1b6b8",
+        "split": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+        "model": "E1",
+        "run_id": "e1_yolov8n_30ep_v1",
+        "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+        "checkpoint_source_receipt_sha256": "2b6f5574d6fad249a9cf4b86e5016dc7b4c9b91c78b1040403fdf35225424f27",
+        "partition": "calibration",
+        "view": "horizontal_flip",
+        "batch": 16,
+        "floor": 0.001,
+        "nms_iou": 0.7,
+        "max_det": 300,
+        "image_size": 512,
+        "dtype": "float32",
+        "ultralytics": "8.3.40",
+        "torch": "2.14.1+cu130",
+        "implementation_sha256": "4a1c4cdc6c0a658df526a3326db064b2ec61e9e853dda0c364787ca636d671b4",
+        "row_schema": "e1-flip-xyxy512-v2",
+        "ordered_ids_sha256": "2ede48489f1a761d75caf857b224de5480ee1611f6b513722e59760ec9757de0"
+      }
+    },
+    "held_out": {
+      "manifest_sha256": "60e5ef20c57932e23522178fd80f3cc93dadb0d46df2916a9d0c2b92e277b191",
+      "expected_images": 2669,
+      "declared_batches": 167,
+      "settings": {
+        "image_source": "3e2009f57dbf7683e157cd94267e8fcdccaca9ef4265b367bbd7fde1f4b1b6b8",
+        "split": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+        "model": "E1",
+        "run_id": "e1_yolov8n_30ep_v1",
+        "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+        "checkpoint_source_receipt_sha256": "2b6f5574d6fad249a9cf4b86e5016dc7b4c9b91c78b1040403fdf35225424f27",
+        "partition": "held_out",
+        "view": "horizontal_flip",
+        "batch": 16,
+        "floor": 0.001,
+        "nms_iou": 0.7,
+        "max_det": 300,
+        "image_size": 512,
+        "dtype": "float32",
+        "ultralytics": "8.3.40",
+        "torch": "2.14.1+cu130",
+        "implementation_sha256": "4a1c4cdc6c0a658df526a3326db064b2ec61e9e853dda0c364787ca636d671b4",
+        "row_schema": "e1-flip-xyxy512-v2",
+        "ordered_ids_sha256": "26b8c45e580f60ebb3276f437f115604d129b7c676283cd312e5a60856e3bbf8"
+      }
+    },
+    "test": {
+      "manifest_sha256": "7b1025cf42bf92969b7a35c0e5a630b9d0183faab40a65b703b92f61a35cd515",
+      "expected_images": 3000,
+      "declared_batches": 188,
+      "settings": {
+        "image_source": "c4297e18388f81adccd6712d5eb82c8c2d0c5c8c57d72f11bddee06ac030ec8e",
+        "sample": "12317532c65ce2a92a31159fb84b3cc4deb7ab832f423a294d0ddbac5f309498",
+        "model": "E1",
+        "run_id": "e1_yolov8n_30ep_v1",
+        "checkpoint_sha256": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8",
+        "checkpoint_source_receipt_sha256": "2b6f5574d6fad249a9cf4b86e5016dc7b4c9b91c78b1040403fdf35225424f27",
+        "partition": "test",
+        "view": "horizontal_flip",
+        "batch": 16,
+        "floor": 0.001,
+        "nms_iou": 0.7,
+        "max_det": 300,
+        "image_size": 512,
+        "dtype": "float32",
+        "ultralytics": "8.3.40",
+        "torch": "2.14.1+cu130",
+        "implementation_sha256": "4a1c4cdc6c0a658df526a3326db064b2ec61e9e853dda0c364787ca636d671b4",
+        "row_schema": "e1-flip-xyxy512-v2",
+        "ordered_ids_sha256": "c9ab4fe8177489a2b18909f57190863ff885baea1693912de2d24fb6bf27b075"
+      }
+    }
+  }
+}

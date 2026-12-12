@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img"><title>E6 E5-B 選擇性背景抑制</title><rect width="920" height="430" fill="#f4f1ec"/>
+<g fill="#293c45" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+<text x="30" y="35" font-size="24" font-weight="bold">E6 Calibration｜選擇性背景抑制</text>
+<text x="30" y="62" font-size="13">固定 p=0.25；2,668 張、957 GT；RSNA-style AP</text>
+<text x="30" y="105" font-size="16" font-weight="bold">AP</text>
+<text x="30" y="152" font-size="12">固定 TTA</text>
+<rect x="165" y="135" width="86.88" height="24" fill="#7C8C8A" rx="2"/>
+<text x="258.88" y="152" font-size="12">0.173769</text>
+<text x="30" y="204" font-size="12">E5-B 選擇性抑制</text>
+<rect x="165" y="187" width="87.18" height="24" fill="#A9847A" rx="2"/>
+<text x="259.18" y="204" font-size="12">0.174356</text>
+<text x="30" y="256" font-size="12">等介入數信心對照</text>
+<rect x="165" y="239" width="87.12" height="24" fill="#9B927B" rx="2"/>
+<text x="259.12" y="256" font-size="12">0.174230</text>
+<text x="330" y="105" font-size="16" font-weight="bold">新增零分背景影像</text>
+<text x="330" y="152" font-size="12">固定 TTA</text>
+<rect x="465" y="135" width="326.40" height="24" fill="#7C8C8A" rx="2"/>
+<text x="798.40" y="152" font-size="12">408</text>
+<text x="330" y="204" font-size="12">E5-B 選擇性抑制</text>
+<rect x="465" y="187" width="316.80" height="24" fill="#A9847A" rx="2"/>
+<text x="788.80" y="204" font-size="12">396</text>
+<text x="330" y="256" font-size="12">等介入數信心對照</text>
+<rect x="465" y="239" width="316.80" height="24" fill="#9B927B" rx="2"/>
+<text x="788.80" y="256" font-size="12">396</text>
+<text x="630" y="105" font-size="16" font-weight="bold">背景 FP 框</text>
+<text x="630" y="152" font-size="12">固定 TTA</text>
+<rect x="765" y="135" width="324.00" height="24" fill="#7C8C8A" rx="2"/>
+<text x="1096.00" y="152" font-size="12">720</text>
+<text x="630" y="204" font-size="12">E5-B 選擇性抑制</text>
+<rect x="765" y="187" width="318.60" height="24" fill="#A9847A" rx="2"/>
+<text x="1090.60" y="204" font-size="12">708</text>
+<text x="630" y="256" font-size="12">等介入數信心對照</text>
+<rect x="765" y="239" width="318.60" height="24" fill="#9B927B" rx="2"/>
+<text x="1090.60" y="256" font-size="12">708</text>
+<line x1="30" y1="315" x2="870" y2="315" stroke="#C8C1B7"/>
+<text x="30" y="345" font-size="15" font-weight="bold">判定：FAIL｜ΔAP +0.000587 &lt; +0.005；Recall 與 Small Recall 護欄通過</text>
+<text x="30" y="372" font-size="13">E5-B：保留 TTA 新增命中 71/74（95.95%）；高 IoU 命中 377→375；新增零分背景 408→396</text>
+<text x="30" y="398" font-size="13">20,000 次配對 Bootstrap：ΔAP 95% CI [−0.001634, +0.002543]</text>
+</g></svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 315" role="img" aria-labelledby="title description">
+  <title id="title">E6 ROI 裁切與上下文規格</title>
+  <desc id="description">將原 1024 座標映射到 512 PNG，四邊各擴張 25%，限制在有效區域。保持長寬比縮放，置中補黑至 224×224，再輸入凍結的 ImageNet ResNet18。</desc>
+  <rect width="840" height="315" rx="12" fill="#fbfaf7"/>
+  <g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" fill="#283741">
+    <text x="28" y="38" font-size="22" font-weight="700">E6｜ROI 裁切與上下文規格</text>
+    <text x="28" y="64" font-size="14">預登記示意 · 純幾何圖形 · Train-only quality-fit／dev</text>
+    <g font-size="17" font-weight="600">
+      <text x="28" y="106">1　座標映射</text>
+      <text x="310" y="106">2　上下文擴張</text>
+      <text x="592" y="106">3　保持比例輸入</text>
+    </g>
+    <rect x="77" y="123" width="122" height="122" rx="7" fill="#e2e7ec"/>
+    <rect x="106" y="166" width="65" height="36" rx="1" fill="#70859a"/>
+    <path d="M236 184 H280 m-8 -6 8 6 -8 6 M518 184 H562 m-8 -6 8 6 -8 6" fill="none" stroke="#697782" stroke-width="2"/>
+    <rect x="359" y="123" width="122" height="122" rx="7" fill="#e2e7ec"/>
+    <rect x="370" y="154" width="100" height="59" rx="2" fill="#dee8df" stroke="#5f8271" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="387" y="166" width="65" height="36" rx="1" fill="#70859a"/>
+    <rect x="641" y="123" width="122" height="122" rx="7" fill="#171a1c"/>
+    <rect x="641" y="150" width="122" height="68" fill="#9eaa9e"/>
+    <rect x="661" y="163" width="82" height="43" rx="1" fill="#70859a"/>
+    <g font-size="14">
+      <text x="28" y="273">1024 XYWH → 512 PNG</text>
+      <text x="310" y="273">四邊各 +25% · 向外取整與裁邊</text>
+      <text x="592" y="273">Bilinear · 置中補黑至 224×224</text>
+      <text x="592" y="295">灰階三通道 · ImageNet 正規化</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+﻿{
+  "run_id": "e6-roi-quality-pilot-v1",
+  "seed": 42,
+  "fit_negative_limit": 7000,
+  "crop": {"margin_per_edge": 0.25, "source_resolution": 512, "native_coordinates": 1024, "input_resolution": 224, "padding_gray": 0},
+  "encoder": {
+    "name": "resnet18",
+    "weights": "IMAGENET1K_V1",
+    "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+    "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "features": 512,
+    "batch": 64,
+    "precision": "FP32"
+  },
+  "pilot_gate": {
+    "candidate_ap_gain": 0.020,
+    "low_confidence": [0.05, 0.10],
+    "background_fpr": [0.05, 0.10],
+    "primary_fpr": 0.05,
+    "low_positive_min": 20,
+    "low_background_min": 20,
+    "low_small_positive_min": 10,
+    "low_rescue_min_gain": 3,
+    "low_rescue_min_rate_gain": 0.10,
+    "high_iou_ap_gain": 0.020,
+    "high_iou_positive_min": 20,
+    "high_iou": 0.65,
+    "max_candidate_ap_drop": 0.010,
+    "max_overall_recall_drop": 0.01,
+    "max_small_recall_drop": 0.02,
+    "bootstrap_draws": 1000
+  },
+  "historical_ap_tolerance": 0.000001
+}

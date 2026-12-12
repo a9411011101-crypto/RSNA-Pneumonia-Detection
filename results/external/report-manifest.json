@@ -1,0 +1,42 @@
+{
+  "run_id": "external-stage2-v1",
+  "source_zip_sha256": "b9b9c55cb7f2767353b87b38320d5b0d7b075c3971a62080c4910f3a815e6563",
+  "figures_source": [
+    "external_evaluation_summary.csv",
+    "prediction_distributions.json"
+  ],
+  "files": {
+    "external_evaluation_summary.csv": {
+      "sha256": "6ca897be27094051448a7b37a99e267b393509bb67dda781278ad0d10bcf0b43",
+      "bytes": 5935
+    },
+    "prediction_distributions.json": {
+      "sha256": "d679968ab5e9c351d0c442b933ad0d8a55c298ed1246684d6d7eade315dc5161",
+      "bytes": 23991
+    },
+    "external_evaluation_manifest.json": {
+      "sha256": "25e5b9047e301602eb9a1697e99ab5b2ed88c450e617c3660b1d4a53d20cee56",
+      "bytes": 13858
+    },
+    "external_evaluation_findings.md": {
+      "sha256": "780d8c13a5b4e6b3dee1b1ebb772a80cb0ba34b00307fbcb0429635da6a98cbe",
+      "bytes": 5691
+    },
+    "plot_external.py": {
+      "sha256": "fe87cc4a1208365401d3bb4c1381d4b88e11dec1c4132fe6423a374559dcbbf0",
+      "bytes": 4167
+    },
+    "leaderboard_comparison.png": {
+      "sha256": "ffd1eafead002309a0d4c5d6c77408fb0b01eca20db7870cab98b371a3281c97",
+      "bytes": 85215
+    },
+    "internal_external_comparison.png": {
+      "sha256": "e9b20d70574785ab2ea5867f7d57bc0596d2d5e85752bfe40a0bd1b93816b5b1",
+      "bytes": 111886
+    },
+    "prediction_distribution_comparison.png": {
+      "sha256": "43f92459e4ae7316e32ce1506bf274cb98967ab7b00f2cf839494ba90264d089",
+      "bytes": 128319
+    }
+  }
+}

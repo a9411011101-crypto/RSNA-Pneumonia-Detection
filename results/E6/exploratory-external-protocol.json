@@ -1,0 +1,50 @@
+{
+  "protocol": "e6-joint-exploratory-v1",
+  "authorization": "2026-12-10",
+  "budget": {
+    "total": 8,
+    "used": 4
+  },
+  "order": {
+    "5": "P1",
+    "6": "A_T2",
+    "7": "background_fp",
+    "8": "final_integration"
+  },
+  "bindings_sha256": {
+    "results/E6/heterogeneous-rescue-proposal.md": "2b3fc1510b7e0c418f0717a30c3f97c64ddaffbd9994cbeaeb59b8c56d52517f",
+    "results/E6/p1-calibration.json": "2e03d6b2e550459c08114f4da4a3230d4d9cfcb3580669ca476e801f326a4bbc",
+    "results/E6/exploratory-external-plan.md": "844c0b91757586fc00b9cc20c0e66c8e906d43a4b8eb36b6867b59a6f20c7d64",
+    "results/E6/tta-consistency-protocol.md": "bacdecaaa6bcd3360120989a65126ecaecb8f98bf324306b84f7e17412d97e4d",
+    "results/E7/round2/soft_nms_last_freeze.json": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+    "results/E7/round2/soft_nms_score_freeze.json": "582ca3710417d685d0eddca2602e1d0b0d88359a1831340bb1b84b824b54f17f",
+    "results/E3/phase2/manifest.json": "139239fcb2bc3c1b9a12f1a75bbb90d79434d149060378f66499bda1c32254b0"
+  },
+  "P1": {
+    "baseline": "B",
+    "control": "same-intervention E2 confidence",
+    "calibration": "reuse formal result"
+  },
+  "A_T2": {
+    "baseline": "A",
+    "T1": ".95*s + .025",
+    "T2": ".95*s + .05*r",
+    "matching": "src.e6_tta.match",
+    "A_policy": "frozen A",
+    "coordinates": "original E1 boxes"
+  },
+  "evaluation": {
+    "holdout": "E3 fixed 2669; one frozen evaluation per candidate",
+    "bootstrap": {
+      "draws": 20000,
+      "seed": 42,
+      "paired_stratified": true
+    },
+    "external": "Stage 2 3000 sample-order IDs; validate both CSVs before either manual upload"
+  },
+  "pending_private_bindings": [
+    "E2 Stage 2 batch files",
+    "E1 official horizontal flip Calibration/Holdout/Test batches",
+    "candidate CSV SHA-256 values"
+  ]
+}

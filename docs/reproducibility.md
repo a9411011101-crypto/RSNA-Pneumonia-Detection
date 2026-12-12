@@ -1,5 +1,29 @@
 # Colab、GitHub 與 Google Drive
 
+## 資料切分與隔離
+
+![B：共同患者切分、Train-only 開發及外部隔離](figures/b-data-isolation.svg)
+
+圖 B 分開歷史策略驗證與重訓 Validation。Test 獨立列示，禁止依外部分數回搜。共同名單與樣本數見 [E1 Manifest](../results/E1/report-manifest.json)；子研究見 [E3](../results/E3/README.md)、[E5-B](../results/E5/README.md)、[E7 Pilot](../results/E7/round2/quality-pilot-results.md)及 [FE-SMALL](../results/E6/fe-small-results.md)。
+
+## 模型訓練與技術架構
+
+![C：從 Stage 2 DICOM 到 Validation 與 Test](figures/c-training-architecture.svg)
+
+圖 C 的 batch 32 為 E1 訓練，batch 16 為雙視角推論。重訓與歷史 checkpoint 分開追溯；正式重訓已完成，方法與可重現性限制見 [Phase 8B](formal-research-audit-phase8b.md)。 [訓練設定](../results/E1/report-manifest.json) · [正式 Notebook 入口](final-notebook.md)
+
+## 歷史重現紀錄
+
+E7-R2 雙候選協議先於 Holdout 提交。重現使用正式封存與固定 split。 [正式驗收](../results/E7/round2/soft-nms-dual-holdout.md)
+
+E7 Quality Pilot v1.2 於 CLI subprocess 內加入 NumPy AP 積分相容層。依賴、模型與計分規則維持。Preflight 與 GPU runtime 回執記錄 NumPy 版本及積分模式。實作變更後須使用新 Run、核對既有 SSD 來源，再從 epoch 0 重做失敗的 Smoke。 [版本化操作手冊](../results/E7/round2/learned-quality-pilot-runbook.md)
+
+Plan B 目前以 [E7-R1 後續驗收](../results/E7/round1/external-acceptance.md) 為現況入口。原凍結報告及 Manifest 照原樣保存。 [Round 2 私有來源](../results/E7/round1/round2-plan.md#來源就緒狀態) · [內部評分可靠性](internal-evaluation-reliability.md)
+
+E7 Round 2 另驗證 E4-H 私有封存、E1 對齊及固定切分。先保存協定，逐設定可驗證續作；空 Freeze 不進入 Holdout。 [正式 Round 2 證據與重現](../results/E7/round2/README.md)
+
+最新四項最佳值、正式來源及外部證據界線已更新；原 Freeze 與歷史圖保留。 [結案紀錄](../results/E7/round2/soft-nms-closure.md) · [圖表生成與維護驗收](visualization-index.md)
+
 | 位置 | 職責 |
 | --- | --- |
 | GitHub | 保存程式、設定、實驗紀錄、可公開指標與圖表 |
@@ -91,7 +115,7 @@ Albumentations 固定使用 2.0.8，啟動前核對 Blur、MedianBlur、ToGray�
 | 泛化能力與錯誤分析 | 保留既有內部錯誤分析與 E1 Kaggle 分數回報。跨實驗外部泛化未驗收。 |
 | E0～E4 統一重新評分與結果確認 | 尚未執行。 |
 
-E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。 [E1 Replay 重播及獨立回執驗證指令](leaderboard-audit.md#私有-colab-重播與判讀)
+E5 已完成凍結 Holdout 及配對 Bootstrap。外部評估核對八份 CSV 與七張新官方截圖。Plan B 另用固定切分完成 E1 Oracle／S3 與凍結重疊抑制 Holdout。GPU 逐批與官方上傳位元查核仍有限，Official Metric Parity 及其他未關閉的 Research Audit Gate 沿用原判定。 [Round 1 重現與 Freeze](../results/E7/round1/README.md#私有資料與重現) · [正式外部驗收](../results/external/external_evaluation_findings.md) · [E1 Replay](leaderboard-audit.md#私有-colab-重播與判讀)
 
 ### Research Sprint｜最低資料完整性檢查
 
@@ -106,6 +130,10 @@ E5／E6 維持 Planned，研究方向見 [實驗總表](experiment-matrix.md)。
 | S2 | **INCONCLUSIVE（尚未提供資料範圍）** | 可沿用上述固定切分與來源回執。S2 的輸入、選擇規則及資料隔離要求需依其已有方案核對，未納入本次啟動判定。 |
 
 **E5 最小隔離方案。** 在確認分類器 Train-only 來源及逐影像分數可按同一 ID 對齊後，重用 E3 已凍結的 2,668／2,669 分割。以相同 E1 detector-only 作對照，先凍結搜尋網格、主要指標和 Recall 約束。融合強度與門檻只用校準集挑選。保留集一次性測試凍結方法，並報背景 FP、漏檢及 AP。該保留集已用於先前報告，屬內部確認，無法提供全新獨立測試證據。若確認保有任何 Test 資料，也不得在 E5 中用作訓練、校準或選模。
+
+E5-B 按 Dataset Patient ID 核對 Stage 2 詳細類別與 Target。多框影像可有相同 ID 的多筆一致標籤，標籤衝突或成員不符會中止。診斷計數保存於私有 split manifest。新版 Notebook 的第 2 格會以新 ZIP 隔離載入程式並清除舊版 `src` 模組快取。 [E5-B 查核與操作](../experiments/E5.md#colab-preflight-修正2026-12-09)
+
+原版正式 Run 沿用 `e543a34`；驗收可用新版唯讀 `verify_run(output, private_split)`，只核對封存與成員，無須使用 GPU。真實結果已獨立核對封存分數與 E3 切分。補入後已核對原始 `train_split.csv` SHA-256、Train 全集、與 Validation 互斥及分類器子切分重現。E5-C 正式執行已沿用整體、逐組、處理量與 ETA 規範。可執行 `python -m src.e5_fusion verify --output results/E5/calibration` 唯讀驗證凍結及表格；正式搜尋入口只接受與回執相同的 E1／E5-B ZIP、E1 評估回執和 E3 私有切分，已驗證的組別可安全重用。E5-D 以獨立 `src.e5_holdout` 核對 Commit `4c6ae4f`、五個凍結方法、E1／E3 與分類分數，先驗 S2 D0，再評固定 Holdout。每法與 Bootstrap 批次回執綁定來源及配置。正式中斷後重用了五法和前 3,750 個 draws。 [E5-D 驗收](../results/E5/README.md#e5-dcompleted正式內部-holdout) [E5-C 正式校準](../results/E5/README.md#e5-ccompletedcalibration-only) [E5-B 正式證據](../results/E5/README.md) · [即時進度規範](reporting-workflow.md#即時進度與完成回報)
 
 **S1 已有與待做。** 正式 E1 已有 IoU by threshold、TP IoU 分布及分組誤差，S1 可補同一 GT 的框面積比、寬高比及中心偏移，按 GT 大小分層，區分有候選但定位不足與無門檻以上候選。封存限制於既有後 NMS 座標與候選地板，無法揭示被抑制框、像素成因或 Hidden Test 真實 GT。若要正式推斷重縮框的效果，須先凍結校準與報告分割，另行核准。現有資料只需讀取正式 ZIP 與上層 Manifest，估計單機 CPU **1～5 分鐘**可做基本框級統計，**10～20 分鐘**含核對及報告整理，未實測，視 I/O、分層及輸出量而異。
 

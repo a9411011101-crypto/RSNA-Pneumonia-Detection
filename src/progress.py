@@ -54,3 +54,24 @@ def stage(name, detail=""):
         raise
     else:
         event(f"[{name}] OK in {perf_counter()-started:.2f}s{suffix}")
+
+
+@contextmanager
+def work_progress(name, total, *, unit="batch", enabled=True):
+    """Count completed work. Batch updates stay in the console, outside the journal."""
+    if not enabled:
+        yield lambda **metrics: None
+        return
+    from tqdm.auto import tqdm
+
+    with tqdm(total=total, desc=name, unit=unit, mininterval=1.0) as bar:
+        def advance(**metrics):
+            bar.set_postfix(metrics, refresh=False)
+            bar.update()
+
+        yield advance
+
+
+def remaining_time(seconds, remaining):
+    """Estimate time to the configured upper bound from completed units."""
+    return sum(seconds) / len(seconds) * remaining if seconds else None

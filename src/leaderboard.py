@@ -61,7 +61,7 @@ def stage2_ids(project, sample):
 
 
 def checkpoint_source(project, model, override=None):
-    if model == "E4-H":
+    if model in {"E4-R", "E4-H"}:
         root = project / "E4/training/formal-e4-v1"
         proof = root / "evaluation/protocol.json"
         if sha256(proof) != E4_PROTOCOL_SHA:
@@ -237,12 +237,12 @@ def revision(asserted):
 def detector_for(model, weight, project):
     import torch
     from ultralytics import YOLO
-    if model != "E4-H":
+    if model not in {"E4-R", "E4-H"}:
         return YOLO(str(weight))
     from .e4_train import load
-    folder = project / "E4/training/formal-e4-v1/E4-H"
+    folder = project / "E4/training/formal-e4-v1" / model
     if weight.resolve() != (folder / "epoch-5.pt").resolve():
-        raise ValueError("E4-H requires the formal epoch-5 checkpoint next to its private receipt")
+        raise ValueError(f"{model} requires the formal epoch-5 checkpoint next to its private receipt")
     protocol = read_json(folder / "protocol.json")
     if (protocol.get("run_id"), protocol.get("arm"), protocol.get("formal")) != ("formal-e4-v1", model, True):
         raise ValueError("Invalid formal E4-H training protocol")

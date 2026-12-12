@@ -1,0 +1,247 @@
+{
+  "run_id": "e6-p2-calibration-v1",
+  "partition": "Calibration",
+  "images": 2668,
+  "proposal_commit": "b43db99e812cdded0be635a38a9ae581c907520b",
+  "rule": {
+    "donor_gt": 0.1,
+    "support_gt": 0.1,
+    "area_le": 46255.3333,
+    "A_iou_lt": 0.2,
+    "full_E1_iou_lt": 0.5,
+    "mutual_iou_ge": 0.5,
+    "max_added": 1
+  },
+  "A_policy": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.05,
+    "tie_break": "ascending original candidate index"
+  },
+  "size_cutoffs": [
+    46255.333333333336,
+    88339.0
+  ],
+  "source": {
+    "split": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+    "E1_predictions": "0dc4e841827fa968cc8aa08a812bad7ec1b61144752e6883789ddda9081b7049",
+    "E1_checkpoint": "bceac1dafe1151c35173cbfdfbe5cd4220c866e304e9b6cb09ab2771508218c8"
+  },
+  "E2_source": {
+    "predictions_sha256": "2405c877b4f6e589a9e093f919f6e6d066c612e45e6e8f50d5f175e10380efdf",
+    "manifest_sha256": "139239fcb2bc3c1b9a12f1a75bbb90d79434d149060378f66499bda1c32254b0",
+    "checkpoint_sha256": "28addde7606d518c9318975c2364e2deb4ebede8cdc7cfc57f4060a5e919aa6b",
+    "candidate_boxes": 50432,
+    "calibration_archive_bytes": 5430083,
+    "historical_timing": {
+      "images": 2668,
+      "seconds_this_invocation": 48.592407058999925,
+      "includes_io_and_possible_batch_reuse": true,
+      "merged_reused": false
+    }
+  },
+  "E4_source": {
+    "predictions_sha256": "2e900b0deaaa19f938260572483f7ea185fbec15a2f86ee3a264d2b2d1d6465f",
+    "manifest_sha256": "e3cb926af63f546726503727da02191848ad437b51e1ee1edb2f05c663ba65ce",
+    "checkpoint_sha256": "48c00870a3f4e0b8bed80a55e5550c2d71cb67c727fd4d83c4f612605d34e4eb"
+  },
+  "freeze_sha256": {
+    "A": "cd5fbc377e8c0598d8a902d6e1622cd7ac0bc52a62ce25242ab5138f522fd667",
+    "B": "582ca3710417d685d0eddca2602e1d0b0d88359a1831340bb1b84b824b54f17f"
+  },
+  "a_parity": true,
+  "reports": {
+    "A": {
+      "ap": 0.19429279879979997,
+      "iou_ap": {
+        "0.40": 0.2693504472967717,
+        "0.45": 0.25499805523142743,
+        "0.50": 0.23765071956437184,
+        "0.55": 0.21081291326332166,
+        "0.60": 0.19166805578707563,
+        "0.65": 0.16582208145802077,
+        "0.70": 0.13482247041173528,
+        "0.75": 0.08921764738567538
+      },
+      "tp": 478,
+      "fp": 867,
+      "fn": 479,
+      "recall": 0.4994775339602926,
+      "precision": 0.3553903345724907,
+      "f1": 0.4152910512597741,
+      "fp_types": {
+        "Background": 414,
+        "Duplicate": 136,
+        "Localization": 265,
+        "Other": 52
+      },
+      "size": {
+        "Small": {
+          "gt": 337,
+          "tp": 67,
+          "recall": 0.19881305637982197
+        },
+        "Medium": {
+          "gt": 304,
+          "tp": 157,
+          "recall": 0.5164473684210527
+        },
+        "Large": {
+          "gt": 316,
+          "tp": 254,
+          "recall": 0.8037974683544303
+        }
+      }
+    },
+    "confidence_control": {
+      "ap": 0.19429279879979997,
+      "iou_ap": {
+        "0.40": 0.2693504472967717,
+        "0.45": 0.25499805523142743,
+        "0.50": 0.23765071956437184,
+        "0.55": 0.21081291326332166,
+        "0.60": 0.19166805578707563,
+        "0.65": 0.16582208145802077,
+        "0.70": 0.13482247041173528,
+        "0.75": 0.08921764738567538
+      },
+      "tp": 478,
+      "fp": 867,
+      "fn": 479,
+      "recall": 0.4994775339602926,
+      "precision": 0.3553903345724907,
+      "f1": 0.4152910512597741,
+      "fp_types": {
+        "Background": 414,
+        "Duplicate": 136,
+        "Localization": 265,
+        "Other": 52
+      },
+      "size": {
+        "Small": {
+          "gt": 337,
+          "tp": 67,
+          "recall": 0.19881305637982197
+        },
+        "Medium": {
+          "gt": 304,
+          "tp": 157,
+          "recall": 0.5164473684210527
+        },
+        "Large": {
+          "gt": 316,
+          "tp": 254,
+          "recall": 0.8037974683544303
+        }
+      }
+    },
+    "P2": {
+      "ap": 0.19429279879979997,
+      "iou_ap": {
+        "0.40": 0.2693504472967717,
+        "0.45": 0.25499805523142743,
+        "0.50": 0.23765071956437184,
+        "0.55": 0.21081291326332166,
+        "0.60": 0.19166805578707563,
+        "0.65": 0.16582208145802077,
+        "0.70": 0.13482247041173528,
+        "0.75": 0.08921764738567538
+      },
+      "tp": 478,
+      "fp": 867,
+      "fn": 479,
+      "recall": 0.4994775339602926,
+      "precision": 0.3553903345724907,
+      "f1": 0.4152910512597741,
+      "fp_types": {
+        "Background": 414,
+        "Duplicate": 136,
+        "Localization": 265,
+        "Other": 52
+      },
+      "size": {
+        "Small": {
+          "gt": 337,
+          "tp": 67,
+          "recall": 0.19881305637982197
+        },
+        "Medium": {
+          "gt": 304,
+          "tp": 157,
+          "recall": 0.5164473684210527
+        },
+        "Large": {
+          "gt": 316,
+          "tp": 254,
+          "recall": 0.8037974683544303
+        }
+      }
+    }
+  },
+  "transitions": {
+    "P2_vs_A": {
+      "gain": 0,
+      "loss": 0
+    },
+    "confidence_control_vs_A": {
+      "gain": 0,
+      "loss": 0
+    },
+    "P2_vs_control": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "donor_attribution": {},
+  "counts": {
+    "interventions": 0,
+    "different_boxes": 0
+  },
+  "bootstrap": {
+    "draws": 20000,
+    "seed": 42,
+    "intervals": {
+      "P2_vs_A": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci97_5": [
+          0.0,
+          0.0
+        ]
+      },
+      "P2_vs_control": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci97_5": [
+          0.0,
+          0.0
+        ]
+      },
+      "control_vs_A": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci97_5": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "delta_ap": {
+    "P2_vs_A": 0.0,
+    "P2_vs_control": 0.0,
+    "control_vs_A": 0.0
+  },
+  "policy": "No-Go",
+  "control_pass": false,
+  "deployment_gate_pass": false,
+  "verdict": "No-Go",
+  "wall_seconds": 3.642532800004119
+}

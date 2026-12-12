@@ -1,0 +1,25 @@
+{
+  "run_id": "e7-r2-linear-soft-nms-final-v1",
+  "status": "calibration_go_frozen_pending_holdout_authorization",
+  "partition": "E3 fixed calibration",
+  "inference": {
+    "source_nms_iou": 0.7,
+    "candidate_entry_confidence_strict_gt": 0.1,
+    "linear_decay_iou_strict_gt": 0.5,
+    "final_confidence_strict_gt": 0.05,
+    "tie_break": "ascending original candidate index"
+  },
+  "baseline": {
+    "method": "E7-R1",
+    "overlap_iou": 0.66
+  },
+  "comparison": "frozen 0.05 vs E7-R1",
+  "calibration_input_sha256": "0dc4e841827fa968cc8aa08a812bad7ec1b61144752e6883789ddda9081b7049",
+  "phase1_split_sha256": "7916f558016fa63f5924e596a9adb68a1088984de144166eca4531ffd513f366",
+  "files": {
+    "soft_nms_last.py": "d1d118e4697c65a601387155ec7d6b431e1bf6d4f7fc215fb013d9caadab1dd4",
+    "soft_nms_last_protocol.json": "81d3b3ca5067333fde0575e5ddd6a62f6d022e6f1a636e012d36bebe1f3bc509",
+    "soft_nms_last_summary.json": "ccc75ddbdad40e18dcfad6f9eeea87a340d060001cea76302ff230353eb46d0c",
+    "nms_archive_summary.json": "301046fe29027bbac96185b36a397a286a2f24ae1b6436a3e5a7cd01bfca5deb"
+  }
+}

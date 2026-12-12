@@ -1,0 +1,9 @@
+{
+  "run_id": "e7-learned-quality-e1-transfer-holdout-v1",
+  "authorized_freeze_source_commit": "4af80cf7a0081d9e29c52d7b5cc09b19ca4f480b",
+  "candidate": "only frozen w=0.05",
+  "primary": "Transfer minus Soft-NMS A",
+  "descriptive": ["Soft-NMS B", "E7-R1", "E1"],
+  "bootstrap": {"draws": 20000, "seed": 42, "unit": "dataset Patient ID", "strata": "three original study groups", "method": "shared resampling indices, stratified with replacement; percentile 95% CI", "multiplicity": "one primary contrast; no significance claims for descriptive contrasts"},
+  "decision": "Use the frozen Calibration numerical Go/Conditional thresholds unchanged on Holdout. To support superiority additionally require positive primary 95% lower bound. Keep A as Balanced Research Best for this evaluation; any deployment or Kaggle decision requires separate authorization. Close this search after the fixed comparison."
+}

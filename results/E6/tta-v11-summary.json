@@ -1,0 +1,327 @@
+{
+  "intervals": [
+    {
+      "n": 1000,
+      "ci95": [
+        -0.05172413793103448,
+        0.15721428571428564
+      ],
+      "ci975": [
+        -0.05942647058823529,
+        0.18109165424739201
+      ]
+    },
+    {
+      "n": 1000,
+      "ci95": [
+        -0.01083210184311152,
+        0.03286758889670336
+      ],
+      "ci975": [
+        -0.014215611269520168,
+        0.03475328472717172
+      ]
+    }
+  ],
+  "research": false,
+  "competition": false,
+  "guards": false,
+  "paired_background": 8383,
+  "unpaired_tp": 13,
+  "unpaired_small_tp": 10,
+  "sha256": {
+    "summary.json": "4aeefb46734e7642c571aa2c4a5b69cb212293d01358f03a72548fd93bc97731",
+    "identity-smoke-diagnostics.json": "7cca241948443b7045541019d31eec9bfa18b62b900250e6e37cc0e7e10e0216",
+    "rsna-e6-tta-pilot-v1.1.zip": "e675f95878fa0e89c8cda89c56e613e105d6970a924496179d1944f93e85fdbe"
+  },
+  "arms": {
+    "T0": {
+      "candidate_ap": 0.28140600082078515,
+      "high_ap": 0.20634159664544535,
+      "detection": {
+        "ap": 0.15299382716049384,
+        "iou_ap": {
+          "0.40": 0.20462962962962963,
+          "0.45": 0.19425925925925927,
+          "0.50": 0.18006172839506174,
+          "0.55": 0.17265432098765432,
+          "0.60": 0.16030864197530864,
+          "0.65": 0.13635802469135802,
+          "0.70": 0.10660493827160493,
+          "0.75": 0.06907407407407407
+        },
+        "tp": 99,
+        "fp": 111,
+        "fn": 290,
+        "recall": 0.2544987146529563,
+        "precision": 0.4714285714285714,
+        "f1": 0.330550918196995,
+        "fp_types": {
+          "Background": 41,
+          "Duplicate": 15,
+          "Localization": 50,
+          "Other": 5
+        },
+        "size": {
+          "Small": {
+            "gt": 145,
+            "tp": 3,
+            "recall": 0.020689655172413793
+          },
+          "Medium": {
+            "gt": 119,
+            "tp": 21,
+            "recall": 0.17647058823529413
+          },
+          "Large": {
+            "gt": 125,
+            "tp": 75,
+            "recall": 0.6
+          }
+        }
+      },
+      "budget": {
+        "0.05": {
+          "hits": 5,
+          "true_positives": 60,
+          "recall": 0.08333333333333333,
+          "background_fp": 7,
+          "background_budget": 7,
+          "small_hits": 0
+        },
+        "0.1": {
+          "hits": 14,
+          "true_positives": 60,
+          "recall": 0.23333333333333334,
+          "background_fp": 14,
+          "background_budget": 14,
+          "small_hits": 1
+        }
+      },
+      "subgroups": {
+        "low": {
+          "ap": 0.17989940246365052,
+          "positive": 60,
+          "negative": 406
+        },
+        "small_vs_background": {
+          "ap": 0.056820013651211386,
+          "positive": 121,
+          "negative": 11718
+        },
+        "Duplicate": {
+          "ap": 0.5609553717565343,
+          "positive": 360,
+          "negative": 1770
+        },
+        "Localization": {
+          "ap": 0.43122880347937853,
+          "positive": 360,
+          "negative": 7089
+        },
+        "Normal": {
+          "ap": 0.8784685723806083,
+          "positive": 360,
+          "negative": 1780
+        },
+        "No Lung Opacity / Not Normal": {
+          "ap": 0.46610119400359823,
+          "positive": 360,
+          "negative": 9938
+        }
+      }
+    },
+    "T1": {
+      "candidate_ap": 0.28140600082078515,
+      "high_ap": 0.20634159664544535,
+      "detection": {
+        "ap": 0.15265879953379952,
+        "iou_ap": {
+          "0.40": 0.21037296037296035,
+          "0.45": 0.19533799533799534,
+          "0.50": 0.18135198135198136,
+          "0.55": 0.17173659673659675,
+          "0.60": 0.15658508158508158,
+          "0.65": 0.13438228438228436,
+          "0.70": 0.1039044289044289,
+          "0.75": 0.0675990675990676
+        },
+        "tp": 117,
+        "fp": 168,
+        "fn": 272,
+        "recall": 0.30077120822622105,
+        "precision": 0.4105263157894737,
+        "f1": 0.34718100890207715,
+        "fp_types": {
+          "Background": 64,
+          "Duplicate": 25,
+          "Localization": 71,
+          "Other": 8
+        },
+        "size": {
+          "Small": {
+            "gt": 145,
+            "tp": 5,
+            "recall": 0.034482758620689655
+          },
+          "Medium": {
+            "gt": 119,
+            "tp": 27,
+            "recall": 0.226890756302521
+          },
+          "Large": {
+            "gt": 125,
+            "tp": 85,
+            "recall": 0.68
+          }
+        }
+      },
+      "budget": {
+        "0.05": {
+          "hits": 5,
+          "true_positives": 60,
+          "recall": 0.08333333333333333,
+          "background_fp": 7,
+          "background_budget": 7,
+          "small_hits": 0
+        },
+        "0.1": {
+          "hits": 14,
+          "true_positives": 60,
+          "recall": 0.23333333333333334,
+          "background_fp": 14,
+          "background_budget": 14,
+          "small_hits": 1
+        }
+      },
+      "subgroups": {
+        "low": {
+          "ap": 0.17989940246365052,
+          "positive": 60,
+          "negative": 406
+        },
+        "small_vs_background": {
+          "ap": 0.056820013651211386,
+          "positive": 121,
+          "negative": 11718
+        },
+        "Duplicate": {
+          "ap": 0.5609553717565343,
+          "positive": 360,
+          "negative": 1770
+        },
+        "Localization": {
+          "ap": 0.43122880347937853,
+          "positive": 360,
+          "negative": 7089
+        },
+        "Normal": {
+          "ap": 0.8784685723806083,
+          "positive": 360,
+          "negative": 1780
+        },
+        "No Lung Opacity / Not Normal": {
+          "ap": 0.46610119400359823,
+          "positive": 360,
+          "negative": 9938
+        }
+      }
+    },
+    "T2": {
+      "candidate_ap": 0.28593104237333977,
+      "high_ap": 0.2055238161815189,
+      "detection": {
+        "ap": 0.16413288288288289,
+        "iou_ap": {
+          "0.40": 0.2328265765765766,
+          "0.45": 0.21661036036036033,
+          "0.50": 0.19831081081081078,
+          "0.55": 0.186768018018018,
+          "0.60": 0.16689189189189188,
+          "0.65": 0.13980855855855856,
+          "0.70": 0.10501126126126126,
+          "0.75": 0.06683558558558558
+        },
+        "tp": 134,
+        "fp": 207,
+        "fn": 255,
+        "recall": 0.3444730077120823,
+        "precision": 0.39296187683284456,
+        "f1": 0.36712328767123287,
+        "fp_types": {
+          "Background": 81,
+          "Duplicate": 32,
+          "Localization": 87,
+          "Other": 7
+        },
+        "size": {
+          "Small": {
+            "gt": 145,
+            "tp": 11,
+            "recall": 0.07586206896551724
+          },
+          "Medium": {
+            "gt": 119,
+            "tp": 31,
+            "recall": 0.2605042016806723
+          },
+          "Large": {
+            "gt": 125,
+            "tp": 92,
+            "recall": 0.736
+          }
+        }
+      },
+      "budget": {
+        "0.05": {
+          "hits": 8,
+          "true_positives": 60,
+          "recall": 0.13333333333333333,
+          "background_fp": 7,
+          "background_budget": 7,
+          "small_hits": 1
+        },
+        "0.1": {
+          "hits": 15,
+          "true_positives": 60,
+          "recall": 0.25,
+          "background_fp": 14,
+          "background_budget": 14,
+          "small_hits": 1
+        }
+      },
+      "subgroups": {
+        "low": {
+          "ap": 0.23671070602536806,
+          "positive": 60,
+          "negative": 406
+        },
+        "small_vs_background": {
+          "ap": 0.054919929505835276,
+          "positive": 121,
+          "negative": 11718
+        },
+        "Duplicate": {
+          "ap": 0.5725334020936012,
+          "positive": 360,
+          "negative": 1770
+        },
+        "Localization": {
+          "ap": 0.4329602463601044,
+          "positive": 360,
+          "negative": 7089
+        },
+        "Normal": {
+          "ap": 0.8372220154088577,
+          "positive": 360,
+          "negative": 1780
+        },
+        "No Lung Opacity / Not Normal": {
+          "ap": 0.46672965053664855,
+          "positive": 360,
+          "negative": 9938
+        }
+      }
+    }
+  }
+}

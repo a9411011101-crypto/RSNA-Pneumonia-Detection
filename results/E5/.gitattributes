@@ -1,0 +1,3 @@
+holdout/*.json text eol=lf
+holdout/*.csv text eol=lf
+plot_holdout.py text eol=lf

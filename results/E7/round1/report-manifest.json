@@ -1,0 +1,25 @@
+{
+  "run_id": "e7-round1-e1-refinement-v1",
+  "files": {
+    "calibration.json": {
+      "sha256": "5d182ad347e5980c278c5e05384092340814c82e6bdacbd7000687650c8738ee",
+      "bytes": 31599
+    },
+    "confirmation.json": {
+      "sha256": "7db1eefea17f39a15aa5afe0e48a53aabf3a496b448d25eb8a0080ce1f402936",
+      "bytes": 29755
+    },
+    "plot_round1.py": {
+      "sha256": "7ff920360627591799aae72773fc1fad4073ba35ad14c3136eed185d9747f2c6",
+      "bytes": 3057
+    },
+    "README.md": {
+      "sha256": "037b09fff04378d3b8dfd0ac68ae9b2042958c1bac5f63608a95724ab2ef2e00",
+      "bytes": 4325
+    },
+    "round1_evidence.png": {
+      "sha256": "372181b2d325fc2b5e22914a1bb09b87bfe4203e460dd5fa70e8c18665cef6bc",
+      "bytes": 190713
+    }
+  }
+}

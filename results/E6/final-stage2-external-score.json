@@ -1,0 +1,41 @@
+{
+  "run_id": "e6-final-stage2-pair-v1",
+  "submissions": [
+    {
+      "sequence": 7,
+      "variant": "T1",
+      "filename": "E6-E1-A-T1-stage2.csv",
+      "csv_sha256": "8966b34f4de739a79c067ced938b2024238ac4b9362378f814a0d5ea77c911d8",
+      "public": "0.07936",
+      "private": "0.13425",
+      "calibration_ap": "0.182003",
+      "holdout_ap": "0.204214",
+      "status": "Complete (after deadline)",
+      "evaluation": "exploratory"
+    },
+    {
+      "sequence": 8,
+      "variant": "D3",
+      "filename": "E6-TTA-TFM01-D3-stage2.csv",
+      "csv_sha256": "9656bd579c70215b78c9ae28c87fc6a049fec3b9b521aad5e1cd5f3caa92b645",
+      "public": "0.07465",
+      "private": "0.14161",
+      "calibration_ap": "0.175053",
+      "holdout_ap": null,
+      "status": "Complete (after deadline)",
+      "evaluation": "exploratory"
+    }
+  ],
+  "screenshot": {
+    "path": "_inbox/E6/final-stage2-pair-v1/kaggle-final-pair-original.png",
+    "sha256": "35302ef16e53b88f910cec28af041c4312e52ee3541213bb22b0b6e41fd66218",
+    "visual_check": "PASS: filenames, scores and status"
+  },
+  "joint_freeze_sha256": "62c727b14f1f20c8c8f346cebf3dc46e0722ec1969856d61ce040ee00050bac1",
+  "export_receipt_sha256": "8bf138685f0d06616307ff4b3449be34ee6771f4a8747c34322b97f5a30988c5",
+  "server_bytes": "INCONCLUSIVE",
+  "submission_id": "INCONCLUSIVE",
+  "absolute_submission_time": "INCONCLUSIVE",
+  "used": 8,
+  "remaining": 0
+}

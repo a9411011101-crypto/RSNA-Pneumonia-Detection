@@ -1,0 +1,35 @@
+{
+  "run_id": "calibration-e5c-v1",
+  "status": "COMPLETED_CALIBRATION_ONLY",
+  "holdout_status": "LOCKED_NOT_EVALUATED",
+  "files": {
+    "search_protocol.json": {
+      "sha256": "d38f9dcbebff68ad965e9de74f1ee41c511b441031283b4e7954d1f854a52ffa",
+      "bytes": 2183
+    },
+    "calibration_results.json": {
+      "sha256": "17e504707424c0526fd90addd9c6bdefffea3da689b581a851de162f23956281",
+      "bytes": 81023
+    },
+    "calibration_sweep.csv": {
+      "sha256": "3035a401f807154998462ee773debf6056968443ff5c26205b5fe38a31ddf0fd",
+      "bytes": 28186
+    },
+    "freeze_manifest.json": {
+      "sha256": "76fce9556c26a0d2f89483bd604442977ff8c207b374490f91a7059ce582899f",
+      "bytes": 2580
+    },
+    "calibration_summary.png": {
+      "sha256": "b3e8e67e5bd910f1555e370cafc0e1e1755c4014a18be36da37451bc2111362d",
+      "bytes": 174888
+    },
+    "parameter_sensitivity.png": {
+      "sha256": "49119576e4d20dc6a043cde3a3e1ee225387b10d7fe844ebd2ebabeef03ef6bc",
+      "bytes": 207589
+    },
+    "../plot_calibration.py": {
+      "sha256": "739301699778f62fa5a9a74e0225ee9865393053d17ca1e331cc7e19cef2d4b8",
+      "bytes": 4269
+    }
+  }
+}

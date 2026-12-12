@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="315" viewBox="0 0 720 315" role="img" aria-labelledby="title">
+<title id="title">E6 Calibration：原圖與翻轉封存之外的候選覆蓋</title>
+<rect width="720" height="315" fill="#f6f3ef"/>
+<g fill="#343d42" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="17">
+<text x="28" y="38" font-size="24">原圖與翻轉封存之外的候選覆蓋</text>
+<text x="28" y="65">Calibration｜2,668 張｜GT 去重｜實心段為 Small</text>
+<text x="28" y="105">E2　IoU &gt;0.50</text><text x="28" y="148">E4-H　IoU &gt;0.50</text>
+<text x="28" y="191">E2　IoU &gt;0.65</text><text x="28" y="234">E4-H　IoU &gt;0.65</text>
+<text x="28" y="283">候選定位覆蓋上限，正式一對一命中須另行驗證。</text>
+</g>
+<rect x="225" y="90" width="80" height="20" rx="3" fill="#c7d0c4"/><rect x="225" y="90" width="60" height="20" rx="3" fill="#728d83"/><text x="318" y="106" fill="#343d42" font-family="sans-serif" font-size="17">8 (6)</text>
+<rect x="225" y="133" width="120" height="20" rx="3" fill="#c7d0c4"/><rect x="225" y="133" width="100" height="20" rx="3" fill="#728d83"/><text x="358" y="149" fill="#343d42" font-family="sans-serif" font-size="17">12 (10)</text>
+<rect x="225" y="176" width="280" height="20" rx="3" fill="#c7d0c4"/><rect x="225" y="176" width="190" height="20" rx="3" fill="#728d83"/><text x="518" y="192" fill="#343d42" font-family="sans-serif" font-size="17">28 (19)</text>
+<rect x="225" y="219" width="350" height="20" rx="3" fill="#c7d0c4"/><rect x="225" y="219" width="200" height="20" rx="3" fill="#728d83"/><text x="588" y="235" fill="#343d42" font-family="sans-serif" font-size="17">35 (20)</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="944" viewBox="0 0 660 944" role="img" aria-label="Stage 2｜外部成績總覽">
+<title>Stage 2｜外部成績總覽</title>
+<rect width="660" height="944" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif">
+<text x="24" y="38" font-size="26" font-weight="700" fill="#273237" text-anchor="start">Stage 2｜外部成績總覽</text>
+<text x="24" y="68" font-size="17" font-weight="400" fill="#273237" text-anchor="start">Hidden Test 3,000 張｜Public／Private Score｜歷史提交與回報</text>
+<text x="24" y="103" font-size="16" font-weight="700" fill="#273237" text-anchor="start">方法</text>
+<text x="230" y="103" font-size="16" font-weight="700" fill="#617c91" text-anchor="start">Public</text>
+<text x="456" y="103" font-size="16" font-weight="700" fill="#657a5d" text-anchor="start">Private</text>
+<text x="24" y="132" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E0 Historical †</text>
+<rect x="230" y="130" width="43.648" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="137" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.05952</text>
+<rect x="456" y="130" width="86.255" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="137" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.11762</text>
+<text x="24" y="162" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E0-Rerun</text>
+<rect x="230" y="160" width="26.730" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="167" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.03645</text>
+<rect x="456" y="160" width="75.702" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="167" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.10323</text>
+<text x="24" y="192" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E1 †</text>
+<rect x="230" y="190" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="197" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="190" width="90.178" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="197" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12297</text>
+<text x="24" y="222" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E2</text>
+<rect x="230" y="220" width="60.815" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="227" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.08293</text>
+<rect x="456" y="220" width="87.061" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="227" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.11872</text>
+<text x="24" y="252" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E4-R</text>
+<rect x="230" y="250" width="39.717" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="257" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.05416</text>
+<rect x="456" y="250" width="91.813" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="257" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12520</text>
+<text x="24" y="282" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E4-H</text>
+<rect x="230" y="280" width="45.943" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="287" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.06265</text>
+<rect x="456" y="280" width="94.468" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="287" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12882</text>
+<text x="24" y="312" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E5-F1</text>
+<rect x="230" y="310" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="317" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="310" width="89.899" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="317" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12259</text>
+<text x="24" y="342" font-size="16" font-weight="700" fill="#7a5071" text-anchor="start">E5-F2</text>
+<text x="24" y="357" font-size="11.5" font-weight="400" fill="#7a5071" text-anchor="start">Public Best</text>
+<rect x="230" y="340" width="66.924" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="347" font-size="16" font-weight="700" fill="#273237" text-anchor="start">0.09126</text>
+<rect x="456" y="340" width="90.149" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="347" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12293</text>
+<text x="24" y="372" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E5-F3</text>
+<rect x="230" y="370" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="377" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="370" width="90.347" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="377" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12320</text>
+<text x="24" y="402" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E7-R1</text>
+<rect x="230" y="400" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="407" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="400" width="95.546" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="407" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.13029</text>
+<text x="24" y="432" font-size="16" font-weight="700" fill="#65764f" text-anchor="start">A</text>
+<text x="24" y="447" font-size="11.5" font-weight="400" fill="#65764f" text-anchor="start">Balanced Research Best</text>
+<rect x="230" y="430" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="437" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="430" width="95.157" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="437" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.12976</text>
+<text x="24" y="462" font-size="16" font-weight="700" fill="#775780" text-anchor="start">B</text>
+<text x="24" y="477" font-size="11.5" font-weight="400" fill="#775780" text-anchor="start">探索 Holdout AP 最佳；原 No-Go</text>
+<rect x="230" y="460" width="40.737" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="467" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.05555</text>
+<rect x="456" y="460" width="98.318" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="467" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.13407</text>
+<text x="24" y="492" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">LQ 0.05</text>
+<rect x="230" y="490" width="40.737" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="497" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.05555</text>
+<rect x="456" y="490" width="96.631" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="497" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.13177</text>
+<text x="24" y="522" font-size="16" font-weight="700" fill="#516e84" text-anchor="start">P1</text>
+<text x="24" y="537" font-size="11.5" font-weight="400" fill="#516e84" text-anchor="start">定點救援探索</text>
+<rect x="230" y="520" width="40.737" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="527" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.05555</text>
+<rect x="456" y="520" width="102.381" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="527" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.13961</text>
+<text x="24" y="552" font-size="16" font-weight="700" fill="#57797d" text-anchor="start">T2</text>
+<text x="24" y="567" font-size="11.5" font-weight="400" fill="#57797d" text-anchor="start">前 Private Best</text>
+<rect x="230" y="550" width="47.102" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="557" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.06423</text>
+<rect x="456" y="550" width="103.136" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="557" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.14064</text>
+<text x="24" y="582" font-size="16" font-weight="700" fill="#8a524f" text-anchor="start">T1</text>
+<text x="24" y="597" font-size="11.5" font-weight="400" fill="#8a524f" text-anchor="start">固定分數位移對照</text>
+<rect x="230" y="580" width="58.197" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="587" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07936</text>
+<rect x="456" y="580" width="98.450" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="587" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.13425</text>
+<text x="24" y="612" font-size="16" font-weight="700" fill="#805b33" text-anchor="start">D3</text>
+<text x="24" y="627" font-size="11.5" font-weight="400" fill="#805b33" text-anchor="start">歷史 Private Best；Research Value</text>
+<rect x="230" y="610" width="54.743" height="6" rx="3" fill="#617c91"/>
+<text x="348" y="617" font-size="16" font-weight="400" fill="#273237" text-anchor="start">0.07465</text>
+<rect x="456" y="610" width="103.847" height="6" rx="3" fill="#657a5d"/>
+<text x="574" y="617" font-size="16" font-weight="700" fill="#273237" text-anchor="start">0.14161</text>
+<text x="24" y="646" font-size="15" font-weight="400" fill="#273237" text-anchor="start">† 研究者歷史回報；其餘為截圖佐證的賽後評估。</text>
+<text x="24" y="672" font-size="15" font-weight="400" fill="#273237" text-anchor="start">每條長條由 0 起算；Public 與 Private 採相同 0–0.15 尺度。</text>
+<text x="24" y="713" font-size="22" font-weight="700" fill="#273237" text-anchor="start">D3 歷史 Private 相較既有基準</text>
+<text x="24" y="743" font-size="16" font-weight="700" fill="#273237" text-anchor="start">基準</text>
+<text x="280" y="743" font-size="16" font-weight="700" fill="#273237" text-anchor="start">絕對分差</text>
+<text x="470" y="743" font-size="16" font-weight="700" fill="#273237" text-anchor="start">相對基準增幅</text>
+<text x="24" y="771" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E0 Historical †</text>
+<text x="280" y="771" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.02399</text>
+<text x="470" y="771" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+20.40%</text>
+<text x="24" y="800" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E0-Rerun</text>
+<text x="280" y="800" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.03838</text>
+<text x="470" y="800" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+37.18%</text>
+<text x="24" y="829" font-size="16" font-weight="400" fill="#59696e" text-anchor="start">E1 †</text>
+<text x="280" y="829" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.01864</text>
+<text x="470" y="829" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+15.16%</text>
+<text x="24" y="858" font-size="16" font-weight="400" fill="#516e84" text-anchor="start">P1</text>
+<text x="280" y="858" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.00200</text>
+<text x="470" y="858" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+1.43%</text>
+<text x="24" y="887" font-size="16" font-weight="400" fill="#57797d" text-anchor="start">T2</text>
+<text x="280" y="887" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.00097</text>
+<text x="470" y="887" font-size="16" font-weight="400" fill="#273237" text-anchor="start">+0.69%</text>
+<text x="24" y="920" font-size="15" font-weight="400" fill="#273237" text-anchor="start">分差僅描述歷史賽後結果；正式重訓為 Pending Formal Intake。</text>
+</g></svg>

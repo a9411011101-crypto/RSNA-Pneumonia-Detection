@@ -1,0 +1,83 @@
+{
+  "run_id": "resnet18-train-only-v1",
+  "training_commit": "e543a345f9e0e97672e2057876910263239bab49",
+  "status": "COMPLETED",
+  "audit": {
+    "archived_outputs": "PASS",
+    "independent_e1_train_membership": "PASS",
+    "development_raw_probabilities": "NOT EXPORTED",
+    "validation_scores": "PASS"
+  },
+  "source_zip_sha256": "91c581951bd0b3666e8738a2745ecaecdbac8c46fd3150a3568ea8fd0abddad9",
+  "training_manifest_sha256": "81bf199c92eeb209e60df292794e69d2c50cf5210d01986172a01995fece5446",
+  "prediction_manifest_sha256": "2149d6e94619dddd1c83869d21bed73139d309e961747b7d92d9c256791adada",
+  "history_sha256": "7c7b7c9144587827a44f420e210d3bca096df65c2c51b325aa19d2d471585545",
+  "best_checkpoint_sha256": "31277ec10711a0fbe3445c2a968dc57c203a35947638a0a0dd36e119ac78593a",
+  "classification_scores_sha256": "cfab8e12a9a672a76e772fd252779d6496006e60e30c2df15def5bd1c18a6f27",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "sklearn": "1.6.1",
+    "cuda": "13.0",
+    "gpu": "Tesla T4"
+  },
+  "best_epoch": 3,
+  "completed_epochs": 6,
+  "development_metrics": {
+    "roc_auc": 0.8830891281012199,
+    "pr_auc": 0.6961687970337818,
+    "precision": 0.5392156862745098,
+    "recall": 0.8004158004158004,
+    "specificity": 0.8010882708585247,
+    "f1": 0.6443514644351465,
+    "brier": 0.1368398313868687,
+    "confusion": [
+      [
+        2650,
+        658
+      ],
+      [
+        192,
+        770
+      ]
+    ]
+  },
+  "epoch_seconds_sum": 1431.7477200969997,
+  "peak_gpu_allocated_bytes": 1064502272,
+  "files": {
+    "epochs.csv": {
+      "sha256": "8f39552a58d23e656253b0910862da7294e357cb776c36bfeda961608bd5475d",
+      "bytes": 1578
+    },
+    "training_summary.png": {
+      "sha256": "5333f2ade3e4f01fe29c80b70d40f37e3616df7c4ed1d7fbbef4d1f8f39f9e02",
+      "bytes": 274496
+    },
+    "development_curves.png": {
+      "sha256": "80b315983245775ab91f7c099c2f206b468701f9d094b7de7eabaeded935cfd9",
+      "bytes": 230940
+    },
+    "plot_report.py": {
+      "sha256": "d79f48183161be6e721fa9036435b61b0cc64e04f30567fa695e7747194a2bef",
+      "bytes": 2064
+    }
+  },
+  "train_membership_verification": {
+    "train_sha256": "16eea941556340fc1e0c098db1b96fb3a72f30e113d5d29d0e5ef25083861040",
+    "official_train_unique": 21347,
+    "official_train_duplicates": 0,
+    "training_unique": 17077,
+    "development_unique": 4270,
+    "training_duplicates": 0,
+    "development_duplicates": 0,
+    "missing_ids": 0,
+    "extra_ids": 0,
+    "training_development_overlap": 0,
+    "training_validation_overlap": 0,
+    "development_validation_overlap": 0,
+    "validation_unique": 5337,
+    "reproduced_roles_and_order": true,
+    "checked_on": "2026-12-09"
+  }
+}

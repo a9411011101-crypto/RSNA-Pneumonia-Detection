@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="800" viewBox="0 0 660 800" role="img" aria-label="A／T1／T2｜共同 Holdout 取捨">
+<title>A／T1／T2｜共同 Holdout 取捨</title>
+<rect width="660" height="800" rx="14" fill="#f8f6f0"/>
+<g font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif">
+<text x="24" y="38" font-size="26" font-weight="700" fill="#273237" text-anchor="start">A／T1／T2｜共同 Holdout 取捨</text>
+<text x="24" y="68" font-size="17" font-weight="400" fill="#273237" text-anchor="start">固定 Holdout 2,669 張｜病灶診斷 IoU ≥ 0.50</text>
+<text x="24" y="104" font-size="16" font-weight="700" fill="#273237" text-anchor="start">指標</text>
+<text x="350" y="104" font-size="16" font-weight="700" fill="#65764f" text-anchor="end">A</text>
+<text x="487" y="104" font-size="16" font-weight="700" fill="#8a524f" text-anchor="end">T1</text>
+<text x="631" y="104" font-size="16" font-weight="700" fill="#57797d" text-anchor="end">T2</text>
+<path d="M24.00 141.00 L636.00 141.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="133" font-size="16" font-weight="400" fill="#273237" text-anchor="start">RSNA-style AP</text>
+<text x="350" y="133" font-size="16" font-weight="400" fill="#273237" text-anchor="end">0.210057</text>
+<text x="487" y="133" font-size="16" font-weight="400" fill="#273237" text-anchor="end">0.204214</text>
+<text x="631" y="133" font-size="16" font-weight="400" fill="#273237" text-anchor="end">0.196126</text>
+<path d="M24.00 170.00 L636.00 170.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="162" font-size="16" font-weight="400" fill="#273237" text-anchor="start">Precision</text>
+<text x="350" y="162" font-size="16" font-weight="400" fill="#273237" text-anchor="end">36.97%</text>
+<text x="487" y="162" font-size="16" font-weight="400" fill="#273237" text-anchor="end">33.47%</text>
+<text x="631" y="162" font-size="16" font-weight="400" fill="#273237" text-anchor="end">30.60%</text>
+<path d="M24.00 199.00 L636.00 199.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="191" font-size="16" font-weight="400" fill="#273237" text-anchor="start">Overall Recall</text>
+<text x="350" y="191" font-size="16" font-weight="400" fill="#273237" text-anchor="end">52.92%</text>
+<text x="487" y="191" font-size="16" font-weight="400" fill="#273237" text-anchor="end">59.30%</text>
+<text x="631" y="191" font-size="16" font-weight="400" fill="#273237" text-anchor="end">63.02%</text>
+<path d="M24.00 228.00 L636.00 228.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="220" font-size="16" font-weight="400" fill="#273237" text-anchor="start">F1</text>
+<text x="350" y="220" font-size="16" font-weight="400" fill="#273237" text-anchor="end">43.53%</text>
+<text x="487" y="220" font-size="16" font-weight="400" fill="#273237" text-anchor="end">42.79%</text>
+<text x="631" y="220" font-size="16" font-weight="400" fill="#273237" text-anchor="end">41.19%</text>
+<path d="M24.00 257.00 L636.00 257.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="249" font-size="16" font-weight="400" fill="#273237" text-anchor="start">Small Recall（GT 296）</text>
+<text x="350" y="249" font-size="16" font-weight="400" fill="#273237" text-anchor="end">23.31%</text>
+<text x="487" y="249" font-size="16" font-weight="400" fill="#273237" text-anchor="end">30.41%</text>
+<text x="631" y="249" font-size="16" font-weight="400" fill="#273237" text-anchor="end">34.80%</text>
+<path d="M24.00 286.00 L636.00 286.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="278" font-size="16" font-weight="400" fill="#273237" text-anchor="start">Medium Recall（GT 328）</text>
+<text x="350" y="278" font-size="16" font-weight="400" fill="#273237" text-anchor="end">50.61%</text>
+<text x="487" y="278" font-size="16" font-weight="400" fill="#273237" text-anchor="end">58.84%</text>
+<text x="631" y="278" font-size="16" font-weight="400" fill="#273237" text-anchor="end">63.72%</text>
+<path d="M24.00 315.00 L636.00 315.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="307" font-size="16" font-weight="400" fill="#273237" text-anchor="start">Large Recall（GT 317）</text>
+<text x="350" y="307" font-size="16" font-weight="400" fill="#273237" text-anchor="end">82.97%</text>
+<text x="487" y="307" font-size="16" font-weight="400" fill="#273237" text-anchor="end">86.75%</text>
+<text x="631" y="307" font-size="16" font-weight="400" fill="#273237" text-anchor="end">88.64%</text>
+<path d="M24.00 344.00 L636.00 344.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="336" font-size="16" font-weight="400" fill="#273237" text-anchor="start">背景 FP</text>
+<text x="350" y="336" font-size="16" font-weight="400" fill="#273237" text-anchor="end">411</text>
+<text x="487" y="336" font-size="16" font-weight="400" fill="#273237" text-anchor="end">562</text>
+<text x="631" y="336" font-size="16" font-weight="400" fill="#273237" text-anchor="end">696</text>
+<path d="M24.00 373.00 L636.00 373.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="365" font-size="16" font-weight="400" fill="#273237" text-anchor="start">重複 FP</text>
+<text x="350" y="365" font-size="16" font-weight="400" fill="#273237" text-anchor="end">101</text>
+<text x="487" y="365" font-size="16" font-weight="400" fill="#273237" text-anchor="end">133</text>
+<text x="631" y="365" font-size="16" font-weight="400" fill="#273237" text-anchor="end">155</text>
+<path d="M24.00 402.00 L636.00 402.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="394" font-size="16" font-weight="400" fill="#273237" text-anchor="start">定位 FP</text>
+<text x="350" y="394" font-size="16" font-weight="400" fill="#273237" text-anchor="end">276</text>
+<text x="487" y="394" font-size="16" font-weight="400" fill="#273237" text-anchor="end">334</text>
+<text x="631" y="394" font-size="16" font-weight="400" fill="#273237" text-anchor="end">392</text>
+<path d="M24.00 431.00 L636.00 431.00" stroke="#ddd6cc" fill="none" />
+<text x="24" y="423" font-size="16" font-weight="400" fill="#273237" text-anchor="start">TP／FP／FN</text>
+<text x="350" y="423" font-size="16" font-weight="400" fill="#273237" text-anchor="end">498／849／443</text>
+<text x="487" y="423" font-size="16" font-weight="400" fill="#273237" text-anchor="end">558／1109／383</text>
+<text x="631" y="423" font-size="16" font-weight="400" fill="#273237" text-anchor="end">593／1345／348</text>
+<text x="24" y="465" font-size="20" font-weight="700" fill="#273237" text-anchor="start">T2 相對 A 的病灶增失</text>
+<text x="24" y="491" font-size="16" font-weight="400" fill="#273237" text-anchor="start">新增 95／流失 0 GT；Small 新增 34。</text>
+<text x="24" y="516" font-size="16" font-weight="400" fill="#273237" text-anchor="start">高 IoU（&gt;0.65）新增 63／流失 1。</text>
+<text x="24" y="556" font-size="20" font-weight="700" fill="#273237" text-anchor="start">ΔAP（左方 − 右方）與配對 95% CI｜虛線為 0</text>
+<text x="24" y="596" font-size="16" font-weight="700" fill="#273237" text-anchor="start">T1 − A</text>
+<text x="24" y="618" font-size="14" font-weight="400" fill="#273237" text-anchor="start">-0.005843  [-0.015055, +0.003551]</text>
+<path d="M567.18 578.00 L567.18 622.00" stroke="#927366" fill="none" stroke-dasharray="4 3"/>
+<path d="M409.54 600.00 L604.35 600.00" stroke="#8a524f" fill="none" stroke-width="3"/>
+<path d="M409.54 594.00 L409.54 606.00" stroke="#8a524f" fill="none" />
+<path d="M604.35 594.00 L604.35 606.00" stroke="#8a524f" fill="none" />
+<circle cx="506.00" cy="600.00" r="4.5" fill="#8a524f"><title>T1 − A</title></circle>
+<text x="24" y="654" font-size="16" font-weight="700" fill="#273237" text-anchor="start">T2 − A</text>
+<text x="24" y="676" font-size="14" font-weight="400" fill="#273237" text-anchor="start">-0.013930  [-0.025510, -0.002284]</text>
+<path d="M567.18 636.00 L567.18 680.00" stroke="#927366" fill="none" stroke-dasharray="4 3"/>
+<path d="M300.08 658.00 L543.26 658.00" stroke="#57797d" fill="none" stroke-width="3"/>
+<path d="M300.08 652.00 L300.08 664.00" stroke="#57797d" fill="none" />
+<path d="M543.26 652.00 L543.26 664.00" stroke="#57797d" fill="none" />
+<circle cx="421.32" cy="658.00" r="4.5" fill="#57797d"><title>T2 − A</title></circle>
+<text x="24" y="712" font-size="16" font-weight="700" fill="#273237" text-anchor="start">T2 − T1</text>
+<text x="24" y="734" font-size="14" font-weight="400" fill="#273237" text-anchor="start">-0.008088  [-0.016395, +0.000011]</text>
+<path d="M567.18 694.00 L567.18 738.00" stroke="#927366" fill="none" stroke-dasharray="4 3"/>
+<path d="M395.51 716.00 L567.29 716.00" stroke="#57797d" fill="none" stroke-width="3"/>
+<path d="M395.51 710.00 L395.51 722.00" stroke="#57797d" fill="none" />
+<path d="M567.29 710.00 L567.29 722.00" stroke="#57797d" fill="none" />
+<circle cx="482.50" cy="716.00" r="4.5" fill="#57797d"><title>T2 − T1</title></circle>
+<text x="24" y="772" font-size="14" font-weight="400" fill="#273237" text-anchor="start">20,000 次配對分層 bootstrap（seed 42）；歷史 Holdout 曾重複使用。</text>
+</g></svg>

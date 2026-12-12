@@ -1,0 +1,17 @@
+{
+  "run_id": "e7-round2-e1-e4h-v1",
+  "files": {
+    "README.md": {
+      "sha256": "e823d43bb7eada1a481d17c8d52b80c999616536ab782132225775d9345d8ac3",
+      "bytes": 3752
+    },
+    "calibration.csv": {
+      "sha256": "0a84b13c4a1ad3ba5f27cd1790dd7bc1f6d83bfb12d2fb5ad9839a2af5dc9204",
+      "bytes": 4338
+    },
+    "summary.json": {
+      "sha256": "c5a9b887896ee7e1eb4e8467c22affe57592c842dc3b3c4f290e1b5ddf9c387e",
+      "bytes": 33781
+    }
+  }
+}

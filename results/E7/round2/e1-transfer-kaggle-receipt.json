@@ -1,0 +1,24 @@
+{
+  "record_date": "2026-12-10",
+  "run_id": "e7-learned-quality-transfer005-stage2-v1",
+  "file": "E7-LearnedQuality-transfer005-stage2.csv",
+  "export_commit": "2ee247e18bf390c9a0528810401ed4bad8958d1c",
+  "export_receipt_sha256": "127cca4cf6b7619dabc5f13ce0fecc3d373208cc60423b9168a8ea68bca8e9bc",
+  "holdout_summary_sha256": "ebc18bafb7af13663b856ade4603be0409a88a4507d667b298b59f0a542a8dcb",
+  "csv_sha256": "25ae215367c9ced677cb23089035904f690fa1094fec739f4c5e8aacad8dea1b",
+  "freeze_sha256": "18c7c046ce198c96149b4db570ef2da04950413f5f515a30d1c0e07523d240ed",
+  "status": "Complete (after deadline)",
+  "public_score": 0.05555,
+  "private_score": 0.13177,
+  "score_evidence": "Kaggle screenshot supplied by researcher; full filename, status and both scores visible",
+  "screenshot_sha256": "0d81e342184d1c418e25832c258a85c24249788313067777019570a49f11908c",
+  "server_uploaded_bytes": "unverified",
+  "submission_id": null,
+  "submission_time": null,
+  "self_imposed_budget": {
+    "total": 6,
+    "used": 4,
+    "remaining": 2,
+    "platform_quota_separate": true
+  }
+}
