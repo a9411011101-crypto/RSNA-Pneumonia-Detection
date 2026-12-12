@@ -173,7 +173,7 @@ E4 的同圖分析與六張私有病例已核對。報告時可用同圖事件�
 
 ## 圖表閱讀指引
 
-成果圖建議依[Phase 4 研究問題導覽](visualization-index.md#phase-4數據圖與研究問題)取用。歷史外部、共同 Holdout 和 D3 Calibration 請維持各自圖說；正式重訓資料為 Pending Formal Intake。
+成果圖建議依[Phase 4 研究問題導覽](visualization-index.md#phase-4數據圖與研究問題)取用。歷史外部、共同 Holdout 和 D3 Calibration 請維持各自圖說；正式重訓的共同 Validation 結果、逐輪指標及圖表取用限制見 [Phase 7 正式 Intake](final-colab-formal-intake.md)。
 
 ### 核心素材
 

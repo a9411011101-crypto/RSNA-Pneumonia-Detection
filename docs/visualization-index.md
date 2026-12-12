@@ -50,7 +50,7 @@ Phase 3 的文字與節點保留在 [JSON 來源](core-workflows.json)，執行 
 | K 內外部指標差異 | [新同切分散點](../results/external/holdout-external-pairs.svg)僅取同 Holdout 的 14 列，D3 缺獨立 Holdout。原 [Learned Quality 版](../results/external/current_internal_external.svg)及相關性統計為歷史快照。 |
 | L 成本與效益 | [E2 成本](../results/E2/plots/e1_e2_model_cost.png)、[E5-B 主管線耗時](../results/E5/README.md)、[D3 定位成本](../results/E6/tfm01-results.md)。時間、峰值 allocated、部署額外推論各自判讀；跨 Run 量測口徑不同。 |
 
-**第三層｜歷史與診斷。** 原 [跨模型比較](../results/external/current_performance.svg)、[Private 歷史節點](../results/external/private_progression.svg)及 [T1／T2／D3 舊圖](../results/E6/final-stage2-scores.svg)移出主要入口，保留歷史用途。E4 同圖 PNG／SVG 採原報告嵌入與向量連結，無須再做同用途圖。訓練原生圖保留，各輪 Loss／LR／mAP 可用 E1/E2 的 results.csv。未附完整逐分數的 PR、F1／Precision／Recall-Confidence 或 Confusion Matrix 不以彙總值補畫；未量測的 RAM、VRAM 或推論時間保留缺口。正式重訓曲線、評估與資源圖為 **Pending Formal Intake**。
+**第三層｜歷史與診斷。** 原 [跨模型比較](../results/external/current_performance.svg)、[Private 歷史節點](../results/external/private_progression.svg)及 [T1／T2／D3 舊圖](../results/E6/final-stage2-scores.svg)移出主要入口，保留歷史用途。E4 同圖 PNG／SVG 採原報告嵌入與向量連結，無須再做同用途圖。訓練原生圖保留，各輪 Loss／LR／mAP 可用 E1/E2 的 results.csv。未附完整逐分數的 PR、F1／Precision／Recall-Confidence 或 Confusion Matrix 不以彙總值補畫；未量測的 RAM、VRAM 或推論時間保留缺口。正式重訓原始 Loss、LR、IoU 與尺寸 Recall 圖已開啟檢視；PR 與完整資源曲線未附。 [Phase 7 圖表驗收](final-colab-formal-intake.md#獨立驗收)
 
 ### Phase 4 Visualization Acceptance
 
