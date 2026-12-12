@@ -62,10 +62,10 @@
 | 頁次 | 主要內容 | 建議圖表 | GitHub 權威來源 |
 | --- | --- | --- | --- |
 | P1 與 Checkpoint 2 的差異 | 原第 2 項。摘要前期 E0–E4 的基準，重點寫 E5／E6 從規劃到實作與決策的差異。 | 當時規劃／實際執行／決策對照表 | [Checkpoint 2 紀錄](../results/E4/checkpoint-2.md) · [決策導覽](E3-E6-research-decision-review.md) |
-| P2 研究進度與演變 | 原第 1 項。只標示後期轉折，前期細節沿用原報告。 | [研究演變圖](figures/a-research-evolution.svg) | [研究里程碑](research-milestones.md) |
+| P2 研究進度與演變 | 原第 1 項。後期路線圖另標正式 E7（R1 重疊抑制、R2 Soft-NMS／Learned Quality），再接 E6 的整合與延伸探索。前期細節沿用原報告。 | [研究演變圖](figures/a-research-evolution.svg) | [研究里程碑](research-milestones.md) · [正式實驗編號與決策](experiment-matrix.md) |
 | P3 實作方法與訓練策略 | DICOM 灰階、512×512、YOLO 標註及 YOLOv8n。交代 Box／Classification／DFL Loss、AdamW、初始 LR 0.002、線性排程、warmup、batch 32、seed 42、30 epochs 與 checkpoint 選擇。 | [訓練架構](figures/c-training-architecture.svg)＋設定表 | [Final Freeze](../results/E6/final-model-freeze.json) · [正式 Intake](final-colab-formal-intake.md) |
 | P4 E5 分類器與融合實驗 | 原第 3 項。說明分類輔助偵測的目的、對照設定和限制。 | E5 融合比較表，標註資料角色 | [E5 結果與圖表](../results/E5/README.md) |
-| P5 E6 整合與延伸實驗 | 原第 4 項。挑代表性對照，說明局部收益、負結果與停止理由。 | 代表性方法／對照／判定表 | [實驗矩陣](experiment-matrix.md) · [背景 Gate 結果](../results/E6/e5-background-gate-calibration.md) |
+| P5 E6 整合與延伸實驗 | 原第 4 項。挑代表性對照，說明局部收益、負結果與停止理由。候選品質（ROI／Multi-IoU／LPQ-01）、背景 Gate 與解析度、FE-SHIFT／FE-SMALL 各可濃縮成一列，沿用原判定。 | 代表性方法／對照／判定表 | [實驗矩陣](experiment-matrix.md) · [背景 Gate 結果](../results/E6/e5-background-gate-calibration.md) |
 | P6 最終模型架構 | 原第 6 項。呈現 YOLOv8n → T2 → Soft-NMS A → D3 → CSV，交代選擇理由。 | [流程圖 E](figures/e-final-pipeline.svg) | [最終模型結案](../results/E6/final-model-closure.md) |
 | P7 最終方法的重要實作 | 原第 5 項。用短流程或程式片段，解釋 T1 對照、T2 配對計分、Soft-NMS A 衰減與 D3 適用條件。 | 配對 → 計分 → 衰減 → 定位的標註圖或短程式 | [方法稽核](formal-research-audit-phase8b.md) · [D3 消融](../results/E6/tfm01-results.md) |
 | P8 實驗結果整體比較 | 原第 3、4、9 項。各組列基準、設定、指標與限制，Calibration、Holdout 與正式 Validation 分開。 | 分切分比較表及[歷史定位比較圖](../results/E6/tfm01-position-evidence.svg) | [歷史與正式權威數據](final-delivery-phase9.md#最終權威數據) · [TTA 結果](../results/E6/tta-external-results.md) |
@@ -136,9 +136,9 @@ P9 取用 T1／D3 實際合併截圖，原件位於私有收件 **_inbox/E6/fina
 | 第一章 緒論 | 說明肺部陰影定位與小病灶瓶頸、研究問題及貢獻。採[圖 A](figures/a-research-evolution.svg)與[診斷證據](../results/E6/competition-methods.md)。 |
 | 第二章 文獻探討 | 依[文獻對照](report-guide.md#文獻與論點)連到偵測、IoU 定位品質與 TTA。說明文獻只支援設計動機的範圍。 |
 | 第三章 資料集與研究方法 | 說明 DICOM、512 前處理、YOLO 標籤、共同切分與角色、配對及八門檻。採[圖 B](figures/b-data-isolation.svg)及[評分契約](rsna-ap.md)。 |
-| 第四章 實驗設計與研究歷程 | E0／E1 基準與訓練、E2 容量、E3 置信與抑制、E4 HNM、E5 融合、E6 整合。相關補充分支依[實驗矩陣](experiment-matrix.md)標記。採[圖 D](figures/d-research-decisions.svg)保留停止與例外。 |
+| 第四章 實驗設計與研究歷程 | E0／E1 基準與訓練、E2 容量、E3 置信與抑制、E4 HNM、E5 融合、E6 整合。於本章依[實驗矩陣](experiment-matrix.md)標記 E7-R1、E7-R2（含 Soft-NMS A／B、Learned Quality 與 E1 Transfer），並註明 E7-R3 未啟動。採[圖 D](figures/d-research-decisions.svg)保留停止與例外。 |
 | 第五章 最終模型架構 | YOLOv8n 前處理、訓練與 best.pt、雙視角、翻轉還原、IoU 貪婪配對、T2、Soft-NMS A、D3、原生座標與 CSV。附核心公式、重要函式位置與驗證。 [圖 E](figures/e-final-pipeline.svg) · [Freeze](../results/E6/final-model-freeze.json) |
-| 第六章 實驗結果與討論 | 分列同切分對照、歷史外部、正式重訓。補尺寸 Recall、錯誤分型與 D3 消融。 [Phase 7](final-colab-formal-intake.md) · [TFM-01](../results/E6/tfm01-results.md) |
+| 第六章 實驗結果與討論 | 分列同切分對照、歷史外部、正式重訓。補尺寸 Recall、錯誤分型與 D3 消融；以既有討論段落解釋 E7 的抑制／召回取捨及品質模型轉移限制，並連到 E6 後期品質、解析度與最後雙軌的去留。僅採用的元件列入最終模型。 [E7 決策](../results/E7/decision-review.md) · [實驗矩陣](experiment-matrix.md) · [Phase 7](final-colab-formal-intake.md) · [TFM-01](../results/E6/tfm01-results.md) |
 | 第七章 研究反思、可靠性與限制 | 以實際遇到的問題、原因分析、處置、證據及剩餘限制串起研究反思。 [圖 F](figures/f-reproducibility-delivery.svg) · [Phase 8B](formal-research-audit-phase8b.md) |
 | 第八章 結論與建議 | 將[既有九項分級建議](report-guide.md#研究結論與建議)各寫為「發現／數據與實驗／改善方向／條件／未來驗證」，保留停止規則及尚未驗證標記。 |
 | 第九章 組員分工與個別貢獻 | 分開記載實際完成的研究工作、個別貢獻及報告分工，逐項由組員確認。 |
@@ -200,7 +200,7 @@ P9 取用 T1／D3 實際合併截圖，原件位於私有收件 **_inbox/E6/fina
 | P2 研究動機與目標 | 35 | 陰影定位及小病灶瓶頸，用[問題分解](../results/E6/competition-methods.md)一句帶出三個研究方向。 |
 | P3 Baseline 與研究問題 | 35 | 歷史 E0／E1、同切分 mAP 與對照假設。 [基準比較](../results/E1/E1_analysis_summary.md) |
 | P4 完整研究演進 | 45 | 用[圖 A](figures/a-research-evolution.svg)標出轉折與探索停止點。 |
-| P5 關鍵實驗與研究發現 | 65 | 三個證據卡，訓練／分類輔助／融合取捨，兼報負結果。 [實驗矩陣](experiment-matrix.md) |
+| P5 關鍵實驗與研究發現 | 65 | 三個證據卡，訓練／分類輔助／融合取捨，兼報負結果。可用 E7 Soft-NMS A／B 的抑制與召回取捨作代表，取代其中一個例子。 [實驗矩陣](experiment-matrix.md) · [Soft-NMS 共同 Holdout](../results/E7/round2/soft-nms-dual-holdout.md) |
 | P6 最終模型架構 | 50 | 放[圖 E](figures/e-final-pipeline.svg)，口頭說明雙視角、分數、篩框與位置。 |
 | P7 研究亮點：TTA 與 D3 | 60 | 並排呈現 TTA 角色與 D3 同切分定位消融。 [D3 定位圖](../results/E6/tfm01-position-evidence.svg) |
 | P8 歷史外部成績比較 | 70 | 用[Stage 2 成果圖](../results/external/stage2-historical-comparison.svg)突出 D3，腳註舊權重、截止後。 |
@@ -241,6 +241,8 @@ P9 取用 T1／D3 實際合併截圖，原件位於私有收件 **_inbox/E6/fina
 依序保留 E0–E2 與 YOLOv8n 選擇、完整 YOLOv8 架構、Box／Classification／DFL Loss、完整參數與增強、資料隔離、RSNA-style AP 例題、E3–E4 NMS／HNM、E5 分類與融合、E6 其他消融、T1／T2、D3 消融限制、核心程式位置、正式重訓／權重／續訓、完整歷史外部成績。來源取自[實驗矩陣](experiment-matrix.md)、[評分契約](rsna-ap.md)、[正式 Colab 指引](final-colab-runbook.md)與[外部 CSV](../results/external/current_scores.csv)。
 
 問答先準備整條流程、TTA、T2、Soft-NMS、D3 與 P9 程式對應，再準備 YOLO／Loss／訓練、評估分母與隔離，其餘 E0–E6 及選擇理由放延伸問答。
+
+延伸問答備查 E7-R1／R2、Learned Quality／E1 Transfer，以及 E6 的 ROI、Multi-IoU、LPQ-01、解析度、FE-SHIFT／FE-SMALL。遇到方法選擇題，說明各方案的原判定與最終取捨，核心頁維持定版流程。 [實驗矩陣](experiment-matrix.md) · [最終模型結案](../results/E6/final-model-closure.md)
 
 ## 7．共用圖表配置
 
