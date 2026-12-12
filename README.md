@@ -95,6 +95,7 @@ E1 Replay v2 在 5,337 張 Validation 影像上精確重現。**Official Metric 
 
 ## 組員報告入口
 
+- [報告內容建議](docs/report-content-recommendations.md) 提供 Checkpoint 3、期末 Word、教授版與助教版簡報的內容配置及驗收清單。
 - [組員報告指南](docs/report-guide.md) 提供研究總覽、E0～E7 與補充研究的結果索引、圖表讀法及簡報架構。
 - [報告持續更新規範](docs/reporting-workflow.md) 說明每組成果的資料來源、同步清單與公開檢查。
 - [Kaggle Stage 2 外部驗證](docs/leaderboard-submission.md) 提供 E1 提交準備、CSV 驗證、Colab 與成績追蹤流程。
