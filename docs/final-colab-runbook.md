@@ -40,7 +40,7 @@
 
 ## 正式 Intake 接收清單
 
-正式結果 ZIP 已驗收，含輸出的正式 Notebook 尚待收件。 [Phase 7 正式 Intake](final-colab-formal-intake.md)。下列原件使用私有收件路徑。GitHub 只接受核對後可公開的摘要、雜湊與證據索引。
+正式結果 ZIP 已驗收，含輸出的正式 Notebook 已在私有收件驗收。 [Phase 7 正式 Intake](final-colab-formal-intake.md)。下列原件使用私有收件路徑。GitHub 只接受核對後可公開的摘要、雜湊與證據索引。
 
 | 產物 | 接收時核對 |
 | --- | --- |
