@@ -2,7 +2,7 @@
 
 本研究以胸部 X 光的肺部陰影偵測為題，檢驗候選覆蓋、候選選擇與定位，如何影響病灶召回與誤判。最終選定 E1 YOLOv8n、雙視角 TTA T2、Linear Soft-NMS A 及固定中心修正 D3。 [最終模型與結案](results/E6/final-model-closure.md)
 
-研究與外部提交已結案。正式重訓已完成，ZIP、權重、逐輪紀錄與評估已核對，含執行輸出的正式 Notebook 已在私有收件驗收。 [Phase 7 正式 Intake](docs/final-colab-formal-intake.md)歷史 Kaggle 分數對應歷史權重及提交檔。 [獨立 Colab 入口](docs/final-notebook.md)
+研究與外部提交已結案。正式重訓已完成，ZIP、權重、逐輪紀錄與評估已核對，含執行輸出的正式 Notebook 已在私有收件驗收。 歷史 Kaggle 分數對應歷史權重及提交檔。正式 Run 的共同 Validation RSNA-style AP 為 **0.18128744**，第 29 輪原生 YOLO mAP50／mAP50–95 為 **0.37503／0.15517**；正式新權重未提交 Kaggle。交付資料已核對，紙本定稿與教師端權限待人工確認。 [Phase 9 交付總覽](docs/final-delivery-phase9.md) · [Phase 7 Intake](docs/final-colab-formal-intake.md) · [Phase 8B 稽核](docs/formal-research-audit-phase8b.md) · [獨立 Colab 入口](docs/final-notebook.md)
 
 **從這裡開始**。先看下方成果、研究演變與最終流程。想追查結論，可讀[實驗總表](docs/experiment-matrix.md)、[決策導覽](docs/E3-E6-research-decision-review.md#現行決策導覽)與[研究洞察](docs/research-insights.md)。要重現或引用，請從[權威結果](results/README.md#權威數據與證據入口)、[資料隔離](docs/reproducibility.md#資料切分與隔離)、[評分契約](docs/rsna-ap.md)及[視覺化索引](docs/visualization-index.md)進入原始證據。
 

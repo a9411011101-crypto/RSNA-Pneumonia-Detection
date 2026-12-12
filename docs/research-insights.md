@@ -4,7 +4,7 @@
 
 最終外部 Private Best 為 TFM-01 D3 **0.14161**，自主提交 8／8 已使用完畢。固定中心移動的外部改善與 Calibration 高 IoU 命中持平並存。D3 保留 Research Value。 [最終結案](../results/E6/final-model-closure.md)
 
-[T2 當時的 Private 0.14064](../results/E6/tta-external-closure.md) → [D3 歷史最終 Private 0.14161](../results/E6/final-model-closure.md)。比較限同一賽後外部評估口徑，D3 無獨立 Holdout，新重訓結果為 **Pending Formal Intake**。
+[T2 當時的 Private 0.14064](../results/E6/tta-external-closure.md) → [D3 歷史最終 Private 0.14161](../results/E6/final-model-closure.md)。比較限同一賽後外部評估口徑，D3 無獨立 Holdout，新重訓成果另列於 [Phase 7](final-colab-formal-intake.md)，無本次新權重的 Kaggle 提交。
 
 | 問題 | 證據、解釋與決策 |
 | --- | --- |

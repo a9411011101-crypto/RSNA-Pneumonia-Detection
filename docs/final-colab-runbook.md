@@ -50,3 +50,5 @@
 | Validation 評估、正式圖表 | 樣本角色、RSNA-style AP 八 IoU、原生指標、結果 JSON 及圖表來源，確認同一權重與 Run。 |
 | Test CSV 及推論證據 | 固定兩視角、批次回執、樣本順序、CSV 格式及 SHA；外部歷史分數仍引用歷史 Freeze。 |
 | 交付與比對 | 對照 [歷史最終 Freeze](../results/E6/final-model-freeze.json)、[現行 Notebook 入口](final-notebook.md)與[紙本報告導覽](report-guide.md)。若曾跨 Runtime 續跑，附跨 Runtime 回執；證據缺失維持 PARTIAL。 |
+
+教師端交付採用同 Run 已驗收的私有執行原件。正式權重位於 Intake 的 best.pt，指紋、紙本及教師端檢查見 [Phase 9 最終交付](final-delivery-phase9.md)。

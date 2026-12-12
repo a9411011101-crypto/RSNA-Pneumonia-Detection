@@ -2,7 +2,7 @@
 
 ## 權威數據與證據入口
 
-以[實驗總表](../docs/experiment-matrix.md)找實驗 ID、研究問題與判定。數值以各原始回執為準；本索引連到來源，避免新增一份平行分數表。正式重訓資料皆為 **Pending Formal Intake**。
+以[實驗總表](../docs/experiment-matrix.md)找實驗 ID、研究問題與判定。數值以各原始回執為準；本索引連到來源，避免新增一份平行分數表。正式重訓的權重、共同 Validation、Test CSV 及私有 Notebook 已核對。三類數值與分數歸屬見[最終權威數據](../docs/final-delivery-phase9.md#最終權威數據)。
 
 | 評估角色／樣本 | 指標及單位 | 權威來源與追溯方式 |
 | --- | --- | --- |

@@ -8,7 +8,7 @@ E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best�
 
 歷史實驗狀態沿用各自原協議。E7 四級制度及條件式門檻已於 2026-12-09 經核准生效。 [歷史決策及各協議前緣](../results/E7/decision-review.md)
 
-**現況**：提交預算 8／8，模型開發與外部評估已結案。正式 Colab 重訓依回報進行中，最終交付為 **Pending Formal Intake**。E7 當時的排名及 4／6 用量見其歷史回執。 [現行數據入口](../results/README.md#權威數據與證據入口) · [歷史 E7 外部驗證](../results/E7/round2/e1-transfer-external.md)
+**現況**：提交預算 8／8，模型開發與外部評估已結案。正式 Colab 重訓及 Intake 已完成，紙本定稿與教師端驗收待人工確認。 [最終交付](final-delivery-phase9.md)E7 當時的排名及 4／6 用量見其歷史回執。 [現行數據入口](../results/README.md#權威數據與證據入口) · [歷史 E7 外部驗證](../results/E7/round2/e1-transfer-external.md)
 
 | 實驗 | 狀態 | 比較基準或變因 | 內部驗證指標（依列標示） | Kaggle Late Private | Kaggle Late Public | 來源或執行版本 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,4 +50,4 @@ E7-R2 Soft-NMS 正式 Holdout 已驗收，A 0.210057 為 Balanced Research Best�
 | [TTA 定位補充](../results/E6/tta-localization.md) · [TFM-01 D3](../results/E6/tfm01-results.md) | Calibration 拆開座標互補、Oracle 和固定中心修正 | 方向性選框 INCONCLUSIVE。D3 Research Value，後獲選為外部最佳，缺獨立 Holdout。 |
 | [Resolution](../results/E6/resolution-pilot-results.md) | 固定 E1、Calibration 的 512／768 | No-Go，保留來源及 v1.3 交付限制。 |
 | [FE-SHIFT](../results/E6/fe-shift-results.md) · [FE-SMALL](../results/E6/fe-small-results.md) · [取消回執](../results/E6/final-stage2-pair.md) | Calibration 平移與 Train-only Dev 短預算訓練分軌 | 兩案 Research Value 後停止。FE-SMALL-30 Cancelled。 |
-| [Final Freeze 與外部結案](../results/E6/final-model-closure.md) · [Smoke](final-colab-smoke-acceptance.md) | 鎖定歷史 D3；新 Colab 另立權重身分 | 歷史外部 Completed。Smoke 已驗收；正式重訓 Running（回報），交付 Pending Formal Intake。 |
+| [Final Freeze 與外部結案](../results/E6/final-model-closure.md) · [Smoke](final-colab-smoke-acceptance.md) | 鎖定歷史 D3；新 Colab 另立權重身分 | 歷史外部 Completed。Smoke 已驗收；正式重訓及 Intake 已完成，成果見 [Phase 7](final-colab-formal-intake.md)。 |

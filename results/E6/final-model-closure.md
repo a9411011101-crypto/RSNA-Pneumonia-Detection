@@ -50,3 +50,7 @@ Calibration ΔAP **+0.001284**，95% paired CI **[+0.000496, +0.002115]**。高 
 | 重現、嵌入、連結與隱私 | PASS | 可重跑產圖程式，公開圖僅含彙總成績 |
 | 目前嵌入圖的實際渲染 | PARTIAL | Phase 4 已驗本機瀏覽器；GitHub 實際頁面尚未驗。 [視覺化驗收](../../docs/visualization-index.md#phase-4-visualization-acceptance) |
 | 即時執行視覺化 | N/A | 本次未執行長時間實驗 |
+
+## 正式 Colab 重訓的獨立交付
+
+歷史 D3 的賽後成績仍歸原權重與提交檔。formal-final-v1 的新權重、共同 Validation 及 Test CSV 另列於 [Phase 7](../../docs/final-colab-formal-intake.md)；新權重未提交 Kaggle。 [Phase 8B](../../docs/formal-research-audit-phase8b.md) · [Phase 9](../../docs/final-delivery-phase9.md)

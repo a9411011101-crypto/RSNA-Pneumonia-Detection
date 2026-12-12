@@ -2,7 +2,7 @@
 
 ## 紙本報告證據包
 
-以胸部 X 光肺部陰影偵測為主題，回答三個問題：候選生成是否覆蓋小病灶、抑制與選框如何權衡誤判及召回、固定定位修正如何影響內外部指標。歷史完成版與正式重訓分開。新權重、正式 Validation、測試 CSV 及含輸出 Notebook 為 **Pending Formal Intake**。
+以胸部 X 光肺部陰影偵測為主題，回答三個問題：候選生成是否覆蓋小病灶、抑制與選框如何權衡誤判及召回、固定定位修正如何影響內外部指標。歷史完成版與正式重訓分開。正式權重、Validation、Test CSV 與含輸出 Notebook 已對帳。 [Phase 9 交付與權威數據](final-delivery-phase9.md)
 
 | 紙本章節 | 可引用的數據與圖 | 可支持的結論與界線 |
 | --- | --- | --- |
@@ -38,14 +38,46 @@
 | IoU-Net、GFL、VarifocalNet | 定位品質訊號可作候選打分與排序的研究動機 | 本研究 Multi-IoU／LQ 只支持有條件的局部診斷；D3 中點是另行凍結的探索介入。 |
 | YOLOv8 v8.3.40 原碼、Detectron2 TTA 參考 | 提供原生模型與多視角座標處理背景 | 本研究實際 T2、A、D3 順序和分數由 Freeze 與匯出實作證明，外部增益機制仍是探索性解釋。 |
 
-## 正式 Intake 前獨立預審
+## 歷史快照｜正式 Intake 前獨立預審
 
 - **歷史身分核對 PASS**：CSV 與最後兩案 JSON 對帳；D3 submission 與 Final Freeze 欄位相同，歷史 E1 權重 SHA 對照 Manifest。13 個固定程式指紋皆符合，repo 的正式與 Snapshot Notebook 靜態設定符合固定推論門檻。本輪沒有驗證 Colab 正式執行身分。內部門檻、外部例外及資料限制依[決策導覽](E3-E6-research-decision-review.md#現行決策導覽)及原實驗保存。
 - **PR #9 預審有衝突**：預審時遠端 PR head 為 `0363b0c`，main 為 `b9db62c`；共同祖先 `f1b5730`，main／實驗分支各有 8／91 個獨有提交。唯讀合併預覽有七份 Notebook add/add 衝突。External Execution、External Source Preflight、TTA External Intake 三份 Cell 來源一致，但 main 有輸出；FE Shift、FE Small、LPQ01、ROI Pilot 四份 Cell 來源有差異，main 也含輸出。合併前須逐份核對來源、引用及輸出隱私。
 - **分支公開範圍**：基準差異 363 路徑。檔名檢查未見 DICOM、權重、私有 ZIP 或憑證檔，常見 Token／私鑰模式未命中；最大變更檔約 275 kB。此為變更集合篩查，main 衝突輸出需另審。匿名工具無法讀取 PR 頁面，遠端 Git ref 可讀，PR 審核狀態待登入查看。
 - **交付待收件**：依 [正式 Intake 清單](final-colab-runbook.md#正式-intake-接收清單)接收實際執行且含輸出的單一 Colab、ZIP 與 SHA、新權重、內部評估及資源回執；再核對紙本、GitHub、Notebook 三方，以及教師帳號的連結權限與閱讀。歷史分數仍屬原 Freeze。
 
-最終報告請以[研究與外部結案](../results/E6/final-model-closure.md)作歷史成果主線，並用[實驗總表](experiment-matrix.md)、[數據來源](../results/README.md#權威數據與證據入口)及[研究洞察](research-insights.md)追溯。正式重訓與最終應交 Notebook 為 **Pending Formal Intake**。以下早期準備、待核准及 Planned 標記依當時段落閱讀。
+最終報告請以[研究與外部結案](../results/E6/final-model-closure.md)作歷史成果主線，並用[實驗總表](experiment-matrix.md)、[數據來源](../results/README.md#權威數據與證據入口)及[研究洞察](research-insights.md)追溯。正式重訓與正式 Notebook 已驗收，紙本報告待定稿後逐頁核對。以下早期準備、待核准及 Planned 標記依當時段落閱讀。
+
+
+## 紙本各章篇幅與撰寫重點
+
+以下為正文約 19–25 頁的分配建議，摘要、參考文獻及附錄另計。先用[最終權威數據表](final-delivery-phase9.md#最終權威數據)鎖定 Run、指標、分母及切分，再根據下表安排內容。
+
+| 章節／篇幅 | 撰寫重點 | 圖表、數據與文獻來源 | 應避免的論述 |
+| --- | --- | --- | --- |
+| 背景與研究問題／1–2 頁 | 胸部 X 光陰影定位、小病灶覆蓋、抑制與召回取捨，列可檢驗假設 | [研究演變圖 A](figures/a-research-evolution.svg) · [瓶頸診斷](../results/E6/competition-methods.md) | 用候選覆蓋上限代替可部署召回，或把陰影定位延伸為臨床診斷。 |
+| 文獻回顧／2–3 頁 | 說明偵測、定位品質、TTA 與集成的研究動機，對應實際方法 | [文獻與論點](#文獻與論點) · [競賽方法回顧](../results/E6/competition-methods.md) | 把文獻中的收益當成本研究已觀測的效果。 |
+| 資料與評估／2–3 頁 | 切分用途、尺寸分組、逐圖分母、八門檻、原生 YOLO 與外部評分區別 | [隔離圖 B](figures/b-data-isolation.svg) · [評分契約](rsna-ap.md) | 把選模 Validation 當完全獨立 Holdout，或混用原生 mAP 和 RSNA-style AP。 |
+| 基準與 E0–E6 研究演進／4–6 頁 | E0 原始與重現、E1 延長訓練、E2 容量、E3 校準、E4 HNM、E5 分類、E6 多種介入。交代對照、負結果及決策 | [實驗總表](experiment-matrix.md) · [決策圖 D](figures/d-research-decisions.svg) · [模型容量比較](../results/E2/plots/e0_e1_e2_metrics.png) | 把不同切分或觀察性比較寫成因果，或只挑最佳結果。 |
+| 最終方法／2–3 頁 | 依序畫 T2、Soft-NMS A、D3、原生座標投影與輸出，再交代保留條件 | [流程圖 E](figures/e-final-pipeline.svg) · [Final Freeze](../results/E6/final-model-freeze.json) | 把 D3 說成新增檢出，或省略匹配與越界回退條件。 |
+| 研究成果／3–4 頁 | 分三表呈現歷史實驗、歷史外部與正式重訓。同資料角色才比較；正式曲線從私有原件取用前核對權限 | [歷史外部圖](../results/external/stage2-historical-comparison.svg) · [D3 定位圖](../results/E6/tfm01-position-evidence.svg) · [正式結果](final-colab-formal-intake.md#正式結果) | 把歷史 Private 0.14161 歸給新權重，或將 Calibration 0.175053 與 Validation 0.18128744 相減。 |
+| 可重現性／1 頁 | 執行環境、切分及權重指紋、快取、續跑和未驗證狀態 | [重現圖 F](figures/f-reproducibility-delivery.svg) · [獨立稽核](formal-research-audit-phase8b.md) | 宣稱原始 DICOM 全重驗、optimizer／RNG 已核實或位元級重現。 |
+| 結論、建議與限制／2–3 頁 | 說明成功條件、失敗方法、能採用的建議及未來驗證 | [研究洞察](research-insights.md) · [交付限制](final-delivery-phase9.md#三方一致性與交付驗收) | 把未做的改善列為已證實，或把截止後分數當正式競賽排名與臨床結論。 |
+
+## 研究結論與建議
+
+先下範圍明確的觀察結論，再寫改善方向、限制與驗證設計。「支持」只涵蓋已觀察到的範圍。「停止」限既定策略與資料角色。「待驗」只提出未來方案。
+
+| 議題與證據層級 | 實驗觀察、數據與證據 | 改善建議、適用條件與未來驗證 |
+| --- | --- | --- |
+| 1．小病灶｜支持診斷；救援待驗 | 固定 Calibration 337 個 Small GT 中，232 個已有合格定位框但信心不足，29 個定位不足，3 個無候選。 [病灶瓶頸](../results/E6/competition-methods.md) | 分開改善候選生成、定位與選框。目標是提高 Small Recall 同時控制背景 FP。232 個是候選機會；未來在預留切分對照固定門檻與受限救援，報告尺寸配對差與誤判。 |
+| 2．背景誤判與信心｜停止既定 gate；新校準待驗 | E5-B 選擇性抑制在 Calibration 相對 TTA 僅 +0.000587 AP，低於 +0.005 門檻。 [E5-B Gate](../results/E6/e5-background-gate-calibration.md) | 停止既定規則。未來先定義獨立校準與背景預算，再以可靠度及固定 Recall 下的 FP 驗證，目標是降低背景觸發且保留有效框。 |
+| 3．選模與訓練｜支持保留同切分基準 | 歷史 E0 重現至 E1 原生 mAP50–95 由 0.138118 到 0.155125，訓練長度與排程同時改動。 [E1](../results/E1/E1_analysis_summary.md) | 把 E1 當可追溯對照。未來固定資料、seed、排程與算力，逐因子比較 epoch 或容量對 AP、Recall、資源的影響，避免由單次差值判定最佳容量。 |
+| 4．多模型融合｜支持局部互補；全面採用不支持 | P1 在 Calibration 相對 B 新增 15 個命中，其中 Small 4 個，AP −0.001560；相對等介入數對照的 CI 跨零。 [P1](../results/E6/p1-calibration.md) | 只對有明確互補訊號的子群測試定點介入。保留單模型與等介入數對照，量測淨增命中、FP、延遲及 paired CI。局部命中數不足以支持增加部署成本。 |
+| 5．TTA 與定位｜支持固定流程的研究價值 | D3 在 Calibration 相對 T2 +0.0012843 AP，高 IoU 命中維持 377，74 個 TTA 新命中保留 72 個，原判定 Research Value。 [TFM-01](../results/E6/tfm01-results.md) | 保留 T2 與 D3 機制拆分。未來以獨立資料與固定匹配對照檢查高 IoU、視角不一致、TTA 命中保留和額外延遲。外部分數本身無法拆解定位收益。 |
+| 6．評分與選模｜支持多指標決策 | 既有 A 在共同 Holdout 0.210057，T2 0.196126；T2 在後續賽後外部比較 Private 較高。 [TTA 結案](../results/E6/tta-external-closure.md) | 預先指定主要 AP、尺寸 Recall、背景 FP 與 CI 決策條件，分開呈現外部探索。目標是降低單一指標選模偏誤，官方等價仍 INCONCLUSIVE。 |
+| 7．切分與獨立驗證｜支持角色分離；外部泛化待驗 | formal-final-v1 Train／Validation／Test 為 21,347／5,337／3,000；Validation 參與選模，D3 無獨立 Holdout。 [Phase 8B](formal-research-audit-phase8b.md) | 先凍結策略與門檻，再以獨立隊列檢查自然人級交集及異 ID 重複，維持 Test 無回饋。目標是驗證跨人與跨來源效能。 |
+| 8．效率與重現性｜支持有條件的快取 | 正式 FAST_RESUME 209 批命中，末段訓練自第 28 輪接續，捨入指標重算最佳第 29 輪。 [正式 Intake](final-colab-formal-intake.md) | 保存批次雜湊、權重、切分、種子及環境，另留可核對的 optimizer／RNG 狀態。未來用小型中斷／恢復對照量測耗時及數值穩定度，既有回執依賴來源未變更。 |
+| 9．醫學影像應用｜待驗 | 0.18128744 是共同 Validation 的正式內部 RSNA-style AP；歷史截止後 Private 0.14161 屬另一權重。 [最終權威數據](final-delivery-phase9.md#最終權威數據) | 在任何應用前，以已授權、多來源、具獨立標註的資料評估跨院差異、分群召回、誤判代價及閱片者介入。目標是量化適用範圍與失效情境，本研究未驗證臨床效益。 |
 
 ## 歷史報告素材
 

@@ -10,7 +10,7 @@
 
 ![C：從 Stage 2 DICOM 到 Validation 與 Test](figures/c-training-architecture.svg)
 
-圖 C 的 batch 32 為 E1 訓練，batch 16 為雙視角推論。重訓與歷史 checkpoint 分開追溯；重訓結果為 Pending Formal Intake。 [訓練設定](../results/E1/report-manifest.json) · [正式 Notebook 入口](final-notebook.md)
+圖 C 的 batch 32 為 E1 訓練，batch 16 為雙視角推論。重訓與歷史 checkpoint 分開追溯；正式重訓已完成，方法與可重現性限制見 [Phase 8B](formal-research-audit-phase8b.md)。 [訓練設定](../results/E1/report-manifest.json) · [正式 Notebook 入口](final-notebook.md)
 
 ## 歷史重現紀錄
 

@@ -1,6 +1,6 @@
 # 最終獨立 Colab Notebook
 
-現行入口為 [獨立 Notebook](../notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb)、[Smoke 驗收](final-colab-smoke-acceptance.md)及[執行指引](final-colab-runbook.md)。研究者自行修復的 [Snapshot 版](../notebooks/RSNA_Final_YOLOv8n_TTA_D3_Smoke.ipynb) 保留用於執行身分核對。正式重訓依回報進行中，新權重、正式 Validation、Test CSV 與含輸出 Notebook 為 **Pending Formal Intake**。歷史 0.14161 對應原提交與凍結權重。 [最終結案](../results/E6/final-model-closure.md)
+現行入口為 [獨立 Notebook](../notebooks/RSNA_Final_YOLOv8n_TTA_D3.ipynb)、[Smoke 驗收](final-colab-smoke-acceptance.md)及[執行指引](final-colab-runbook.md)。研究者自行修復的 [Snapshot 版](../notebooks/RSNA_Final_YOLOv8n_TTA_D3_Smoke.ipynb) 保留用於執行身分核對。正式執行的含輸出 Notebook 已在私有收件驗收。新權重、正式 Validation 及 Test CSV 見 [Phase 7](final-colab-formal-intake.md)，教師端以[私有交付清單](final-delivery-phase9.md#三方一致性與交付驗收)所列原件為準。歷史 0.14161 對應原提交與凍結權重。 [最終結案](../results/E6/final-model-closure.md)
 
 ## 歷史規劃快照
 

@@ -2,7 +2,7 @@
 
 Research Roadmap & Experimental Milestones
 
-下圖保留歷史研究階段與當時最佳值。現行歷史最終 Private Best 為 D3 **0.14161**，自主提交 **8／8**。正式重訓已回報進行中，驗收 **Pending Formal Intake**。 [最終結案](../results/E6/final-model-closure.md) · [Notebook](final-notebook.md)
+下圖保留歷史研究階段與當時最佳值。現行歷史最終 Private Best 為 D3 **0.14161**，自主提交 **8／8**。正式重訓與 Intake 已完成，紙本定稿與教師端存取待確認。 [最終交付](final-delivery-phase9.md) [最終結案](../results/E6/final-model-closure.md) · [Notebook](final-notebook.md)
 
 六階段按研究邏輯分組，跨組箭頭表示證據如何影響下一個決策。Checkpoint 2 是已發布的 E0～E4 課堂報告里程碑；S1／S2 亦已歸檔於相同版本。未找到足以核定 Checkpoint 1 正式版本的紀錄。 [Checkpoint 2](https://github.com/a9411011101-crypto/RSNA-Pneumonia-Detection/releases/tag/v0.2.0-checkpoint2) · [實驗總表](experiment-matrix.md)
 
