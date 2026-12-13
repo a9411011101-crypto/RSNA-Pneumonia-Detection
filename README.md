@@ -68,16 +68,30 @@ E7 與 E5 的 Calibration 互補性診斷已完成。E5 對 0.05 新增命中與
 
 | 方法 | YOLO 原生 mAP50／mAP50–95 | Full Validation RSNA-style AP | 共同 Holdout RSNA-style AP | Kaggle Public | Kaggle Private |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| E1 † | 0.378120／0.155125 | 0.184400 | 0.191981 | 0.07936 | 0.12297 |
+| E0 Historical † | 0.367336／0.144456 | — | — | 0.05952 | 0.11762 |
+| E0-Rerun | 0.348584／0.138118 | — | — | 0.03645 | 0.10323 |
+| E1 † | 0.378120／0.155125 | **0.184400** | 0.191981 | 0.07936 | 0.12297 |
+| E2 | 0.382356／**0.156553** | 0.183365 | 0.186114 | 0.08293 | 0.11872 |
+| E4-R | **0.384550**／0.154724 | 0.154403 | 0.162517 | 0.05416 | 0.12520 |
+| E4-H | 0.380971／0.152999 | 0.172011 | 0.182594 | 0.06265 | 0.12882 |
+| E5-F1 | — | — | 0.191323 | 0.07936 | 0.12259 |
 | E5-F2 | — | — | 0.184177 | **0.09126** | 0.12293 |
-| Soft-NMS A | — | — | **0.210057** | 0.07936 | 0.12976 |
-| Soft-NMS B（探索例外） | — | — | 0.225822 | 0.05555 | 0.13407 |
-| E6 P1 | — | — | 0.223488 | 0.05555 | 0.13961 |
+| E5-F3 | — | — | 0.191873 | 0.07936 | 0.12320 |
+| E7-R1 Overlap Suppression | — | — | 0.204820 | 0.07936 | 0.13029 |
+| Soft-NMS A | — | — | 0.210057 | 0.07936 | 0.12976 |
+| Soft-NMS B（探索例外） | — | — | **0.225822** | 0.05555 | 0.13407 |
+| LQ Transfer（E7-LQ） | — | — | 0.212865 | 0.05555 | 0.13177 |
+| E6 P1（B＋E2 定點救援） | — | — | 0.223488 | 0.05555 | 0.13961 |
 | E6 TTA T2 | — | — | 0.196126 | 0.06423 | 0.14064 |
-| E6 T1 | — | — | 0.204214 | 0.07936 | 0.13425 |
+| E6 T1（E1＋A 固定位移） | — | — | 0.204214 | 0.07936 | 0.13425 |
 | E6 TFM-01 D3 | — | — | — | 0.07465 | **0.14161** |
+| 正式重訓 `formal-final-v1` | 0.37503／0.15517 | 0.18128744 | — | — | — |
 
-† Kaggle 歷史回報；其餘分數有官方截圖。— 表示沒有可比值或未列原生指標。Full Validation、共同 Holdout 與 Kaggle 按各自樣本及評分口徑閱讀。P1 為定點救援、T1 為固定分數位移對照、T2 為一致性方法與前 Private Best，D3 為固定定位修正與歷史最終 Private Best。 [全方法外部分數與別名](results/external/README.md) · [內部評分可靠性](docs/internal-evaluation-reliability.md)
+粗體標示表內各指標的最高已核實值。Full Validation 為共同 Validation 5,337 張，Holdout 為其中固定的 2,669 張。A 為 Balanced Research Best。B 的共同 Holdout AP 最高，保留原 No-Go 與後續一次性外部探索定位。F2 為歷史 Public Best，T2 為前 Private Best，D3 為歷史賽後 Private Best，維持原 Research Value。† 為 Kaggle 歷史回報，其餘外部分數有截圖佐證。截止後分數無正式競賽排名含義。 [外部評估與別名](results/external/README.md) · [歷史成績台帳](results/external/current_scores.csv) · [最終模型結案](results/E6/final-model-closure.md)
+
+原生 mAP 採各 detector 的獨立驗證紀錄，正式重訓採第 29 輪逐輪紀錄。E0 Historical 的原生驗證未核實為共同切分。E1 表列的 0.378120／0.155125 來自獨立驗證，歷史第 30 輪紀錄為 0.37697／0.15537，正式 Intake 使用後者與正式重訓第 29 輪比較。 [E0 結果](results/E0/README.md) · [E1 至 E4 比較](results/E4/comparison.csv) · [E1 逐輪紀錄](results/E1/results.csv) · [正式 Intake](docs/final-colab-formal-intake.md)
+
+— 表示缺少同口徑的已核實數據或不適用。後處理與融合策略沒有獨立的 YOLO 原生 mAP。E0 Historical 缺同口徑 RSNA-style AP，E0-Rerun 缺可核對的逐框候選。其他 Full Validation 空欄缺同設定的完整切分評分。D3 的 0.175053 屬 Calibration，無獨立 Holdout。正式重訓有共同 Validation 結果，無獨立 Holdout 結果，新權重的 Test CSV 尚未提交 Kaggle。 [全切分數據來源](results/external/external_evaluation_summary.csv) · [內部評分可靠性](docs/internal-evaluation-reliability.md) · [D3 診斷](results/E6/tfm01-results.md)
 
 ### E7-R1 與外部驗證
 
